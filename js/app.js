@@ -1,807 +1,154 @@
-const app = document.getElementById("app");
-const KEY = "tiryaqPrototypeV1";
+
+const CONNECTED = window.tiryaqBackendStatus==='connected' && !!window.tiryaqSupabase;
+const sb = window.tiryaqSupabase;
+const app = document.getElementById('app');
+const KEY = 'tiryaqPrototypeV1';
 const sample = {
   medicines: [
-    {
-      id: 1,
-      name: "Panadol Advance",
-      ingredient: "Paracetamol",
-      strength: "500 mg",
-      form: "Tablet",
-      price: 32,
-      qty: 48,
-      expiry: "2027-08-15",
-      pharmacy: "Al Shifa Pharmacy",
-      distance: 1.2,
-      rating: 4.8,
-      delivery: "25–35 min",
-      emoji: "💊",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 2,
-      name: "Paracetamol 500",
-      ingredient: "Paracetamol",
-      strength: "500 mg",
-      form: "Tablet",
-      price: 18,
-      qty: 75,
-      expiry: "2027-11-20",
-      pharmacy: "Care Plus Pharmacy",
-      distance: 2.1,
-      rating: 4.6,
-      delivery: "30–40 min",
-      emoji: "💊",
-      description: "Sample listing; confirm product details with a pharmacist.",
-    },
-    {
-      id: 3,
-      name: "Cetal",
-      ingredient: "Paracetamol",
-      strength: "500 mg",
-      form: "Tablet",
-      price: 22,
-      qty: 32,
-      expiry: "2027-05-01",
-      pharmacy: "Green Cross Pharmacy",
-      distance: 3.4,
-      rating: 4.7,
-      delivery: "35–45 min",
-      emoji: "🟢",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 4,
-      name: "Vitamin C",
-      ingredient: "Ascorbic acid",
-      strength: "1000 mg",
-      form: "Effervescent tablet",
-      price: 65,
-      qty: 19,
-      expiry: "2027-10-12",
-      pharmacy: "Al Shifa Pharmacy",
-      distance: 1.2,
-      rating: 4.8,
-      delivery: "25–35 min",
-      emoji: "🍊",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 5,
-      name: "Omega 3",
-      ingredient: "Fish oil",
-      strength: "1000 mg",
-      form: "Capsule",
-      price: 145,
-      qty: 8,
-      expiry: "2027-09-30",
-      pharmacy: "Care Plus Pharmacy",
-      distance: 2.1,
-      rating: 4.6,
-      delivery: "30–40 min",
-      emoji: "🧴",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 6,
-      name: "Cetirizine",
-      ingredient: "Cetirizine hydrochloride",
-      strength: "10 mg",
-      form: "Tablet",
-      price: 28,
-      qty: 4,
-      expiry: "2027-06-18",
-      pharmacy: "Green Cross Pharmacy",
-      distance: 3.4,
-      rating: 4.7,
-      delivery: "35–45 min",
-      emoji: "💠",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 7,
-      name: "Ibuprofen 200",
-      ingredient: "Ibuprofen",
-      strength: "200 mg",
-      form: "Tablet",
-      price: 24,
-      qty: 36,
-      expiry: "2027-12-10",
-      pharmacy: "Al Shifa Pharmacy",
-      distance: 1.2,
-      rating: 4.8,
-      delivery: "25–35 min",
-      emoji: "💊",
-      description:
-        "Illustrative sample listing; ask a pharmacist whether it is suitable for you.",
-    },
-    {
-      id: 8,
-      name: "Loratadine",
-      ingredient: "Loratadine",
-      strength: "10 mg",
-      form: "Tablet",
-      price: 31,
-      qty: 27,
-      expiry: "2027-09-22",
-      pharmacy: "Care Plus Pharmacy",
-      distance: 2.1,
-      rating: 4.6,
-      delivery: "30–40 min",
-      emoji: "💠",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 9,
-      name: "Omeprazole",
-      ingredient: "Omeprazole",
-      strength: "20 mg",
-      form: "Capsule",
-      price: 42,
-      qty: 21,
-      expiry: "2027-11-14",
-      pharmacy: "Green Cross Pharmacy",
-      distance: 3.4,
-      rating: 4.7,
-      delivery: "35–45 min",
-      emoji: "🟦",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 10,
-      name: "Oral Rehydration Salts",
-      ingredient: "Glucose and electrolytes",
-      strength: "Standard sachet",
-      form: "Powder sachet",
-      price: 12,
-      qty: 55,
-      expiry: "2027-08-05",
-      pharmacy: "Al Shifa Pharmacy",
-      distance: 1.2,
-      rating: 4.8,
-      delivery: "25–35 min",
-      emoji: "💧",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 11,
-      name: "Vitamin D3",
-      ingredient: "Cholecalciferol",
-      strength: "1000 IU",
-      form: "Capsule",
-      price: 78,
-      qty: 18,
-      expiry: "2027-10-30",
-      pharmacy: "Care Plus Pharmacy",
-      distance: 2.1,
-      rating: 4.6,
-      delivery: "30–40 min",
-      emoji: "☀️",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 12,
-      name: "Saline Nasal Spray",
-      ingredient: "Sodium chloride",
-      strength: "0.9%",
-      form: "Nasal spray",
-      price: 39,
-      qty: 24,
-      expiry: "2027-07-19",
-      pharmacy: "Green Cross Pharmacy",
-      distance: 3.4,
-      rating: 4.7,
-      delivery: "35–45 min",
-      emoji: "💧",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 13,
-      name: "Clotrimazole Cream",
-      ingredient: "Clotrimazole",
-      strength: "1%",
-      form: "Cream",
-      price: 29,
-      qty: 14,
-      expiry: "2027-12-01",
-      pharmacy: "Al Shifa Pharmacy",
-      distance: 1.2,
-      rating: 4.8,
-      delivery: "25–35 min",
-      emoji: "🧴",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 14,
-      name: "Calcium + Vitamin D",
-      ingredient: "Calcium carbonate and cholecalciferol",
-      strength: "500 mg + 400 IU",
-      form: "Tablet",
-      price: 92,
-      qty: 16,
-      expiry: "2027-09-11",
-      pharmacy: "Care Plus Pharmacy",
-      distance: 2.1,
-      rating: 4.6,
-      delivery: "30–40 min",
-      emoji: "🦴",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 15,
-      name: "Antacid Chewable",
-      ingredient: "Calcium carbonate",
-      strength: "500 mg",
-      form: "Chewable tablet",
-      price: 26,
-      qty: 42,
-      expiry: "2027-06-29",
-      pharmacy: "Green Cross Pharmacy",
-      distance: 3.4,
-      rating: 4.7,
-      delivery: "35–45 min",
-      emoji: "🟢",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 16,
-      name: "Dexpanthenol Cream",
-      ingredient: "Dexpanthenol",
-      strength: "5%",
-      form: "Cream",
-      price: 54,
-      qty: 13,
-      expiry: "2027-11-03",
-      pharmacy: "Al Shifa Pharmacy",
-      distance: 1.2,
-      rating: 4.8,
-      delivery: "25–35 min",
-      emoji: "🧴",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 17,
-      name: "Zinc Supplement",
-      ingredient: "Zinc",
-      strength: "20 mg",
-      form: "Tablet",
-      price: 47,
-      qty: 31,
-      expiry: "2027-10-08",
-      pharmacy: "Care Plus Pharmacy",
-      distance: 2.1,
-      rating: 4.6,
-      delivery: "30–40 min",
-      emoji: "✨",
-      description: "Sample listing for demonstration.",
-    },
-    {
-      id: 18,
-      name: "Artificial Tears",
-      ingredient: "Hypromellose",
-      strength: "0.3%",
-      form: "Eye drops",
-      price: 36,
-      qty: 9,
-      expiry: "2027-07-27",
-      pharmacy: "Green Cross Pharmacy",
-      distance: 3.4,
-      rating: 4.7,
-      delivery: "35–45 min",
-      emoji: "👁️",
-      description: "Sample listing for demonstration.",
-    },
+    {id:1,name:'Panadol Advance',ingredient:'Paracetamol',strength:'500 mg',form:'Tablet',price:32,qty:48,expiry:'2027-08-15',pharmacy:'Al Shifa Pharmacy',distance:1.2,rating:4.8,delivery:'25–35 min',emoji:'💊',description:'Sample listing for demonstration.'},
+    {id:2,name:'Paracetamol 500',ingredient:'Paracetamol',strength:'500 mg',form:'Tablet',price:18,qty:75,expiry:'2027-11-20',pharmacy:'Care Plus Pharmacy',distance:2.1,rating:4.6,delivery:'30–40 min',emoji:'💊',description:'Sample listing; confirm product details with a pharmacist.'},
+    {id:3,name:'Cetal',ingredient:'Paracetamol',strength:'500 mg',form:'Tablet',price:22,qty:32,expiry:'2027-05-01',pharmacy:'Green Cross Pharmacy',distance:3.4,rating:4.7,delivery:'35–45 min',emoji:'🟢',description:'Sample listing for demonstration.'},
+    {id:4,name:'Vitamin C',ingredient:'Ascorbic acid',strength:'1000 mg',form:'Effervescent tablet',price:65,qty:19,expiry:'2027-10-12',pharmacy:'Al Shifa Pharmacy',distance:1.2,rating:4.8,delivery:'25–35 min',emoji:'🍊',description:'Sample listing for demonstration.'},
+    {id:5,name:'Omega 3',ingredient:'Fish oil',strength:'1000 mg',form:'Capsule',price:145,qty:8,expiry:'2027-09-30',pharmacy:'Care Plus Pharmacy',distance:2.1,rating:4.6,delivery:'30–40 min',emoji:'🧴',description:'Sample listing for demonstration.'},
+    {id:6,name:'Cetirizine',ingredient:'Cetirizine hydrochloride',strength:'10 mg',form:'Tablet',price:28,qty:4,expiry:'2027-06-18',pharmacy:'Green Cross Pharmacy',distance:3.4,rating:4.7,delivery:'35–45 min',emoji:'💠',description:'Sample listing for demonstration.'},
+    {id:7,name:'Ibuprofen 200',ingredient:'Ibuprofen',strength:'200 mg',form:'Tablet',price:24,qty:36,expiry:'2027-12-10',pharmacy:'Al Shifa Pharmacy',distance:1.2,rating:4.8,delivery:'25–35 min',emoji:'💊',description:'Illustrative sample listing; ask a pharmacist whether it is suitable for you.'},
+    {id:8,name:'Loratadine',ingredient:'Loratadine',strength:'10 mg',form:'Tablet',price:31,qty:27,expiry:'2027-09-22',pharmacy:'Care Plus Pharmacy',distance:2.1,rating:4.6,delivery:'30–40 min',emoji:'💠',description:'Sample listing for demonstration.'},
+    {id:9,name:'Omeprazole',ingredient:'Omeprazole',strength:'20 mg',form:'Capsule',price:42,qty:21,expiry:'2027-11-14',pharmacy:'Green Cross Pharmacy',distance:3.4,rating:4.7,delivery:'35–45 min',emoji:'🟦',description:'Sample listing for demonstration.'},
+    {id:10,name:'Oral Rehydration Salts',ingredient:'Glucose and electrolytes',strength:'Standard sachet',form:'Powder sachet',price:12,qty:55,expiry:'2027-08-05',pharmacy:'Al Shifa Pharmacy',distance:1.2,rating:4.8,delivery:'25–35 min',emoji:'💧',description:'Sample listing for demonstration.'},
+    {id:11,name:'Vitamin D3',ingredient:'Cholecalciferol',strength:'1000 IU',form:'Capsule',price:78,qty:18,expiry:'2027-10-30',pharmacy:'Care Plus Pharmacy',distance:2.1,rating:4.6,delivery:'30–40 min',emoji:'☀️',description:'Sample listing for demonstration.'},
+    {id:12,name:'Saline Nasal Spray',ingredient:'Sodium chloride',strength:'0.9%',form:'Nasal spray',price:39,qty:24,expiry:'2027-07-19',pharmacy:'Green Cross Pharmacy',distance:3.4,rating:4.7,delivery:'35–45 min',emoji:'💧',description:'Sample listing for demonstration.'},
+    {id:13,name:'Clotrimazole Cream',ingredient:'Clotrimazole',strength:'1%',form:'Cream',price:29,qty:14,expiry:'2027-12-01',pharmacy:'Al Shifa Pharmacy',distance:1.2,rating:4.8,delivery:'25–35 min',emoji:'🧴',description:'Sample listing for demonstration.'},
+    {id:14,name:'Calcium + Vitamin D',ingredient:'Calcium carbonate and cholecalciferol',strength:'500 mg + 400 IU',form:'Tablet',price:92,qty:16,expiry:'2027-09-11',pharmacy:'Care Plus Pharmacy',distance:2.1,rating:4.6,delivery:'30–40 min',emoji:'🦴',description:'Sample listing for demonstration.'},
+    {id:15,name:'Antacid Chewable',ingredient:'Calcium carbonate',strength:'500 mg',form:'Chewable tablet',price:26,qty:42,expiry:'2027-06-29',pharmacy:'Green Cross Pharmacy',distance:3.4,rating:4.7,delivery:'35–45 min',emoji:'🟢',description:'Sample listing for demonstration.'},
+    {id:16,name:'Dexpanthenol Cream',ingredient:'Dexpanthenol',strength:'5%',form:'Cream',price:54,qty:13,expiry:'2027-11-03',pharmacy:'Al Shifa Pharmacy',distance:1.2,rating:4.8,delivery:'25–35 min',emoji:'🧴',description:'Sample listing for demonstration.'},
+    {id:17,name:'Zinc Supplement',ingredient:'Zinc',strength:'20 mg',form:'Tablet',price:47,qty:31,expiry:'2027-10-08',pharmacy:'Care Plus Pharmacy',distance:2.1,rating:4.6,delivery:'30–40 min',emoji:'✨',description:'Sample listing for demonstration.'},
+    {id:18,name:'Artificial Tears',ingredient:'Hypromellose',strength:'0.3%',form:'Eye drops',price:36,qty:9,expiry:'2027-07-27',pharmacy:'Green Cross Pharmacy',distance:3.4,rating:4.7,delivery:'35–45 min',emoji:'👁️',description:'Sample listing for demonstration.'}
   ],
-  pharmacies: [
-    {
-      name: "Al Shifa Pharmacy",
-      address: "El Gomhoria Street, Damanhur",
-      area: "El Gomhoria Street",
-      lat: 31.0341,
-      lng: 30.4682,
-      distance: 1.2,
-      rating: 4.8,
-      delivery: "25–35 min",
-    },
-    {
-      name: "Care Plus Pharmacy",
-      address: "Ahmed Maher Street, Damanhur",
-      area: "Ahmed Maher Street",
-      lat: 31.0412,
-      lng: 30.4745,
-      distance: 2.1,
-      rating: 4.6,
-      delivery: "30–40 min",
-    },
-    {
-      name: "Green Cross Pharmacy",
-      address: "Abdel Salam El Shazly Street, Damanhur",
-      area: "Abdel Salam El Shazly Street",
-      lat: 31.0285,
-      lng: 30.459,
-      distance: 3.4,
-      rating: 4.7,
-      delivery: "35–45 min",
-    },
+  pharmacies:[
+    {name:'Al Shifa Pharmacy',address:'El Gomhoria Street, Damanhur',area:'El Gomhoria Street',lat:31.0341,lng:30.4682,distance:1.2,rating:4.8,delivery:'25–35 min'},
+    {name:'Care Plus Pharmacy',address:'Ahmed Maher Street, Damanhur',area:'Ahmed Maher Street',lat:31.0412,lng:30.4745,distance:2.1,rating:4.6,delivery:'30–40 min'},
+    {name:'Green Cross Pharmacy',address:'Abdel Salam El Shazly Street, Damanhur',area:'Abdel Salam El Shazly Street',lat:31.0285,lng:30.4590,distance:3.4,rating:4.7,delivery:'35–45 min'}
   ],
-  users: [],
-  orders: [],
-  cart: [],
+  users:[], orders:[], cart:[]
 };
-let db = loadDB(),
-  route = location.hash.slice(1) || "home",
-  activeMedicine = null;
-function loadDB() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-    const seeded = localStorage.getItem("tiryaqSeeded") === "true";
-    if (!saved) {
-      localStorage.setItem("tiryaqSeeded", "true");
-      return structuredClone(sample);
-    }
-    const pharms = (
-      saved.pharmacies?.length
-        ? saved.pharmacies
-        : structuredClone(sample.pharmacies)
-    ).map((p, i) => {
-      const seed = sample.pharmacies[i] || sample.pharmacies[0];
-      return {
-        ...p,
-        lat: typeof p.lat === "number" ? p.lat : null,
-        lng: typeof p.lng === "number" ? p.lng : null,
-        area: p.area || p.address || seed.area,
-      };
+let db = loadDB(), route = location.hash.slice(1) || 'home', activeMedicine = null;
+function loadDB(){
+  if(CONNECTED){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return {medicines:[],pharmacies:[],users:[],orders:[],cart:(s&&Array.isArray(s.cart))?s.cart:[]};}catch(e){return {medicines:[],pharmacies:[],users:[],orders:[],cart:[]};}}
+  try{
+    const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+    const seeded=localStorage.getItem('tiryaqSeeded')==='true';
+    if(!saved){localStorage.setItem('tiryaqSeeded','true');return structuredClone(sample);}
+    const pharms=(saved.pharmacies?.length?saved.pharmacies:structuredClone(sample.pharmacies)).map((p,i)=>{
+      const seed=sample.pharmacies[i]||sample.pharmacies[0];
+      return {...p,lat:typeof p.lat==='number'?p.lat:null,lng:typeof p.lng==='number'?p.lng:null,area:p.area||p.address||seed.area};
     });
-    if (!seeded) localStorage.setItem("tiryaqSeeded", "true");
-    return {
-      ...sample,
-      ...saved,
-      medicines: saved.medicines || [],
-      pharmacies: pharms,
-      users: saved.users || [],
-      orders: saved.orders || [],
-      cart: saved.cart || [],
-    };
-  } catch (e) {
-    return structuredClone(sample);
-  }
+    if(!seeded)localStorage.setItem('tiryaqSeeded','true');
+    return {...sample,...saved,medicines:saved.medicines||[],pharmacies:pharms,users:saved.users||[],orders:saved.orders||[],cart:saved.cart||[]};
+  }catch(e){return structuredClone(sample)}
 }
-function save() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(db));
-    return true;
-  } catch (e) {
-    console.warn("[Tiryaq] Could not save data:", e);
-    try {
-      toast(
-        "Could not save: browser storage is full. Remove large uploads and try again.",
-      );
-    } catch (_) {}
-    return false;
-  }
-}
-function fmtKm(d) {
-  const n = Number(d);
-  return Number.isFinite(n) ? `${n} km` : "distance unknown";
-}
-function isExpired(m) {
-  return Boolean(m?.expiry && new Date(`${m.expiry}T23:59:59`) < new Date());
-}
-async function hashPassword(password) {
-  const data = new TextEncoder().encode(String(password));
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return [...new Uint8Array(digest)]
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-async function verifyPassword(user, password) {
-  if (user.passwordHash)
-    return (await hashPassword(password)) === user.passwordHash;
-  if (user.password !== undefined) {
-    const ok = user.password === password;
-    if (ok) {
-      user.passwordHash = await hashPassword(password);
-      delete user.password;
-      save();
-    }
-    return ok;
-  }
-  return false;
-}
-function money(n) {
-  return `${Number(n).toFixed(2)} EGP`;
-}
-let language = localStorage.getItem("tiryaqLanguage") || "en";
-const translations = {
-  en: {
-    home: "Home",
-    find: "Find medicine",
-    how: "How it works",
-    pharmacies: "For pharmacies",
-    login: "Log in",
-    signup: "Sign up",
-    hero1: "Find Your Medicine.",
-    hero2: "Save Your Money.",
-    heroCopy:
-      "Discover nearby pharmacies, compare prices, and find medicine listings in one simple place.",
-    search: "Search",
-    medicine: "Medicine",
-    pharmacy: "Pharmacy",
-    price: "Price",
-    distance: "Distance",
-    stock: "Stock",
-    availability: "Availability",
-    compare: "Price comparison",
-    nearby: "Nearby pharmacy map",
-    inStock: "In stock",
-    outStock: "Out of stock",
-    view: "View details",
-    results: "results found",
-    searchTitle: "Find your medicine",
-    searchIntro: "Search sample listings and compare nearby pharmacy options.",
-    queryLabel: "Medicine name or active ingredient",
-    queryPlaceholder: "e.g. Paracetamol",
-    filters: "Filter results",
-    maxPrice: "Maximum price (EGP)",
-    maxDistance: "Maximum distance",
-    anyDistance: "Any distance",
-    within2: "Within 2 km",
-    within3: "Within 3 km",
-    within5: "Within 5 km",
-    inStockOnly: "In-stock listings only",
-    cheaper: "Find cheaper alternatives",
-    nearby: "Nearby pharmacy map",
-  },
-  ar: {
-    home: "الرئيسية",
-    find: "ابحث عن دواء",
-    how: "كيف يعمل",
-    pharmacies: "للصيدليات",
-    login: "تسجيل الدخول",
-    signup: "إنشاء حساب",
-    hero1: "اعثر على دوائك.",
-    hero2: "ووفر فلوسك.",
-    heroCopy: "اكتشف الصيدليات القريبة وقارن أسعار الأدوية في مكان واحد.",
-    search: "بحث",
-    medicine: "الدواء",
-    pharmacy: "الصيدلية",
-    price: "السعر",
-    distance: "المسافة",
-    stock: "المخزون",
-    availability: "التوفر",
-    compare: "مقارنة الأسعار",
-    nearby: "خريطة الصيدليات القريبة",
-    inStock: "متوفر",
-    outStock: "غير متوفر",
-    view: "التفاصيل",
-    results: "نتيجة",
-    searchTitle: "ابحث عن دوائك",
-    searchIntro: "ابحث في الأدوية وقارن الأسعار في الصيدليات القريبة.",
-    queryLabel: "اسم الدواء أو المادة الفعالة",
-    queryPlaceholder: "مثال: باراسيتامول",
-    filters: "تصفية النتائج",
-    maxPrice: "أقصى سعر (جنيه)",
-    maxDistance: "أقصى مسافة",
-    anyDistance: "أي مسافة",
-    within2: "في نطاق 2 كم",
-    within3: "في نطاق 3 كم",
-    within5: "في نطاق 5 كم",
-    inStockOnly: "المتوفر فقط",
-    cheaper: "ابحث عن بدائل أقل سعرًا",
-    nearby: "خريطة الصيدليات القريبة",
-  },
-};
-function tr(k) {
-  return translations[language][k] || translations.en[k] || k;
-}
-function normalizeSearch(s) {
-  let x = normText(s);
-  const aliases = {
-    بانادول: "panadol",
-    بنادول: "panadol",
-    باراسيتامول: "paracetamol",
-    باراسيتامول: "paracetamol",
-    سيتال: "cetal",
-    "فيتامين سي": "vitamin c",
-    "فيتامين د": "vitamin d3",
-    ايبوبروفين: "ibuprofen",
-    ايبوبروفين: "ibuprofen",
-    سيتريزين: "cetirizine",
-    لوراتادين: "loratadine",
-    اوميبرازول: "omeprazole",
-    أوميبرازول: "omeprazole",
-    "محلول جفاف": "oral rehydration salts",
-    "محلول معالجة الجفاف": "oral rehydration salts",
-    كلوتريمازول: "clotrimazole",
-    زنك: "zinc",
-    كالسيوم: "calcium",
-  };
-  Object.keys(aliases).forEach((a) => {
-    if (x.includes(a)) x = x.replaceAll(a, aliases[a]);
-  });
-  return x;
-}
-function setLanguage() {
-  language = language === "en" ? "ar" : "en";
-  localStorage.setItem("tiryaqLanguage", language);
-  render();
-}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(CONNECTED?{cart:db.cart}:db));return true}catch(e){console.warn('[Tiryaq] Could not save data:',e);try{toast('Could not save: browser storage is full. Remove large uploads and try again.')}catch(_){}return false}}
+function fmtKm(d){const n=Number(d);return Number.isFinite(n)?`${n} km`:'distance unknown'}
+function isExpired(m){return Boolean(m?.expiry && new Date(`${m.expiry}T23:59:59`) < new Date());}
+async function hashPassword(password){const data=new TextEncoder().encode(String(password));const digest=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+async function verifyPassword(user,password){if(user.passwordHash)return (await hashPassword(password))===user.passwordHash;if(user.password!==undefined){const ok=user.password===password;if(ok){user.passwordHash=await hashPassword(password);delete user.password;save();}return ok;}return false;}
+function money(n){return `${Number(n).toFixed(2)} EGP`}
+let language=localStorage.getItem('tiryaqLanguage')||'en';
+const translations={en:{home:'Home',find:'Find medicine',how:'How it works',pharmacies:'For pharmacies',login:'Log in',signup:'Sign up',hero1:'Find Your Medicine.',hero2:'Save Your Money.',heroCopy:'Discover nearby pharmacies, compare prices, and find medicine listings in one simple place.',search:'Search',medicine:'Medicine',pharmacy:'Pharmacy',price:'Price',distance:'Distance',stock:'Stock',availability:'Availability',compare:'Price comparison',nearby:'Nearby pharmacy map',inStock:'In stock',outStock:'Out of stock',view:'View details',results:'results found',searchTitle:'Find your medicine',searchIntro:'Search sample listings and compare nearby pharmacy options.',queryLabel:'Medicine name or active ingredient',queryPlaceholder:'e.g. Paracetamol',filters:'Filter results',maxPrice:'Maximum price (EGP)',maxDistance:'Maximum distance',anyDistance:'Any distance',within2:'Within 2 km',within3:'Within 3 km',within5:'Within 5 km',inStockOnly:'In-stock listings only',cheaper:'Find cheaper alternatives',nearby:'Nearby pharmacy map'},ar:{home:'الرئيسية',find:'ابحث عن دواء',how:'كيف يعمل',pharmacies:'للصيدليات',login:'تسجيل الدخول',signup:'إنشاء حساب',hero1:'اعثر على دوائك.',hero2:'ووفر فلوسك.',heroCopy:'اكتشف الصيدليات القريبة وقارن أسعار الأدوية في مكان واحد.',search:'بحث',medicine:'الدواء',pharmacy:'الصيدلية',price:'السعر',distance:'المسافة',stock:'المخزون',availability:'التوفر',compare:'مقارنة الأسعار',nearby:'خريطة الصيدليات القريبة',inStock:'متوفر',outStock:'غير متوفر',view:'التفاصيل',results:'نتيجة',searchTitle:'ابحث عن دوائك',searchIntro:'ابحث في الأدوية وقارن الأسعار في الصيدليات القريبة.',queryLabel:'اسم الدواء أو المادة الفعالة',queryPlaceholder:'مثال: باراسيتامول',filters:'تصفية النتائج',maxPrice:'أقصى سعر (جنيه)',maxDistance:'أقصى مسافة',anyDistance:'أي مسافة',within2:'في نطاق 2 كم',within3:'في نطاق 3 كم',within5:'في نطاق 5 كم',inStockOnly:'المتوفر فقط',cheaper:'ابحث عن بدائل أقل سعرًا',nearby:'خريطة الصيدليات القريبة'} };
+function tr(k){return translations[language][k]||translations.en[k]||k}
+function normalizeSearch(s){let x=normText(s);const aliases={'بانادول':'panadol','بنادول':'panadol','باراسيتامول':'paracetamol','باراسيتامول':'paracetamol','سيتال':'cetal','فيتامين سي':'vitamin c','فيتامين د':'vitamin d3','ايبوبروفين':'ibuprofen','ايبوبروفين':'ibuprofen','سيتريزين':'cetirizine','لوراتادين':'loratadine','اوميبرازول':'omeprazole','أوميبرازول':'omeprazole','محلول جفاف':'oral rehydration salts','محلول معالجة الجفاف':'oral rehydration salts','كلوتريمازول':'clotrimazole','زنك':'zinc','كالسيوم':'calcium'};Object.keys(aliases).forEach(a=>{if(x.includes(a))x=x.replaceAll(a,aliases[a])});return x}
+function setLanguage(){language=language==='en'?'ar':'en';localStorage.setItem('tiryaqLanguage',language);render()}
 
-let toastTimer = null;
-function toast(msg, opts = {}) {
-  const el = document.getElementById("toast");
-  if (!el) return;
-  clearTimeout(toastTimer);
-  if (opts.actionHref && opts.actionLabel) {
-    el.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" class="toast-btn" data-go="${escapeAttr(opts.actionHref)}">${escapeHtml(opts.actionLabel)}</button>`;
-    const btn = el.querySelector(".toast-btn");
-    if (btn)
-      btn.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        el.classList.remove("show");
-        const targetHash = btn.dataset.go.replace(/^#/, "");
-        go(targetHash);
-        render();
-      });
-  } else {
-    el.textContent = msg;
-  }
-  el.classList.add("show");
-  toastTimer = setTimeout(
-    () => el.classList.remove("show"),
-    opts.duration || 4500,
-  );
-}
-function go(page) {
-  location.hash = page;
-}
-function currentUser() {
-  try {
-    return JSON.parse(localStorage.getItem("tiryaqSession") || "null");
-  } catch (e) {
-    return null;
-  }
-}
-function setSession(user) {
-  const {
-    passwordHash,
-    password,
-    licenseDocument,
-    credentialDocument,
-    verificationHistory,
-    ...safe
-  } = user || {};
-  try {
-    localStorage.setItem("tiryaqSession", JSON.stringify(safe));
-  } catch (e) {
-    console.warn("[Tiryaq] Could not store session:", e);
-  }
-}
-function pharmacyAccount() {
-  const session = currentUser();
-  if (!session || session.type !== "pharmacy") return null;
-  return (
-    db.users.find(
-      (u) =>
-        u.type === "pharmacy" && normText(u.email) === normText(session.email),
-    ) || session
-  );
-}
-function pharmacyStatus(u) {
-  return (
-    u?.verificationStatus || (u?.verified === false ? "pending" : "verified")
-  );
-}
-function isMedicineFromApprovedPharmacy(m) {
-  const owner = db.users.find(
-    (u) =>
-      u.type === "pharmacy" &&
-      normText(u.pharmacyName) === normText(m?.pharmacy),
-  );
-  return !owner || pharmacyStatus(owner) === "verified";
-}
-function requireVerifiedPharmacy() {
-  const u = pharmacyAccount();
-  if (!u) {
-    go("pharmacy-login");
-    return null;
-  }
-  const status = pharmacyStatus(u);
-  if (status !== "verified") {
-    toast(
-      status === "pending"
-        ? "Your pharmacy is pending independent verification. Pharmacy tools are locked."
-        : `Your pharmacy account is ${status}. Contact support for assistance.`,
-    );
-    go("pharmacy-dashboard");
-    return null;
-  }
-  return u;
-}
-function auditPharmacyChange(u, status, by, note = "") {
-  u.verificationStatus = status;
-  u.verified = status === "verified";
-  u.updatedAt = new Date().toISOString();
-  u.verificationHistory = u.verificationHistory || [];
-  u.verificationHistory.push({ status, at: u.updatedAt, by, note });
-  save();
-}
-function adminPage() {
-  const session = currentUser();
-  if (!session || session.type !== "admin") {
-    go("admin-login");
-    return;
-  }
-  const requests = db.users.filter((u) => u.type === "pharmacy");
-  const counts = ["pending", "verified", "rejected", "suspended"].map((st) => ({
-    st,
-    n: requests.filter((u) => pharmacyStatus(u) === st).length,
-  }));
-  shell(
-    `<div class="page-head"><div class="container"><h1>Pharmacy verification admin</h1><p>Review applications and record account decisions. Demo administrator workspace.</p></div></div><main class="content"><div class="container"><div class="stats">${counts.map((x) => `<div class="stat"><span>${x.st[0].toUpperCase() + x.st.slice(1)}</span><strong>${x.n}</strong></div>`).join("")}</div>${
-      requests.length
-        ? requests
-            .map((u) => {
-              const st = pharmacyStatus(u);
-              return `<section class="panel admin-pharmacy-card"><div class="panel-head"><div><h2>${escapeHtml(u.pharmacyName || "Unnamed pharmacy")}</h2><p class="muted-line">${escapeHtml(u.email)} · Submitted ${escapeHtml(u.createdAt || "legacy record")}</p></div><span class="verification-status status-${st}">${st}</span></div><div class="two-col"><div><p><b>License:</b> ${escapeHtml(u.license || "—")}</p><p><b>Address:</b> ${escapeHtml(u.address || "—")}, ${escapeHtml(u.area || "")}</p><p><b>Phone:</b> ${escapeHtml(u.phone || "—")} · ${u.phoneVerified ? "Phone verified (demo)" : "Not verified"}</p><p><b>Responsible pharmacist:</b> ${escapeHtml(u.pharmacistName || u.name || "—")}</p><p><b>Credentials:</b> ${escapeHtml(u.credentials || "—")}</p></div><div><p><b>License document:</b> ${u.licenseDocument ? `<a href="${escapeAttr(u.licenseDocument.data)}" target="_blank" rel="noopener">${escapeHtml(u.licenseDocument.name)}</a>` : "Not supplied"}</p><p><b>Credentials document:</b> ${u.credentialDocument ? `<a href="${escapeAttr(u.credentialDocument.data)}" target="_blank" rel="noopener">${escapeHtml(u.credentialDocument.name)}</a>` : "Not supplied"}</p><p class="field-help">Uploaded files are demo-local data. Verify the license independently with the relevant authority before approval.</p>${u.rejectionReason ? `<p><b>Rejection reason:</b> ${escapeHtml(u.rejectionReason)}</p>` : ""}</div></div><div class="inline-actions admin-actions">${st !== "verified" ? `<button class="btn btn-primary btn-small" data-action="admin-approve" data-email="${escapeAttr(u.email)}">Approve</button>` : ""}${st !== "rejected" ? `<button class="btn btn-outline btn-small" data-action="admin-reject" data-email="${escapeAttr(u.email)}">Reject</button>` : ""}${st === "verified" ? `<button class="btn btn-outline btn-small" data-action="admin-suspend" data-email="${escapeAttr(u.email)}">Suspend</button>` : ""}${st === "suspended" ? `<button class="btn btn-soft btn-small" data-action="admin-reactivate" data-email="${escapeAttr(u.email)}">Reactivate</button>` : ""}</div><details class="verification-history"><summary>Verification history (${(u.verificationHistory || []).length})</summary>${(u.verificationHistory || []).map((h) => `<p><b>${escapeHtml(h.status)}</b> · ${escapeHtml(h.at)} · ${escapeHtml(h.by)}${h.note ? " — " + escapeHtml(h.note) : ""}</p>`).join("") || "<p>No history available.</p>"}</details></section>`;
-            })
-            .join("")
-        : '<div class="empty">No pharmacy applications yet.</div>'
-    }</div></main>`,
-  );
-}
-function adminLogin() {
-  shell(
-    `<main class="auth-wrap"><section class="auth-card"><span class="eyebrow">RESTRICTED ACCESS</span><h1 style="margin-top:18px">Administrator login</h1><p>Demo credentials are provided in the project README. Replace this with server-managed admin authentication before deployment.</p><form id="adminLoginForm"><div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Password</label><input name="password" type="password" required></div><button class="btn btn-primary" style="width:100%">Sign in</button></form></section></main>`,
-  );
-  document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const v = Object.fromEntries(new FormData(e.currentTarget));
-    if (window.tiryaqBackendStatus === "connected") {
-      return toast(
-        "Admin sign-in with the connected backend is not wired up yet. Admin approval must be done with a Supabase profile whose role is admin; the built-in demo admin is disabled while connected.",
-      );
-    }
-    if (normText(v.email) !== "admin@tiryaq.demo" || v.password !== "Admin123!")
-      return toast("Invalid demo administrator credentials.");
-    setSession({ type: "admin", email: "admin@tiryaq.demo" });
-    go("admin-dashboard");
-  });
-}
-const LOC_KEY = "tiryaqCustomerLocation";
-const AREA_PRESETS = [
-  { label: "El Gomhoria Street, Damanhur", lat: 31.0345, lng: 30.4685 },
-  { label: "Ahmed Maher Street, Damanhur", lat: 31.0408, lng: 30.474 },
-  {
-    label: "Abdel Salam El Shazly Street, Damanhur",
-    lat: 31.0288,
-    lng: 30.4595,
-  },
-  { label: "Downtown Damanhur", lat: 31.0365, lng: 30.4698 },
+let toastTimer=null;function toast(msg,opts={}){const el=document.getElementById('toast');if(!el)return;clearTimeout(toastTimer);if(opts.actionHref&&opts.actionLabel){el.innerHTML=`<span>${escapeHtml(msg)}</span><button type="button" class="toast-btn" data-go="${escapeAttr(opts.actionHref)}">${escapeHtml(opts.actionLabel)}</button>`;const btn=el.querySelector('.toast-btn');if(btn)btn.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();el.classList.remove('show');const targetHash=btn.dataset.go.replace(/^#/, '');go(targetHash);render()})}else{el.textContent=msg}el.classList.add('show');toastTimer=setTimeout(()=>el.classList.remove('show'),opts.duration||4500)}
+function go(page){location.hash=page}
+function currentUser(){try{return JSON.parse(localStorage.getItem('tiryaqSession')||'null')}catch(e){return null}}
+function setSession(user){const {passwordHash,password,licenseDocument,credentialDocument,verificationHistory,...safe}=user||{};try{localStorage.setItem('tiryaqSession',JSON.stringify(safe))}catch(e){console.warn('[Tiryaq] Could not store session:',e)}}
+function pharmacyAccount(){const session=currentUser();if(!session||session.type!=='pharmacy')return null;return db.users.find(u=>u.type==='pharmacy'&&normText(u.email)===normText(session.email))||session}
+function pharmacyStatus(u){return u?.verificationStatus||(u?.verified===false?'pending':'verified')}
+function isMedicineFromApprovedPharmacy(m){const owner=db.users.find(u=>u.type==='pharmacy'&&normText(u.pharmacyName)===normText(m?.pharmacy));return !owner||pharmacyStatus(owner)==='verified'}
+function requireVerifiedPharmacy(){const u=pharmacyAccount();if(!u){go('pharmacy-login');return null;}const status=pharmacyStatus(u);if(status!=='verified'){toast(status==='pending'?'Your pharmacy is pending independent verification. Pharmacy tools are locked.':`Your pharmacy account is ${status}. Contact support for assistance.`);go('pharmacy-dashboard');return null;}return u}
+function auditPharmacyChange(u,status,by,note=''){u.verificationStatus=status;u.verified=status==='verified';u.updatedAt=new Date().toISOString();u.verificationHistory=u.verificationHistory||[];u.verificationHistory.push({status,at:u.updatedAt,by,note});save();}
+function adminPage(){const session=currentUser();if(!session||session.type!=='admin'){go('admin-login');return;}const requests=db.users.filter(u=>u.type==='pharmacy');const counts=['pending','verified','rejected','suspended'].map(st=>({st,n:requests.filter(u=>pharmacyStatus(u)===st).length}));shell(`<div class="page-head"><div class="container"><h1>Pharmacy verification admin</h1><p>Review applications and record account decisions. Demo administrator workspace.</p></div></div><main class="content"><div class="container"><div class="stats">${counts.map(x=>`<div class="stat"><span>${x.st[0].toUpperCase()+x.st.slice(1)}</span><strong>${x.n}</strong></div>`).join('')}</div>${requests.length?requests.map(u=>{const st=pharmacyStatus(u);return `<section class="panel admin-pharmacy-card"><div class="panel-head"><div><h2>${escapeHtml(u.pharmacyName||'Unnamed pharmacy')}</h2><p class="muted-line">${escapeHtml(u.email)} · Submitted ${escapeHtml(u.createdAt||'legacy record')}</p></div><span class="verification-status status-${st}">${st}</span></div><div class="two-col"><div><p><b>License:</b> ${escapeHtml(u.license||'—')}</p><p><b>Address:</b> ${escapeHtml(u.address||'—')}, ${escapeHtml(u.area||'')}</p><p><b>Phone:</b> ${escapeHtml(u.phone||'—')} · ${u.phoneVerified?'Phone verified (demo)':'Not verified'}</p><p><b>Responsible pharmacist:</b> ${escapeHtml(u.pharmacistName||u.name||'—')}</p><p><b>Credentials:</b> ${escapeHtml(u.credentials||'—')}</p></div><div><p><b>License document:</b> ${u.licenseDocument?`<a href="${escapeAttr(u.licenseDocument.data)}" target="_blank" rel="noopener">${escapeHtml(u.licenseDocument.name)}</a>`:'Not supplied'}</p><p><b>Credentials document:</b> ${u.credentialDocument?`<a href="${escapeAttr(u.credentialDocument.data)}" target="_blank" rel="noopener">${escapeHtml(u.credentialDocument.name)}</a>`:'Not supplied'}</p><p class="field-help">Uploaded files are demo-local data. Verify the license independently with the relevant authority before approval.</p>${u.rejectionReason?`<p><b>Rejection reason:</b> ${escapeHtml(u.rejectionReason)}</p>`:''}</div></div><div class="inline-actions admin-actions">${st!=='verified'?`<button class="btn btn-primary btn-small" data-action="admin-approve" data-email="${escapeAttr(u.email)}">Approve</button>`:''}${st!=='rejected'?`<button class="btn btn-outline btn-small" data-action="admin-reject" data-email="${escapeAttr(u.email)}">Reject</button>`:''}${st==='verified'?`<button class="btn btn-outline btn-small" data-action="admin-suspend" data-email="${escapeAttr(u.email)}">Suspend</button>`:''}${st==='suspended'?`<button class="btn btn-soft btn-small" data-action="admin-reactivate" data-email="${escapeAttr(u.email)}">Reactivate</button>`:''}</div><details class="verification-history"><summary>Verification history (${(u.verificationHistory||[]).length})</summary>${(u.verificationHistory||[]).map(h=>`<p><b>${escapeHtml(h.status)}</b> · ${escapeHtml(h.at)} · ${escapeHtml(h.by)}${h.note?' — '+escapeHtml(h.note):''}</p>`).join('')||'<p>No history available.</p>'}</details></section>`}).join(''):'<div class="empty">No pharmacy applications yet.</div>'}</div></main>`)}
+function adminLogin(){shell(`<main class="auth-wrap"><section class="auth-card"><span class="eyebrow">RESTRICTED ACCESS</span><h1 style="margin-top:18px">Administrator login</h1><p>Demo credentials are provided in the project README. Replace this with server-managed admin authentication before deployment.</p><form id="adminLoginForm"><div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Password</label><input name="password" type="password" required></div><button class="btn btn-primary" style="width:100%">Sign in</button></form></section></main>`);document.getElementById('adminLoginForm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget));if(window.tiryaqBackendStatus==='connected'){return connectedAdminLogin(v);}
+if(normText(v.email)!=='admin@tiryaq.demo'||v.password!=='Admin123!')return toast('Invalid demo administrator credentials.');setSession({type:'admin',email:'admin@tiryaq.demo'});go('admin-dashboard');});}
+const LOC_KEY='tiryaqCustomerLocation';
+const AREA_PRESETS=[
+  {label:'El Gomhoria Street, Damanhur',lat:31.0345,lng:30.4685},
+  {label:'Ahmed Maher Street, Damanhur',lat:31.0408,lng:30.4740},
+  {label:'Abdel Salam El Shazly Street, Damanhur',lat:31.0288,lng:30.4595},
+  {label:'Downtown Damanhur',lat:31.0365,lng:30.4698}
 ];
-function getCustomerLocation() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(LOC_KEY) || "null");
-    if (saved && typeof saved.lat === "number" && typeof saved.lng === "number")
-      return saved;
-  } catch (e) {}
-  const u = currentUser();
-  if (
-    u?.location &&
-    typeof u.location.lat === "number" &&
-    typeof u.location.lng === "number"
-  )
-    return u.location;
-  if (u?.address) {
-    const match = AREA_PRESETS.find((a) =>
-      normText(u.address).includes(normText(a.label.split(",")[0])),
-    );
-    if (match)
-      return {
-        label: u.address,
-        lat: match.lat,
-        lng: match.lng,
-        source: "profile",
-      };
+function getCustomerLocation(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(LOC_KEY)||'null');
+    if(saved && typeof saved.lat==='number' && typeof saved.lng==='number')return saved;
+  }catch(e){}
+  const u=currentUser();
+  if(u?.location && typeof u.location.lat==='number' && typeof u.location.lng==='number')return u.location;
+  if(u?.address){
+    const match=AREA_PRESETS.find(a=>normText(u.address).includes(normText(a.label.split(',')[0])));
+    if(match)return {label:u.address,lat:match.lat,lng:match.lng,source:'profile'};
   }
   return null;
 }
-function setCustomerLocation(loc) {
-  if (!loc) return;
-  const clean = {
-    label: (loc.label || "Current location").trim(),
-    lat: Number(loc.lat),
-    lng: Number(loc.lng),
-    source: loc.source || "manual",
-    updatedAt: new Date().toISOString(),
+function setCustomerLocation(loc){
+  if(!loc)return;
+  const clean={
+    label:(loc.label||'Current location').trim(),
+    lat:Number(loc.lat),
+    lng:Number(loc.lng),
+    source:loc.source||'manual',
+    updatedAt:new Date().toISOString()
   };
-  localStorage.setItem(LOC_KEY, JSON.stringify(clean));
-  const u = currentUser();
-  if (u && u.type === "customer") {
-    u.location = clean;
-    if (!u.address || clean.source !== "gps") u.address = clean.label;
+  localStorage.setItem(LOC_KEY,JSON.stringify(clean));
+  const u=currentUser();
+  if(u&&u.type==='customer'){
+    u.location=clean;
+    if(!u.address || clean.source!=='gps')u.address=clean.label;
     setSession(u);
-    db.users = db.users.map((item) =>
-      normText(item.email) === normText(u.email) && item.type === u.type
-        ? { ...item, location: clean, address: u.address }
-        : item,
-    );
+    db.users=db.users.map(item=>(normText(item.email)===normText(u.email)&&item.type===u.type)?{...item,location:clean,address:u.address}:item);
     save();
   }
 }
-function haversineKm(lat1, lon1, lat2, lon2) {
-  const toRad = (x) => (x * Math.PI) / 180;
-  const R = 6371;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return Number(
-    (2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1),
-  );
+function haversineKm(lat1,lon1,lat2,lon2){
+  const toRad=x=>x*Math.PI/180;
+  const R=6371;
+  const dLat=toRad(lat2-lat1);
+  const dLon=toRad(lon2-lon1);
+  const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+  return Number((2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))).toFixed(1));
 }
-function getPharmaciesWithDistance() {
-  const loc = getCustomerLocation();
-  const list = db.pharmacies
-    .filter((p) => {
-      const owner = db.users.find(
-        (u) =>
-          u.type === "pharmacy" &&
-          normText(u.pharmacyName) === normText(p.name),
-      );
-      return !owner || pharmacyStatus(owner) === "verified";
-    })
-    .map((p) => {
-      const hasCoords = typeof p.lat === "number" && typeof p.lng === "number";
-      const dist =
-        loc && hasCoords
-          ? haversineKm(loc.lat, loc.lng, p.lat, p.lng)
-          : p.distance !== null &&
-              p.distance !== undefined &&
-              Number.isFinite(Number(p.distance))
-            ? Number(p.distance)
-            : Infinity;
-      const estMins = Number.isFinite(dist)
-        ? Math.max(15, Math.round(dist * 6 + 18))
-        : null;
-      return {
-        ...p,
-        lat: hasCoords ? p.lat : null,
-        lng: hasCoords ? p.lng : null,
-        distance: dist,
-        delivery: estMins
-          ? `${estMins}–${estMins + 10} min`
-          : p.delivery || "Delivery estimate unavailable",
-      };
-    });
-  return list.sort((a, b) => a.distance - b.distance);
+function getPharmaciesWithDistance(){
+  const loc=getCustomerLocation();
+  const list=db.pharmacies.filter(p=>{const owner=db.users.find(u=>u.type==='pharmacy'&&normText(u.pharmacyName)===normText(p.name));return !owner||pharmacyStatus(owner)==='verified'}).map(p=>{
+    const hasCoords=typeof p.lat==='number'&&typeof p.lng==='number';
+    const dist=loc&&hasCoords?haversineKm(loc.lat,loc.lng,p.lat,p.lng):(p.distance!==null&&p.distance!==undefined&&Number.isFinite(Number(p.distance))?Number(p.distance):Infinity);
+    const estMins=Number.isFinite(dist)?Math.max(15,Math.round(dist*6+18)):null;
+    return {...p,lat:hasCoords?p.lat:null,lng:hasCoords?p.lng:null,distance:dist,delivery:estMins?`${estMins}–${estMins+10} min`:(p.delivery||'Delivery estimate unavailable')};
+  });
+  return list.sort((a,b)=>a.distance-b.distance);
 }
-function enrichMedicineWithLocation(m) {
-  const pharms = getPharmaciesWithDistance();
-  const matched = pharms.find((p) => normText(p.name) === normText(m.pharmacy));
-  if (!matched) return m;
+function enrichMedicineWithLocation(m){
+  const pharms=getPharmaciesWithDistance();
+  const matched=pharms.find(p=>normText(p.name)===normText(m.pharmacy));
+  if(!matched)return m;
   return {
     ...m,
-    distance: matched.distance,
-    delivery: matched.delivery,
+    distance:matched.distance,
+    delivery:matched.delivery
   };
 }
-function getRecommendedPharmacies() {
-  const pharms = getPharmaciesWithDistance();
-  return pharms.map((p) => {
-    const meds = db.medicines.filter(
-      (m) => normText(m.pharmacy) === normText(p.name),
-    );
-    const inStockCount = meds.filter((m) => m.qty > 0).length;
-    return { ...p, medCount: meds.length, inStockCount };
+function getRecommendedPharmacies(){
+  const pharms=getPharmaciesWithDistance();
+  return pharms.map(p=>{
+    const meds=db.medicines.filter(m=>normText(m.pharmacy)===normText(p.name));
+    const inStockCount=meds.filter(m=>m.qty>0).length;
+    return {...p,medCount:meds.length,inStockCount};
   });
 }
-function locationWidgetHtml() {
-  const loc = getCustomerLocation();
-  const recs = getRecommendedPharmacies();
-  const nearest = recs[0];
+function locationWidgetHtml(){
+  const loc=getCustomerLocation();
+  const recs=getRecommendedPharmacies();
+  const nearest=recs[0];
   return `<div class="panel location-card" style="margin-bottom:20px">
     <div class="panel-head" style="flex-wrap:wrap;gap:10px">
       <div>
@@ -813,225 +160,139 @@ function locationWidgetHtml() {
       </div>
     </div>
     <p style="color:var(--muted);font-size:13px;margin-top:6px">
-      ${
-        loc
-          ? `Active location: <strong style="color:var(--navy)">${escapeHtml(loc.label)}</strong> (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)} · ${loc.source === "gps" ? "GPS" : "Selected/Saved"})`
-          : "Set your street/area or use GPS so Tiryaq can rank pharmacies by distance and recommend the closest option."
-      }
+      ${loc
+        ? `Active location: <strong style="color:var(--navy)">${escapeHtml(loc.label)}</strong> (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)} · ${loc.source==='gps'?'GPS':'Selected/Saved'})`
+        : 'Set your street/area or use GPS so Tiryaq can rank pharmacies by distance and recommend the closest option.'}
     </p>
     <form id="manualLocationForm" class="location-form-row">
       <div class="field" style="margin:0;flex:1;min-width:220px">
         <label for="customerAreaInput">Your area or street</label>
-        <input id="customerAreaInput" list="tiryaqAreaList" value="${escapeAttr(loc?.label || "")}" placeholder="e.g. El Gomhoria Street, Damanhur">
-        <datalist id="tiryaqAreaList">${AREA_PRESETS.map((a) => `<option value="${escapeAttr(a.label)}"></option>`).join("")}</datalist>
+        <input id="customerAreaInput" list="tiryaqAreaList" value="${escapeAttr(loc?.label||'')}" placeholder="e.g. El Gomhoria Street, Damanhur">
+        <datalist id="tiryaqAreaList">${AREA_PRESETS.map(a=>`<option value="${escapeAttr(a.label)}"></option>`).join('')}</datalist>
       </div>
       <button type="submit" class="btn btn-dark btn-small" style="height:40px">Save location</button>
     </form>
     <p class="field-help">If your address is not in the suggestions, select its exact point on the map:</p>
     <div id="customerLocationPickerMap" class="leaflet-map" style="height:220px;margin-top:10px" aria-label="Choose your location on the map"></div>
     <div id="selectedLocationPoint" class="field-help">No map point selected.</div>
-    ${
-      nearest
-        ? `<div class="notice" style="margin-top:14px">
+    ${nearest ? `<div class="notice" style="margin-top:14px">
       <strong>Recommended nearby pharmacy:</strong> ${escapeHtml(nearest.name)} — <b>${fmtKm(nearest.distance)}</b> away (${escapeHtml(nearest.address)}) · Est. delivery: <b>${escapeHtml(nearest.delivery)}</b> · ${nearest.inStockCount} in-stock medicines.
-    </div>`
-        : ""
-    }
+    </div>` : ''}
     <div class="rec-pharmacy-grid" style="margin-top:14px">
-      ${recs
-        .slice(0, 3)
-        .map(
-          (p, i) => `<div class="rec-pharmacy-item ${i === 0 ? "is-top" : ""}">
+      ${recs.slice(0,3).map((p,i)=>`<div class="rec-pharmacy-item ${i===0?'is-top':''}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
           <b>${escapeHtml(p.name)}</b>
-          <span class="tag">${i === 0 ? "Nearest" : fmtKm(p.distance)}</span>
+          <span class="tag">${i===0?'Nearest':fmtKm(p.distance)}</span>
         </div>
         <small style="display:block;color:var(--muted);margin-top:4px">${escapeHtml(p.address)}</small>
         <div class="meta" style="margin-top:8px"><span>📍 ${fmtKm(p.distance)}</span><span>★ ${p.rating}</span><span>🚚 ${escapeHtml(p.delivery)}</span></div>
-      </div>`,
-        )
-        .join("")}
+      </div>`).join('')}
     </div>
   </div>`;
 }
-function bindLocationWidget(onUpdate) {
-  const form = document.getElementById("manualLocationForm");
-  const input = document.getElementById("customerAreaInput");
-  const gpsBtn = document.getElementById("detectGpsBtn");
-  let selectedPoint = null;
-  const picker = document.getElementById("customerLocationPickerMap");
-  if (picker && window.L) {
-    const pickerMap = L.map(picker).setView([31.0365, 30.4698], 13);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap",
-    }).addTo(pickerMap);
-    let pointMarker = null;
-    pickerMap.on("click", (ev) => {
-      selectedPoint = { lat: ev.latlng.lat, lng: ev.latlng.lng };
-      if (pointMarker) pointMarker.setLatLng(ev.latlng);
-      else pointMarker = L.marker(ev.latlng).addTo(pickerMap);
-      const info = document.getElementById("selectedLocationPoint");
-      if (info)
-        info.textContent = `Selected map point: ${selectedPoint.lat.toFixed(5)}, ${selectedPoint.lng.toFixed(5)}`;
+function bindLocationWidget(onUpdate){
+  const form=document.getElementById('manualLocationForm');
+  const input=document.getElementById('customerAreaInput');
+  const gpsBtn=document.getElementById('detectGpsBtn');
+  let selectedPoint=null;
+  const picker=document.getElementById('customerLocationPickerMap');
+  if(picker&&window.L){
+    const pickerMap=L.map(picker).setView([31.0365,30.4698],13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(pickerMap);
+    let pointMarker=null;
+    pickerMap.on('click',ev=>{
+      selectedPoint={lat:ev.latlng.lat,lng:ev.latlng.lng};
+      if(pointMarker)pointMarker.setLatLng(ev.latlng);else pointMarker=L.marker(ev.latlng).addTo(pickerMap);
+      const info=document.getElementById('selectedLocationPoint');
+      if(info)info.textContent=`Selected map point: ${selectedPoint.lat.toFixed(5)}, ${selectedPoint.lng.toFixed(5)}`;
     });
-    setTimeout(() => pickerMap.invalidateSize(), 120);
+    setTimeout(()=>pickerMap.invalidateSize(),120);
   }
-  if (form && input) {
-    form.addEventListener("submit", (e) => {
+  if(form && input){
+    form.addEventListener('submit',e=>{
       e.preventDefault();
-      const val = input.value.trim();
-      if (!val) return toast("Please enter your location or street.");
-      const nv = normText(val);
-      const preset =
-        AREA_PRESETS.find((a) => normText(a.label) === nv) ||
-        (selectedPoint
-          ? null
-          : nv.length >= 4
-            ? AREA_PRESETS.find(
-                (a) =>
-                  normText(a.label).includes(nv) ||
-                  nv.includes(normText(a.label.split(",")[0])),
-              )
-            : null);
-      if (preset)
-        setCustomerLocation({
-          label: preset.label,
-          lat: preset.lat,
-          lng: preset.lng,
-          source: "manual",
-        });
-      else if (selectedPoint)
-        setCustomerLocation({
-          label: val || "Selected map point",
-          ...selectedPoint,
-          source: "map",
-        });
-      else
-        return toast(
-          "Unknown address: choose a suggested location or select its exact point on the map.",
-        );
-      toast("Location updated for nearby pharmacy recommendations.");
-      if (typeof onUpdate === "function") onUpdate();
+      const val=input.value.trim();
+      if(!val)return toast('Please enter your location or street.');
+      const nv=normText(val);const preset=AREA_PRESETS.find(a=>normText(a.label)===nv)||(selectedPoint?null:(nv.length>=4?AREA_PRESETS.find(a=>normText(a.label).includes(nv)||nv.includes(normText(a.label.split(',')[0]))):null));
+      if(preset)setCustomerLocation({label:preset.label,lat:preset.lat,lng:preset.lng,source:'manual'});
+      else if(selectedPoint)setCustomerLocation({label:val||'Selected map point',...selectedPoint,source:'map'});
+      else return toast('Unknown address: choose a suggested location or select its exact point on the map.');
+      toast('Location updated for nearby pharmacy recommendations.');
+      if(typeof onUpdate==='function')onUpdate();
     });
   }
-  if (gpsBtn) {
-    gpsBtn.addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        return toast(
-          "Geolocation is not supported in this browser. Enter your area above.",
-        );
+  if(gpsBtn){
+    gpsBtn.addEventListener('click',()=>{
+      if(!navigator.geolocation){
+        return toast('Geolocation is not supported in this browser. Enter your area above.');
       }
-      gpsBtn.disabled = true;
-      gpsBtn.textContent = "Detecting location...";
+      gpsBtn.disabled=true;
+      gpsBtn.textContent='Detecting location...';
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          gpsBtn.disabled = false;
-          gpsBtn.textContent = "📍 Use my GPS location";
+        pos=>{
+          gpsBtn.disabled=false;
+          gpsBtn.textContent='📍 Use my GPS location';
           setCustomerLocation({
-            label: "Current GPS Location",
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            source: "gps",
+            label:'Current GPS Location',
+            lat:pos.coords.latitude,
+            lng:pos.coords.longitude,
+            source:'gps'
           });
-          toast("GPS location detected. Showing nearest pharmacies.");
-          if (typeof onUpdate === "function") onUpdate();
+          toast('GPS location detected. Showing nearest pharmacies.');
+          if(typeof onUpdate==='function')onUpdate();
         },
-        () => {
-          gpsBtn.disabled = false;
-          gpsBtn.textContent = "📍 Use my GPS location";
-          toast(
-            "Location permission denied or unavailable. Enter your street/area manually.",
-          );
+        ()=>{
+          gpsBtn.disabled=false;
+          gpsBtn.textContent='📍 Use my GPS location';
+          toast('Location permission denied or unavailable. Enter your street/area manually.');
         },
-        { enableHighAccuracy: true, timeout: 8000 },
+        {enableHighAccuracy:true,timeout:8000}
       );
     });
   }
 }
 
-function normText(s = "") {
-  return String(s).toLowerCase().replace(/\s+/g, " ").trim();
-}
-function medVisual(m, cls = "") {
-  if (m.photo) {
-    return `<img src="${escapeAttr(m.photo)}" alt="${escapeAttr(m.name)}" class="${cls}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
-  }
-  return escapeHtml(m.emoji || "💊");
-}
-function header() {
-  const user = currentUser();
-  const dashHref =
-    user?.type === "pharmacy" ? "#pharmacy-dashboard" : "#customer-dashboard";
-  return `<div class="topbar"><div class="container"><span>✦ Your health, closer to you</span><span>Prototype experience · Sample pharmacy data</span></div></div><header class="navbar"><div class="container nav-inner"><a class="brand" href="#home"><img src="logo.webp" alt="ترياق — صحتك أقرب إليك"></a><button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button><nav class="nav-links" id="navLinks"><a href="#home">${tr("home")}</a><a href="#search">${tr("find")}</a><a href="#how">${tr("how")}</a><a href="#pharmacy-signup">${tr("pharmacies")}</a>${user?.type === "admin" ? '<a href="#admin-dashboard">Admin</a>' : ""}${user ? `<a href="${dashHref}">${user.type === "pharmacy" ? "Dashboard" : "My account"}</a>` : ""}</nav><div class="nav-actions"><button class="btn btn-soft btn-small lang-toggle" id="languageToggle" type="button">${language === "en" ? "العربية" : "English"}</button>${user ? `<button class="btn btn-outline btn-small" data-action="logout">Log out</button>` : `<a class="btn btn-outline btn-small mobile-login" href="#login">${tr("login")}</a><a class="btn btn-primary btn-small" href="#signup">${tr("signup")}</a>`}</div></div></header>`;
-}
-function footer() {
-  return `<footer class="footer"><div class="container"><div class="footer-grid"><div><img src="logo.webp" alt="ترياق"><p style="margin-top:15px">Helping you discover nearby pharmacies and compare sample medicine listings with clarity.</p></div><div><h4>Explore</h4><div class="footer-links"><a href="#search">Find medicine</a><a href="#how">How it works</a><a href="#orders">My orders</a></div></div><div><h4>For pharmacies</h4><div class="footer-links"><a href="#pharmacy-signup">Register pharmacy</a><a href="#pharmacy-login">Pharmacy login</a><a href="#pharmacy-dashboard">Dashboard demo</a></div></div><div><h4>Contact</h4><div class="footer-links"><a href="mailto:hello@tiryaq.example">hello@tiryaq.example</a><span>Support: 9 AM – 5 PM</span><span>Egypt</span></div></div></div><div class="copyright">© 2026 ترياق. Front-end prototype only. Medicine availability, prices, locations and orders are simulated.</div></div></footer>`;
-}
-function shell(content) {
-  app.innerHTML = header() + content + footer();
-  bindCommon();
-}
-function home() {
-  shell(
-    `<main><section class="hero"><div class="container hero-grid"><div><span class="eyebrow"><i></i> SMARTER PHARMACY SEARCH</span><h1>${tr("hero1")}<br><span>${tr("hero2")}</span></h1><p class="hero-copy">${tr("heroCopy")}</p><div class="hero-buttons"><a class="btn btn-primary" href="#search">⌕ ${tr("find")}</a><a class="btn btn-outline" href="#cart">🛒 Cart (<span id="homeCartCount">${db.cart.reduce((s, x) => s + x.qty, 0)}</span>)</a><a class="btn btn-outline" href="#pharmacy-signup">＋ Register Your Pharmacy</a></div><p style="font-size:11px;color:#8799a3;margin-top:18px">Demo data only · Not a live pharmacy network</p></div><div class="hero-visual"><a class="customer-orders-button home-orders-button" href="${currentUser() ? "#orders" : "#login"}"><span class="orders-button-icon">📦</span><span>Customer Orders</span><span aria-hidden="true" style="margin-left:auto;font-size:30px">›</span></a></div></div></section><section class="section section-white" id="how"><div class="container"><div class="section-head"><span class="eyebrow">HOW IT WORKS</span><h2>Three simple steps</h2><p>From search to a clearer choice, all in one convenient experience.</p></div><div class="steps"><div class="step-card"><div class="step-number">01</div><h3>Search your medicine</h3><p>Enter a medicine name or active ingredient to explore sample listings.</p></div><div class="step-card"><div class="step-number">02</div><h3>Compare nearby options</h3><p>Review illustrative prices, pharmacy distance, availability and delivery estimates.</p></div><div class="step-card"><div class="step-number">03</div><h3>Place a demo order</h3><p>Add items to your cart and follow the simulated checkout and order status.</p></div></div></div></section><section class="section"><div class="container"><div class="section-head"><span class="eyebrow">POPULAR IN THE DEMO</span><h2>Featured medicine listings</h2><p>Examples to explore how search and price comparison work. These are not live offers.</p></div><div class="medicine-grid">${db.medicines
-      .slice(0, 3)
-      .map((m) => medicineCard(m))
-      .join(
-        "",
-      )}</div><div style="text-align:center;margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="#search" class="btn btn-dark">Explore all listings →</a><a href="#cart" class="btn btn-soft">🛒 Go to Cart</a></div></div></section><section class="section section-white"><div class="container"><div class="section-head"><span class="eyebrow">WHY ترياق</span><h2>A more thoughtful way to find medicine</h2></div><div class="benefit-grid"><div class="benefit-card"><div class="feature-icon">⌕</div><h3>One simple search</h3><p>Search medicine names or ingredients and browse available demo listings.</p></div><div class="benefit-card"><div class="feature-icon">⇄</div><h3>Clear price comparison</h3><p>Compare sample prices and distances without switching between pages.</p></div><div class="benefit-card"><div class="feature-icon">♡</div><h3>Safety comes first</h3><p>Any possible alternative requires confirmation from a qualified pharmacist or doctor.</p></div></div></div></section>${currentUser()?.type === "pharmacy" ? "" : '<section class="section"><div class="container"><div class="cta-band"><div><h2>Are you a pharmacy owner?</h2><p>Showcase your sample inventory in the pharmacy dashboard.</p></div><a class="btn btn-primary" href="#pharmacy-signup">Register your pharmacy →</a></div></div></section>'}</main>`,
-  );
-}
-function medicineCard(m) {
-  return `<article class="medicine-card"><div class="medicine-cover">${medVisual(m)}</div><div class="medicine-content"><h3>${escapeHtml(m.name)}</h3><p>${escapeHtml(m.ingredient)} · ${escapeHtml(m.strength)} · ${escapeHtml(m.form)}</p><div class="price-row"><span>${money(m.price)}</span><button class="btn btn-soft btn-small" data-action="details" data-id="${m.id}">Details</button></div></div></article>`;
-}
-function getMedicineSuggestions(rawQuery) {
-  const q = normalizeSearch(rawQuery);
-  if (!q) return [];
-  const seen = new Set();
-  const matches = [];
-  db.medicines
-    .filter(isMedicineFromApprovedPharmacy)
-    .map(enrichMedicineWithLocation)
-    .forEach((m) => {
-      const nameN = normalizeSearch(m.name);
-      const ingN = normalizeSearch(m.ingredient);
-      if (nameN.includes(q) || ingN.includes(q)) {
-        const key = `${nameN}|${ingN}|${normText(m.strength)}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          const prefixBonus = nameN.startsWith(q) || ingN.startsWith(q) ? 0 : 1;
-          matches.push({ med: m, prefixBonus });
-        }
+function normText(s=''){return String(s).toLowerCase().replace(/\s+/g,' ').trim()}
+function medVisual(m,cls=''){if(m.photo){return `<img src="${escapeAttr(m.photo)}" alt="${escapeAttr(m.name)}" class="${cls}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`}return escapeHtml(m.emoji||'💊')}
+function header(){const user=currentUser();const dashHref=user?.type==='pharmacy'?'#pharmacy-dashboard':'#customer-dashboard';return `<div class="topbar"><div class="container"><span>✦ Your health, closer to you</span><span>Prototype experience · Sample pharmacy data</span></div></div><header class="navbar"><div class="container nav-inner"><a class="brand" href="#home"><img src="logo.webp" alt="ترياق — صحتك أقرب إليك"></a><button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button><nav class="nav-links" id="navLinks"><a href="#home">${tr('home')}</a><a href="#search">${tr('find')}</a><a href="#how">${tr('how')}</a><a href="#pharmacy-signup">${tr('pharmacies')}</a>${user?.type==='admin'?'<a href="#admin-dashboard">Admin</a>':''}${user?`<a href="${dashHref}">${user.type==='pharmacy'?'Dashboard':'My account'}</a>`:''}</nav><div class="nav-actions"><button class="btn btn-soft btn-small lang-toggle" id="languageToggle" type="button">${language==='en'?'العربية':'English'}</button>${user?`<button class="btn btn-outline btn-small" data-action="logout">Log out</button>`:`<a class="btn btn-outline btn-small mobile-login" href="#login">${tr('login')}</a><a class="btn btn-primary btn-small" href="#signup">${tr('signup')}</a>`}</div></div></header>`}
+function footer(){return `<footer class="footer"><div class="container"><div class="footer-grid"><div><img src="logo.webp" alt="ترياق"><p style="margin-top:15px">Helping you discover nearby pharmacies and compare sample medicine listings with clarity.</p></div><div><h4>Explore</h4><div class="footer-links"><a href="#search">Find medicine</a><a href="#how">How it works</a><a href="#orders">My orders</a></div></div><div><h4>For pharmacies</h4><div class="footer-links"><a href="#pharmacy-signup">Register pharmacy</a><a href="#pharmacy-login">Pharmacy login</a><a href="#pharmacy-dashboard">Dashboard demo</a></div></div><div><h4>Contact</h4><div class="footer-links"><a href="mailto:hello@tiryaq.example">hello@tiryaq.example</a><span>Support: 9 AM – 5 PM</span><span>Egypt</span></div></div></div><div class="copyright">© 2026 ترياق. Front-end prototype only. Medicine availability, prices, locations and orders are simulated.</div></div></footer>`}
+function shell(content){app.innerHTML=header()+content+footer();bindCommon()}
+function home(){shell(`<main><section class="hero"><div class="container hero-grid" style="grid-template-columns:1fr"><div><span class="eyebrow"><i></i> SMARTER PHARMACY SEARCH</span><h1>${tr('hero1')}<br><span>${tr('hero2')}</span></h1><p class="hero-copy">${tr('heroCopy')}</p><div class="hero-buttons"><a class="btn btn-primary" href="#search">⌕ ${tr('find')}</a><a class="btn btn-outline" href="#cart">🛒 Cart (<span id="homeCartCount">${db.cart.reduce((s,x)=>s+x.qty,0)}</span>)</a><a class="btn btn-outline" href="${currentUser()?'#orders':'#login'}">📦 Customer Orders</a></div><p style="font-size:11px;color:#8799a3;margin-top:18px">Demo data only · Not a live pharmacy network</p></div></div></section><section class="section section-white" id="how"><div class="container"><div class="section-head"><span class="eyebrow">HOW IT WORKS</span><h2>Three simple steps</h2><p>From search to a clearer choice, all in one convenient experience.</p></div><div class="steps"><div class="step-card"><div class="step-number">01</div><h3>Search your medicine</h3><p>Enter a medicine name or active ingredient to explore sample listings.</p></div><div class="step-card"><div class="step-number">02</div><h3>Compare nearby options</h3><p>Review illustrative prices, pharmacy distance, availability and delivery estimates.</p></div><div class="step-card"><div class="step-number">03</div><h3>Place a demo order</h3><p>Add items to your cart and follow the simulated checkout and order status.</p></div></div></div></section><section class="section"><div class="container"><div class="section-head"><span class="eyebrow">POPULAR IN THE DEMO</span><h2>Featured medicine listings</h2><p>Examples to explore how search and price comparison work. These are not live offers.</p></div><div class="medicine-grid">${db.medicines.slice(0,3).map(m=>medicineCard(m)).join('')}</div><div style="text-align:center;margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="#search" class="btn btn-dark">Explore all listings →</a><a href="#cart" class="btn btn-soft">🛒 Go to Cart</a></div></div></section><section class="section section-white"><div class="container"><div class="section-head"><span class="eyebrow">WHY ترياق</span><h2>A more thoughtful way to find medicine</h2></div><div class="benefit-grid"><div class="benefit-card"><div class="feature-icon">⌕</div><h3>One simple search</h3><p>Search medicine names or ingredients and browse available demo listings.</p></div><div class="benefit-card"><div class="feature-icon">⇄</div><h3>Clear price comparison</h3><p>Compare sample prices and distances without switching between pages.</p></div><div class="benefit-card"><div class="feature-icon">♡</div><h3>Safety comes first</h3><p>Any possible alternative requires confirmation from a qualified pharmacist or doctor.</p></div></div></div></section>${currentUser()?.type==='pharmacy'?'':'<section class="section"><div class="container"><div class="cta-band"><div><h2>Are you a pharmacy owner?</h2><p>Showcase your sample inventory in the pharmacy dashboard.</p></div><a class="btn btn-primary" href="#pharmacy-signup">Register your pharmacy →</a></div></div></section>'}</main>`)}
+function medicineCard(m){return `<article class="medicine-card"><div class="medicine-cover">${medVisual(m)}</div><div class="medicine-content"><h3>${escapeHtml(m.name)}</h3><p>${escapeHtml(m.ingredient)} · ${escapeHtml(m.strength)} · ${escapeHtml(m.form)}</p><div class="price-row"><span>${money(m.price)}</span><button class="btn btn-soft btn-small" data-action="details" data-id="${m.id}">Details</button></div></div></article>`}
+function getMedicineSuggestions(rawQuery){
+  const q=normalizeSearch(rawQuery);
+  if(!q)return [];
+  const seen=new Set();
+  const matches=[];
+  db.medicines.filter(isMedicineFromApprovedPharmacy).map(enrichMedicineWithLocation).forEach(m=>{
+    const nameN=normalizeSearch(m.name);
+    const ingN=normalizeSearch(m.ingredient);
+    if(nameN.includes(q)||ingN.includes(q)){
+      const key=`${nameN}|${ingN}|${normText(m.strength)}`;
+      if(!seen.has(key)){
+        seen.add(key);
+        const prefixBonus=nameN.startsWith(q)||ingN.startsWith(q)?0:1;
+        matches.push({med:m,prefixBonus});
       }
-    });
-  matches.sort(
-    (a, b) =>
-      a.prefixBonus - b.prefixBonus || a.med.name.localeCompare(b.med.name),
-  );
-  return matches.slice(0, 6).map((x) => x.med);
+    }
+  });
+  matches.sort((a,b)=>a.prefixBonus-b.prefixBonus||a.med.name.localeCompare(b.med.name));
+  return matches.slice(0,6).map(x=>x.med);
 }
-function renderSearchSuggestions() {
-  const box = document.getElementById("medicineSuggestions");
-  const input = document.getElementById("medicineQuery");
-  if (!box || !input) return;
-  const q = input.value.trim();
-  if (!q) {
-    box.hidden = true;
-    box.innerHTML = "";
+function renderSearchSuggestions(){
+  const box=document.getElementById('medicineSuggestions');
+  const input=document.getElementById('medicineQuery');
+  if(!box||!input)return;
+  const q=input.value.trim();
+  if(!q){box.hidden=true;box.innerHTML='';return}
+  const list=getMedicineSuggestions(q);
+  if(!list.length){
+    box.innerHTML=`<div class="suggestion-empty">No medicine or ingredient matching "<b>${escapeHtml(q)}</b>"</div>`;
+    box.hidden=false;
     return;
   }
-  const list = getMedicineSuggestions(q);
-  if (!list.length) {
-    box.innerHTML = `<div class="suggestion-empty">No medicine or ingredient matching "<b>${escapeHtml(q)}</b>"</div>`;
-    box.hidden = false;
-    return;
-  }
-  box.innerHTML = list
-    .map(
-      (
-        m,
-      ) => `<button type="button" class="suggestion-item" data-suggest-name="${escapeAttr(m.name)}" data-suggest-id="${m.id}">
-    <span class="suggestion-icon">${escapeHtml(m.emoji || "💊")}</span>
+  box.innerHTML=list.map(m=>`<button type="button" class="suggestion-item" data-suggest-name="${escapeAttr(m.name)}" data-suggest-id="${m.id}">
+    <span class="suggestion-icon">${escapeHtml(m.emoji||'💊')}</span>
     <span class="suggestion-main">
       <b>${escapeHtml(m.name)}</b>
       <small>${escapeHtml(m.ingredient)} · ${escapeHtml(m.strength)} · ${escapeHtml(m.form)}</small>
@@ -1040,249 +301,20 @@ function renderSearchSuggestions() {
       <strong>${money(m.price)}</strong>
       <small>${escapeHtml(m.pharmacy)} · ${fmtKm(m.distance)}</small>
     </span>
-  </button>`,
-    )
-    .join("");
-  box.hidden = false;
+  </button>`).join('');
+  box.hidden=false;
 }
-function searchPage() {
-  const q =
-    new URLSearchParams(location.hash.split("?")[1] || "").get("q") || "";
-  const pharms = getPharmaciesWithDistance();
-  shell(
-    `<div class="page-head"><div class="container"><h1>${tr("searchTitle")}</h1><p>${tr("searchIntro")}</p></div></div><main class="content"><div class="container"><div id="locationBannerSlot">${locationWidgetHtml()}</div><div class="panel search-panel-card" style="margin-bottom:20px"><form id="searchForm" class="searchbar-vertical" autocomplete="off"><div class="field search-field-wrap" style="margin:0"><label for="medicineQuery">${tr("queryLabel")}</label><input id="medicineQuery" class="search-input" placeholder="${tr("queryPlaceholder")}" value="${escapeAttr(q)}"><div id="medicineSuggestions" class="suggestions-box" role="listbox" aria-label="Medicine suggestions" hidden></div></div><div class="search-btn-row"><button class="btn btn-primary search-submit-btn" type="submit">${tr("search")} ⌕</button></div></form></div><div class="search-layout"><aside class="panel filters"><h3>${tr("filters")}</h3><div class="field"><label>${tr("maxPrice")}</label><input id="maxPrice" type="number" min="0" placeholder="Any price"></div><div class="field"><label>${tr("maxDistance")}</label><select id="maxDistance"><option value="99">${tr("anyDistance")}</option><option value="2">${tr("within2")}</option><option value="3">${tr("within3")}</option><option value="5">${tr("within5")}</option></select></div><label class="checkline"><input id="onlyStock" type="checkbox"> ${tr("inStockOnly")}</label><label class="checkline"><input id="showAlternatives" type="checkbox"> ${tr("cheaper")}</label><div class="notice" style="margin-top:18px">Alternative matches in this demo are based on the same sample ingredient, strength and dosage form. Similar ingredients do not automatically mean medicines are interchangeable.</div></aside><section><div class="results-top"><h2 id="resultCount">Medicine listings</h2><select id="sortResults"><option value="price">Lowest price</option><option value="distance">Nearest pharmacy</option><option value="name">Medicine name</option></select></div><div id="results" class="result-list"></div><div class="panel" style="margin-top:20px"><div class="panel-head"><h2>${tr("nearby")}</h2><span class="tag">Illustrative map</span></div><div id="pharmacyMap" class="leaflet-map" role="region" aria-label="Nearby pharmacy map"></div><p class="map-disclaimer">Map markers use the sample coordinates stored in this demo, not confirmed live pharmacy locations.</p><div class="meta" style="margin-top:12px" id="mapPharmacyMeta">${pharms.map((p) => `<span>📍 ${escapeHtml(p.name)} · ${fmtKm(p.distance)}</span>`).join("")}</div></div></section></div></div></main>`,
-  );
-  function refreshLocationUi() {
-    const slot = document.getElementById("locationBannerSlot");
-    if (slot) {
-      slot.innerHTML = locationWidgetHtml();
-      bindLocationWidget(refreshLocationUi);
-    }
-    const updatedPharms = getPharmaciesWithDistance();
-    const meta = document.getElementById("mapPharmacyMeta");
-    if (meta)
-      meta.innerHTML = updatedPharms
-        .map(
-          (p) => `<span>📍 ${escapeHtml(p.name)} · ${fmtKm(p.distance)}</span>`,
-        )
-        .join("");
-    renderResults();
-  }
-  bindLocationWidget(refreshLocationUi);
-  const qInput = document.getElementById("medicineQuery");
-  const sBox = document.getElementById("medicineSuggestions");
-  qInput.addEventListener("input", () => {
-    renderSearchSuggestions();
-    renderResults();
-  });
-  qInput.addEventListener("focus", () => {
-    if (qInput.value.trim()) renderSearchSuggestions();
-  });
-  sBox.addEventListener("click", (e) => {
-    const item = e.target.closest("[data-suggest-name]");
-    if (!item) return;
-    qInput.value = item.dataset.suggestName;
-    sBox.hidden = true;
-    renderResults();
-  });
-  if (window._tiryaqSuggestClose)
-    document.removeEventListener("click", window._tiryaqSuggestClose);
-  window._tiryaqSuggestClose = (e) => {
-    if (!e.target.closest(".search-field-wrap")) sBox.hidden = true;
-  };
-  document.addEventListener("click", window._tiryaqSuggestClose);
-  document.getElementById("searchForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    sBox.hidden = true;
-    renderResults();
-  });
-  [
-    "maxPrice",
-    "maxDistance",
-    "onlyStock",
-    "showAlternatives",
-    "sortResults",
-  ].forEach((id) =>
-    document.getElementById(id).addEventListener("input", renderResults),
-  );
-  if (q) renderSearchSuggestions();
-  renderResults();
-  initPharmacyMap();
-}
-function initPharmacyMap() {
-  const el = document.getElementById("pharmacyMap");
-  if (!el || !window.L) return;
-  const points = getPharmaciesWithDistance().filter(
-    (p) => typeof p.lat === "number" && typeof p.lng === "number",
-  );
-  if (!points.length) {
-    el.innerHTML =
-      '<p class="map-empty">No pharmacy coordinates available.</p>';
+function searchPage(){const q=new URLSearchParams(location.hash.split('?')[1]||'').get('q')||'';const pharms=getPharmaciesWithDistance();shell(`<div class="page-head"><div class="container"><h1>${tr('searchTitle')}</h1><p>${tr('searchIntro')}</p></div></div><main class="content"><div class="container"><div id="locationBannerSlot">${locationWidgetHtml()}</div><div class="panel search-panel-card" style="margin-bottom:20px"><form id="searchForm" class="searchbar-vertical" autocomplete="off"><div class="field search-field-wrap" style="margin:0"><label for="medicineQuery">${tr('queryLabel')}</label><input id="medicineQuery" class="search-input" placeholder="${tr('queryPlaceholder')}" value="${escapeAttr(q)}"><div id="medicineSuggestions" class="suggestions-box" role="listbox" aria-label="Medicine suggestions" hidden></div></div><div class="search-btn-row"><button class="btn btn-primary search-submit-btn" type="submit">${tr('search')} ⌕</button></div></form></div><div class="search-layout"><aside class="panel filters"><h3>${tr('filters')}</h3><div class="field"><label>${tr('maxPrice')}</label><input id="maxPrice" type="number" min="0" placeholder="Any price"></div><div class="field"><label>${tr('maxDistance')}</label><select id="maxDistance"><option value="99">${tr('anyDistance')}</option><option value="2">${tr('within2')}</option><option value="3">${tr('within3')}</option><option value="5">${tr('within5')}</option></select></div><label class="checkline"><input id="onlyStock" type="checkbox"> ${tr('inStockOnly')}</label><label class="checkline"><input id="showAlternatives" type="checkbox"> ${tr('cheaper')}</label><div class="notice" style="margin-top:18px">Alternative matches in this demo are based on the same sample ingredient, strength and dosage form. Similar ingredients do not automatically mean medicines are interchangeable.</div></aside><section><div class="results-top"><h2 id="resultCount">Medicine listings</h2><select id="sortResults"><option value="price">Lowest price</option><option value="distance">Nearest pharmacy</option><option value="name">Medicine name</option></select></div><div id="results" class="result-list"></div><div class="panel" style="margin-top:20px"><div class="panel-head"><h2>${tr('nearby')}</h2><span class="tag">Illustrative map</span></div><div id="pharmacyMap" class="leaflet-map" role="region" aria-label="Nearby pharmacy map"></div><p class="map-disclaimer">Map markers use the sample coordinates stored in this demo, not confirmed live pharmacy locations.</p><div class="meta" style="margin-top:12px" id="mapPharmacyMeta">${pharms.map(p=>`<span>📍 ${escapeHtml(p.name)} · ${fmtKm(p.distance)}</span>`).join('')}</div></div></section></div></div></main>`);function refreshLocationUi(){const slot=document.getElementById('locationBannerSlot');if(slot){slot.innerHTML=locationWidgetHtml();bindLocationWidget(refreshLocationUi)}const updatedPharms=getPharmaciesWithDistance();const meta=document.getElementById('mapPharmacyMeta');if(meta)meta.innerHTML=updatedPharms.map(p=>`<span>📍 ${escapeHtml(p.name)} · ${fmtKm(p.distance)}</span>`).join('');renderResults()}bindLocationWidget(refreshLocationUi);const qInput=document.getElementById('medicineQuery');const sBox=document.getElementById('medicineSuggestions');qInput.addEventListener('input',()=>{renderSearchSuggestions();renderResults()});qInput.addEventListener('focus',()=>{if(qInput.value.trim())renderSearchSuggestions()});sBox.addEventListener('click',e=>{const item=e.target.closest('[data-suggest-name]');if(!item)return;qInput.value=item.dataset.suggestName;sBox.hidden=true;renderResults()});if(window._tiryaqSuggestClose)document.removeEventListener('click',window._tiryaqSuggestClose);window._tiryaqSuggestClose=e=>{if(!e.target.closest('.search-field-wrap'))sBox.hidden=true};document.addEventListener('click',window._tiryaqSuggestClose);document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();sBox.hidden=true;renderResults()});['maxPrice','maxDistance','onlyStock','showAlternatives','sortResults'].forEach(id=>document.getElementById(id).addEventListener('input',renderResults));if(q)renderSearchSuggestions();renderResults();initPharmacyMap()}
+function initPharmacyMap(){const el=document.getElementById('pharmacyMap');if(!el||!window.L)return;const points=getPharmaciesWithDistance().filter(p=>typeof p.lat==='number'&&typeof p.lng==='number');if(!points.length){el.innerHTML='<p class="map-empty">No pharmacy coordinates available.</p>';return;}const map=L.map(el,{scrollWheelZoom:false}).setView([points[0].lat,points[0].lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map);const bounds=[];points.forEach(p=>{const pos=[Number(p.lat),Number(p.lng)];bounds.push(pos);L.marker(pos).addTo(map).bindPopup(`<b>${escapeHtml(p.name)}</b><br>${escapeHtml(p.address||'')}<br>${Number.isFinite(Number(p.distance))?Number(p.distance).toFixed(1)+' km':'distance unknown'}`)});if(bounds.length>1)map.fitBounds(bounds,{padding:[28,28]});setTimeout(()=>map.invalidateSize(),150)}
+function renderResults(){const query=normalizeSearch(document.getElementById('medicineQuery')?.value||'');const rawMax=(document.getElementById('maxPrice')?.value||'').trim();const parsedMax=rawMax===''?Infinity:Number(rawMax);const max=Number.isFinite(parsedMax)&&parsedMax>=0?parsedMax:Infinity;const dist=Number(document.getElementById('maxDistance')?.value||99);const stock=document.getElementById('onlyStock')?.checked;const alt=document.getElementById('showAlternatives')?.checked;const sort=document.getElementById('sortResults')?.value||'price';let list=db.medicines.map(enrichMedicineWithLocation).filter(m=>{const owner=db.users.find(u=>u.type==='pharmacy'&&normText(u.pharmacyName)===normText(m.pharmacy));return !owner||pharmacyStatus(owner)==='verified'}).filter(m=>(!query||normalizeSearch(`${m.name} ${m.ingredient}`).includes(query))&&m.price<=max&&(dist>=99||m.distance<=dist)&&(!stock||m.qty>0));if(alt&&list.length){const matchedIds=new Set(list.map(m=>m.id));const altMap=new Map();list.forEach(base=>{db.medicines.filter(isMedicineFromApprovedPharmacy).map(enrichMedicineWithLocation).forEach(m=>{if(!matchedIds.has(m.id)&&normText(m.ingredient)===normText(base.ingredient)&&normText(m.strength)===normText(base.strength)&&normText(m.form)===normText(base.form)&&m.price<base.price&&m.price<=max&&(dist>=99||m.distance<=dist)&&m.qty>0){altMap.set(m.id,m)}})});if(altMap.size){const combined=new Map(list.map(m=>[m.id,m]));altMap.forEach((m,id)=>combined.set(id,m));list=[...combined.values()]}else{window.tiryaqNoCheaperAlternatives=true}}else{window.tiryaqNoCheaperAlternatives=false}list.sort((a,b)=>sort==='distance'?a.distance-b.distance:sort==='name'?a.name.localeCompare(b.name):a.price-b.price);document.getElementById('resultCount').textContent=`${list.length} sample listing${list.length===1?'':'s'} found`;const groups=new Map();list.forEach(m=>{const k=normText(m.name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)});document.getElementById('resultCount').textContent=`${list.length} ${tr('results')}`;document.getElementById('results').innerHTML=(alt&&window.tiryaqNoCheaperAlternatives?'<div class="notice">No cheaper alternatives found. Showing the original matching listings.</div>':'')+(list.length?[...groups.values()].map(items=>{items.sort((a,b)=>a.price-b.price);const first=items[0];return `<section class="comparison-card"><div class="comparison-heading"><div><h3>${escapeHtml(first.name)}</h3><p>${escapeHtml(first.ingredient)} · ${escapeHtml(first.strength)} · ${escapeHtml(first.form)}</p></div><span class="tag">${items.length} pharmacy options</span></div><div class="table-wrap"><table class="comparison-table"><thead><tr><th>${tr('pharmacy')}</th><th>${tr('price')}</th><th>${tr('distance')}</th><th>${tr('stock')}</th><th>${tr('availability')}</th><th></th></tr></thead><tbody>${items.map((m,i)=>`<tr class="${i===0?'best-price':''}"><td><b>${escapeHtml(m.pharmacy)}</b>${i===0?'<span class="best-label">Best price</span>':''}</td><td><strong class="compare-price">${money(m.price)}</strong></td><td>${Number.isFinite(Number(m.distance))?Number(m.distance).toFixed(1)+' km':'—'}</td><td>${Number(m.qty)} units</td><td><span class="stock-pill ${m.qty>0?'available':'unavailable'}">${isExpired(m)?'Expired':m.qty>0?tr('inStock'):tr('outStock')}</span></td><td><button class="btn btn-dark btn-small" data-action="details" data-id="${m.id}">${tr('view')}</button></td></tr>`).join('')}</tbody></table></div></section>`}).join(''):'<div class="empty"><div class="emoji">🔎</div><b>No matching sample listings</b><p>Try another medicine name or adjust your filters.</p></div>')}
+function detailsPage(id){const rawM=db.medicines.find(x=>x.id===Number(id)&&isMedicineFromApprovedPharmacy(x))||db.medicines.find(x=>isMedicineFromApprovedPharmacy(x))||db.medicines[0];if(!rawM){toast('Medicine not found.');go('search');return}const m=enrichMedicineWithLocation(rawM);activeMedicine=m;const matchedPharm=getPharmaciesWithDistance().find(p=>normText(p.name)===normText(m.pharmacy));shell(`<div class="page-head"><div class="container"><h1>Medicine details</h1><p>Review the listing and pharmacy information.</p></div></div><main class="content"><div class="container"><div class="two-col"><div class="panel"><div class="medicine-cover" style="height:220px;border-radius:15px;font-size:75px;overflow:hidden">${medVisual(m)}</div><h2 style="margin-top:20px">${escapeHtml(m.name)}</h2><p style="color:var(--muted)">${escapeHtml(m.description||'Sample medicine listing.')}</p><div class="meta"><span>Ingredient: ${escapeHtml(m.ingredient)}</span><span>Strength: ${escapeHtml(m.strength)}</span><span>Form: ${escapeHtml(m.form)}</span></div><hr class="divider"><div class="price-row"><span>Sample listed price</span><strong>${money(m.price)}</strong></div><p class="meta" style="margin-top:10px">Expiry: ${escapeHtml(m.expiry)} · Sample quantity: ${m.qty} · ${isExpired(m)?'Expired':'Not expired'}</p><button class="btn btn-primary" style="width:100%;margin-top:15px" data-action="add-cart" data-id="${m.id}" ${m.qty>0&&!isExpired(m)?'':'disabled'}>${isExpired(m)?'Expired':m.qty>0?'＋ Add to cart':'Out of stock'}</button></div><div class="panel"><h2>Pharmacy information</h2><h3 style="color:var(--navy)">${escapeHtml(m.pharmacy)}</h3><p style="color:var(--muted);font-size:13px">${escapeHtml(matchedPharm?.address||'Sample address, Damanhur')}</p><div class="meta"><span>📍 ${fmtKm(m.distance)} away</span>${m.rating?`<span>★ ${m.rating} sample rating</span>`:''}<span>🚚 ${escapeHtml(m.delivery)}</span></div><div class="notice" style="margin-top:20px">This is a front-end demonstration. Availability, price, rating, location and delivery estimates are fictional sample data and must be verified with the pharmacy.</div></div></div><div class="panel" style="margin-top:20px"><h2>Lower-priced listings with matching sample attributes</h2><div class="notice">A matching active ingredient, strength and dosage form does not prove that products are interchangeable. Ask a pharmacist or doctor before changing a medicine.</div>${db.medicines.filter(x=>x.id!==m.id&&isMedicineFromApprovedPharmacy(x)&&!isExpired(x)&&normText(x.ingredient)===normText(m.ingredient)&&normText(x.strength)===normText(m.strength)&&normText(x.form)===normText(m.form)&&x.price<m.price).map(x=>`<div class="alt-card"><h4>${escapeHtml(x.name)} · ${money(x.price)}</h4><p style="font-size:12px;color:var(--muted);margin:0 0 7px">${escapeHtml(x.ingredient)} · ${escapeHtml(x.strength)} · ${escapeHtml(x.form)} · ${escapeHtml(x.pharmacy)}</p><span class="savings">Sample price difference: ${money(m.price-x.price)}</span><button class="btn btn-soft btn-small" style="float:right" data-action="details" data-id="${x.id}">View listing</button></div>`).join('')||'<p style="color:var(--muted);font-size:13px;margin-top:15px">No lower-priced matching sample listing found.</p>'}</div></div></main>`)}
+function authPage(kind){
+  const pharmacy=kind.startsWith('pharmacy'),signup=kind.endsWith('signup');
+  if(false){
+    shell(`<main class="auth-wrap"><section class="auth-card"><span class="eyebrow">PHARMACY PORTAL</span><h1 style="margin-top:18px">Secure pharmacy registration</h1><p>The connected database is ready, but pharmacy onboarding must use a trusted server-side verification workflow. Demo OTP codes and browser-stored license documents are disabled in connected mode.</p><div class="notice">Next setup required: pharmacy application RPC/Edge Function, private Storage upload policies, and real phone verification.</div><a class="btn btn-primary" href="#pharmacy-login">Back to pharmacy login</a></section></main>`);
     return;
   }
-  const map = L.map(el, { scrollWheelZoom: false }).setView(
-    [points[0].lat, points[0].lng],
-    13,
-  );
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap contributors",
-    maxZoom: 19,
-  }).addTo(map);
-  const bounds = [];
-  points.forEach((p) => {
-    const pos = [Number(p.lat), Number(p.lng)];
-    bounds.push(pos);
-    L.marker(pos)
-      .addTo(map)
-      .bindPopup(
-        `<b>${escapeHtml(p.name)}</b><br>${escapeHtml(p.address || "")}<br>${Number.isFinite(Number(p.distance)) ? Number(p.distance).toFixed(1) + " km" : "distance unknown"}`,
-      );
-  });
-  if (bounds.length > 1) map.fitBounds(bounds, { padding: [28, 28] });
-  setTimeout(() => map.invalidateSize(), 150);
-}
-function renderResults() {
-  const query = normalizeSearch(
-    document.getElementById("medicineQuery")?.value || "",
-  );
-  const rawMax = (document.getElementById("maxPrice")?.value || "").trim();
-  const parsedMax = rawMax === "" ? Infinity : Number(rawMax);
-  const max =
-    Number.isFinite(parsedMax) && parsedMax >= 0 ? parsedMax : Infinity;
-  const dist = Number(document.getElementById("maxDistance")?.value || 99);
-  const stock = document.getElementById("onlyStock")?.checked;
-  const alt = document.getElementById("showAlternatives")?.checked;
-  const sort = document.getElementById("sortResults")?.value || "price";
-  let list = db.medicines
-    .map(enrichMedicineWithLocation)
-    .filter((m) => {
-      const owner = db.users.find(
-        (u) =>
-          u.type === "pharmacy" &&
-          normText(u.pharmacyName) === normText(m.pharmacy),
-      );
-      return !owner || pharmacyStatus(owner) === "verified";
-    })
-    .filter(
-      (m) =>
-        (!query ||
-          normalizeSearch(`${m.name} ${m.ingredient}`).includes(query)) &&
-        m.price <= max &&
-        (dist >= 99 || m.distance <= dist) &&
-        (!stock || m.qty > 0),
-    );
-  if (alt && list.length) {
-    const matchedIds = new Set(list.map((m) => m.id));
-    const altMap = new Map();
-    list.forEach((base) => {
-      db.medicines
-        .filter(isMedicineFromApprovedPharmacy)
-        .map(enrichMedicineWithLocation)
-        .forEach((m) => {
-          if (
-            !matchedIds.has(m.id) &&
-            normText(m.ingredient) === normText(base.ingredient) &&
-            normText(m.strength) === normText(base.strength) &&
-            normText(m.form) === normText(base.form) &&
-            m.price < base.price &&
-            m.price <= max &&
-            (dist >= 99 || m.distance <= dist) &&
-            m.qty > 0
-          ) {
-            altMap.set(m.id, m);
-          }
-        });
-    });
-    if (altMap.size) {
-      const combined = new Map(list.map((m) => [m.id, m]));
-      altMap.forEach((m, id) => combined.set(id, m));
-      list = [...combined.values()];
-    } else {
-      window.tiryaqNoCheaperAlternatives = true;
-    }
-  } else {
-    window.tiryaqNoCheaperAlternatives = false;
-  }
-  list.sort((a, b) =>
-    sort === "distance"
-      ? a.distance - b.distance
-      : sort === "name"
-        ? a.name.localeCompare(b.name)
-        : a.price - b.price,
-  );
-  document.getElementById("resultCount").textContent =
-    `${list.length} sample listing${list.length === 1 ? "" : "s"} found`;
-  const groups = new Map();
-  list.forEach((m) => {
-    const k = normText(m.name);
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(m);
-  });
-  document.getElementById("resultCount").textContent =
-    `${list.length} ${tr("results")}`;
-  document.getElementById("results").innerHTML =
-    (alt && window.tiryaqNoCheaperAlternatives
-      ? '<div class="notice">No cheaper alternatives found. Showing the original matching listings.</div>'
-      : "") +
-    (list.length
-      ? [...groups.values()]
-          .map((items) => {
-            items.sort((a, b) => a.price - b.price);
-            const first = items[0];
-            return `<section class="comparison-card"><div class="comparison-heading"><div><h3>${escapeHtml(first.name)}</h3><p>${escapeHtml(first.ingredient)} · ${escapeHtml(first.strength)} · ${escapeHtml(first.form)}</p></div><span class="tag">${items.length} pharmacy options</span></div><div class="table-wrap"><table class="comparison-table"><thead><tr><th>${tr("pharmacy")}</th><th>${tr("price")}</th><th>${tr("distance")}</th><th>${tr("stock")}</th><th>${tr("availability")}</th><th></th></tr></thead><tbody>${items.map((m, i) => `<tr class="${i === 0 ? "best-price" : ""}"><td><b>${escapeHtml(m.pharmacy)}</b>${i === 0 ? '<span class="best-label">Best price</span>' : ""}</td><td><strong class="compare-price">${money(m.price)}</strong></td><td>${Number.isFinite(Number(m.distance)) ? Number(m.distance).toFixed(1) + " km" : "—"}</td><td>${Number(m.qty)} units</td><td><span class="stock-pill ${m.qty > 0 ? "available" : "unavailable"}">${isExpired(m) ? "Expired" : m.qty > 0 ? tr("inStock") : tr("outStock")}</span></td><td><button class="btn btn-dark btn-small" data-action="details" data-id="${m.id}">${tr("view")}</button></td></tr>`).join("")}</tbody></table></div></section>`;
-          })
-          .join("")
-      : '<div class="empty"><div class="emoji">🔎</div><b>No matching sample listings</b><p>Try another medicine name or adjust your filters.</p></div>');
-}
-function detailsPage(id) {
-  const rawM =
-    db.medicines.find(
-      (x) => x.id === Number(id) && isMedicineFromApprovedPharmacy(x),
-    ) ||
-    db.medicines.find((x) => isMedicineFromApprovedPharmacy(x)) ||
-    db.medicines[0];
-  if (!rawM) {
-    toast("Medicine not found.");
-    go("search");
-    return;
-  }
-  const m = enrichMedicineWithLocation(rawM);
-  activeMedicine = m;
-  const matchedPharm = getPharmaciesWithDistance().find(
-    (p) => normText(p.name) === normText(m.pharmacy),
-  );
-  shell(
-    `<div class="page-head"><div class="container"><h1>Medicine details</h1><p>Review the listing and pharmacy information.</p></div></div><main class="content"><div class="container"><div class="two-col"><div class="panel"><div class="medicine-cover" style="height:220px;border-radius:15px;font-size:75px;overflow:hidden">${medVisual(m)}</div><h2 style="margin-top:20px">${escapeHtml(m.name)}</h2><p style="color:var(--muted)">${escapeHtml(m.description || "Sample medicine listing.")}</p><div class="meta"><span>Ingredient: ${escapeHtml(m.ingredient)}</span><span>Strength: ${escapeHtml(m.strength)}</span><span>Form: ${escapeHtml(m.form)}</span></div><hr class="divider"><div class="price-row"><span>Sample listed price</span><strong>${money(m.price)}</strong></div><p class="meta" style="margin-top:10px">Expiry: ${escapeHtml(m.expiry)} · Sample quantity: ${m.qty} · ${isExpired(m) ? "Expired" : "Not expired"}</p><button class="btn btn-primary" style="width:100%;margin-top:15px" data-action="add-cart" data-id="${m.id}" ${m.qty > 0 && !isExpired(m) ? "" : "disabled"}>${isExpired(m) ? "Expired" : m.qty > 0 ? "＋ Add to cart" : "Out of stock"}</button></div><div class="panel"><h2>Pharmacy information</h2><h3 style="color:var(--navy)">${escapeHtml(m.pharmacy)}</h3><p style="color:var(--muted);font-size:13px">${escapeHtml(matchedPharm?.address || "Sample address, Damanhur")}</p><div class="meta"><span>📍 ${fmtKm(m.distance)} away</span><span>★ ${m.rating} sample rating</span><span>🚚 ${escapeHtml(m.delivery)}</span></div><div class="notice" style="margin-top:20px">This is a front-end demonstration. Availability, price, rating, location and delivery estimates are fictional sample data and must be verified with the pharmacy.</div></div></div><div class="panel" style="margin-top:20px"><h2>Lower-priced listings with matching sample attributes</h2><div class="notice">A matching active ingredient, strength and dosage form does not prove that products are interchangeable. Ask a pharmacist or doctor before changing a medicine.</div>${
-      db.medicines
-        .filter(
-          (x) =>
-            x.id !== m.id &&
-            isMedicineFromApprovedPharmacy(x) &&
-            !isExpired(x) &&
-            normText(x.ingredient) === normText(m.ingredient) &&
-            normText(x.strength) === normText(m.strength) &&
-            normText(x.form) === normText(m.form) &&
-            x.price < m.price,
-        )
-        .map(
-          (x) =>
-            `<div class="alt-card"><h4>${escapeHtml(x.name)} · ${money(x.price)}</h4><p style="font-size:12px;color:var(--muted);margin:0 0 7px">${escapeHtml(x.ingredient)} · ${escapeHtml(x.strength)} · ${escapeHtml(x.form)} · ${escapeHtml(x.pharmacy)}</p><span class="savings">Sample price difference: ${money(m.price - x.price)}</span><button class="btn btn-soft btn-small" style="float:right" data-action="details" data-id="${x.id}">View listing</button></div>`,
-        )
-        .join("") ||
-      '<p style="color:var(--muted);font-size:13px;margin-top:15px">No lower-priced matching sample listing found.</p>'
-    }</div></div></main>`,
-  );
-}
-function authPage(kind) {
-  const pharmacy = kind.startsWith("pharmacy"),
-    signup = kind.endsWith("signup");
-  if (pharmacy && signup && window.tiryaqBackendStatus === "connected") {
-    shell(
-      `<main class="auth-wrap"><section class="auth-card"><span class="eyebrow">PHARMACY PORTAL</span><h1 style="margin-top:18px">Secure pharmacy registration</h1><p>The connected database is ready, but pharmacy onboarding must use a trusted server-side verification workflow. Demo OTP codes and browser-stored license documents are disabled in connected mode.</p><div class="notice">Next setup required: pharmacy application RPC/Edge Function, private Storage upload policies, and real phone verification.</div><a class="btn btn-primary" href="#pharmacy-login">Back to pharmacy login</a></section></main>`,
-    );
-    return;
-  }
-  if (pharmacy && signup) {
+  if(pharmacy&&signup){
     shell(`<main class="auth-wrap"><section class="auth-card auth-card-wide">
       <span class="eyebrow">PHARMACY VERIFICATION</span><h1 style="margin-top:18px">Register your pharmacy</h1>
       <p>Submit your pharmacy details for independent review. Your account will remain pending until an administrator verifies the license.</p>
@@ -1314,437 +346,216 @@ function authPage(kind) {
       <div class="auth-switch">Already registered? <a href="#pharmacy-login">Pharmacy login</a></div>
       <div class="auth-switch">Customer? <a href="#login">Customer login</a></div>
     </section></main>`);
-    let generatedOtp = "";
-    document.getElementById("sendPharmacyOtp").addEventListener("click", () => {
-      const phone = document
-        .querySelector('#pharmacyRegistrationForm [name="phone"]')
-        .value.trim();
-      if (!phone) return toast("Enter a phone number first.");
-      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById("otpDemoHint").textContent =
-        `Demo code: ${generatedOtp}`;
-      toast(
-        "Demo OTP generated. Production SMS verification is not connected.",
-      );
+    let generatedOtp='';
+    if(CONNECTED){const op=document.querySelector('.otp-panel');if(op)op.style.display='none';const oi=document.getElementById('pharmacyOtp');if(oi){oi.required=false;oi.removeAttribute('pattern');}['pharmacyLicenseDocument','pharmacistCredentialDocument'].forEach(i=>{const el=document.getElementById(i);if(el){el.required=false;const fl=el.closest('.field');if(fl)fl.remove();}});}
+    document.getElementById('sendPharmacyOtp').addEventListener('click',()=>{
+      const phone=document.querySelector('#pharmacyRegistrationForm [name="phone"]').value.trim();
+      if(!phone)return toast('Enter a phone number first.');
+      generatedOtp=String(Math.floor(100000+Math.random()*900000));
+      document.getElementById('otpDemoHint').textContent=`Demo code: ${generatedOtp}`;
+      toast('Demo OTP generated. Production SMS verification is not connected.');
     });
-    document
-      .getElementById("pharmacyRegistrationForm")
-      .addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const form = e.currentTarget,
-          fd = new FormData(form),
-          v = Object.fromEntries(fd.entries());
-        if (v.password !== v.confirm) return toast("Passwords do not match.");
-        if (!generatedOtp || v.otp !== generatedOtp)
-          return toast("Verify the phone number with the current OTP first.");
-        const email = normText(v.email),
-          license = normText(v.license);
-        if (
-          db.users.some(
-            (x) =>
-              x.type === "pharmacy" &&
-              (normText(x.email) === email ||
-                normText(x.license) === license ||
-                normText(x.pharmacyName) === normText(v.pharmacyName)),
-          ) ||
-          db.pharmacies.some(
-            (p) => normText(p.name) === normText(v.pharmacyName),
-          )
-        )
-          return toast(
-            "An account or pharmacy license with these details already exists.",
-          );
-        const files = [
-          ["licenseDocument", v.licenseDocument],
-          ["credentialDocument", v.credentialDocument],
-        ];
-        for (const [key, file] of files) {
-          if (file && file.size > 1 * 1024 * 1024)
-            return toast("Each document must be 1 MB or smaller.");
-          if (
-            file &&
-            file.size &&
-            !["application/pdf", "image/jpeg", "image/png"].includes(file.type)
-          )
-            return toast("Use a PDF, JPG or PNG document.");
-        }
-        const readFile = (file) =>
-          new Promise((resolve) => {
-            if (!file || !file.size) return resolve(null);
-            const reader = new FileReader();
-            reader.onload = () =>
-              resolve({
-                name: file.name,
-                type: file.type,
-                size: file.size,
-                data: reader.result,
-              });
-            reader.onerror = () => resolve(null);
-            reader.readAsDataURL(file);
-          });
-        const licenseDoc = await readFile(v.licenseDocument),
-          credentialDoc = await readFile(v.credentialDocument);
-        const user = {
-          type: "pharmacy",
-          email: v.email.trim(),
-          passwordHash: await hashPassword(v.password),
-          name: v.pharmacistName.trim(),
-          pharmacyName: v.pharmacyName.trim(),
-          phone: v.phone.trim(),
-          phoneVerified: true,
-          address: v.address.trim(),
-          area: v.area.trim(),
-          license: v.license.trim(),
-          pharmacistName: v.pharmacistName.trim(),
-          credentials: v.credentials.trim(),
-          licenseDocument: licenseDoc,
-          credentialDocument,
-          verificationStatus: "pending",
-          verificationHistory: [
-            {
-              status: "pending",
-              at: new Date().toISOString(),
-              by: "system",
-              note: "Application submitted",
-            },
-          ],
-          createdAt: new Date().toISOString(),
-          verified: false,
-        };
-        if (v.lat !== "" && v.lng !== "") {
-          user.location = { lat: Number(v.lat), lng: Number(v.lng) };
-        }
-        db.users.push(user);
-        if (!save()) {
-          db.users.pop();
-          return;
-        }
-        setSession(user);
-        toast(
-          "Application submitted. Your documents are pending independent review.",
-        );
-        go("pharmacy-dashboard");
-      });
+    document.getElementById('pharmacyRegistrationForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const form=e.currentTarget,fd=new FormData(form),v=Object.fromEntries(fd.entries());
+      if(v.password!==v.confirm)return toast('Passwords do not match.');
+      if(CONNECTED)return connectedPharmacySignup(v);
+      if(!generatedOtp||v.otp!==generatedOtp)return toast('Verify the phone number with the current OTP first.');
+      const email=normText(v.email),license=normText(v.license);
+      if(db.users.some(x=>x.type==='pharmacy'&&(normText(x.email)===email||normText(x.license)===license||normText(x.pharmacyName)===normText(v.pharmacyName)))||db.pharmacies.some(p=>normText(p.name)===normText(v.pharmacyName)))return toast('An account or pharmacy license with these details already exists.');
+      const files=[['licenseDocument',v.licenseDocument],['credentialDocument',v.credentialDocument]];
+      for(const [key,file] of files){if(file&&file.size>1*1024*1024)return toast('Each document must be 1 MB or smaller.');if(file&&file.size&&!['application/pdf','image/jpeg','image/png'].includes(file.type))return toast('Use a PDF, JPG or PNG document.');}
+      const readFile=file=>new Promise(resolve=>{if(!file||!file.size)return resolve(null);const reader=new FileReader();reader.onload=()=>resolve({name:file.name,type:file.type,size:file.size,data:reader.result});reader.onerror=()=>resolve(null);reader.readAsDataURL(file)});
+      const licenseDoc=await readFile(v.licenseDocument),credentialDoc=await readFile(v.credentialDocument);
+      const user={type:'pharmacy',email:v.email.trim(),passwordHash:await hashPassword(v.password),name:v.pharmacistName.trim(),pharmacyName:v.pharmacyName.trim(),phone:v.phone.trim(),phoneVerified:true,address:v.address.trim(),area:v.area.trim(),license:v.license.trim(),pharmacistName:v.pharmacistName.trim(),credentials:v.credentials.trim(),licenseDocument:licenseDoc,credentialDocument,verificationStatus:'pending',verificationHistory:[{status:'pending',at:new Date().toISOString(),by:'system',note:'Application submitted'}],createdAt:new Date().toISOString(),verified:false};
+      if(v.lat!==''&&v.lng!==''){user.location={lat:Number(v.lat),lng:Number(v.lng)};}
+      db.users.push(user);
+      if(!save()){db.users.pop();return;}
+      setSession(user);
+      toast('Application submitted. Your documents are pending independent review.');
+      go('pharmacy-dashboard');
+    });
     return;
   }
-  const title = pharmacy
-    ? "Pharmacy login"
-    : signup
-      ? "Create your account"
-      : "Welcome back";
-  shell(
-    `<main class="auth-wrap"><section class="auth-card"><span class="eyebrow">${pharmacy ? "PHARMACY PORTAL" : "CUSTOMER ACCOUNT"}</span><h1 style="margin-top:18px">${title}</h1><p>${signup ? "Enter your details to create a demo account." : "Log in to continue to your Tiryaq demo account."}</p><form id="authForm">${signup ? `<div class="field"><label>Full name</label><input name="name" required></div><div class="field"><label>Email address</label><input name="email" type="email" required></div><div class="field"><label>Phone number</label><input name="phone" required></div><div class="field"><label>Location / address</label><input name="address" required></div><div class="field"><label for="hasChronicDisease">Do you have a chronic disease?</label><select id="hasChronicDisease" name="hasChronicDisease" required><option value="" disabled selected>Select an option</option><option value="no">No</option><option value="yes">Yes</option></select></div><div class="field" id="chronicDiseaseDetailsField" hidden><label for="chronicDiseaseDetails">Please specify your chronic disease(s)</label><input id="chronicDiseaseDetails" name="chronicDiseaseDetails"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="6"></div><div class="field"><label>Confirm password</label><input name="confirm" type="password" required minlength="6"></div>` : `<div class="field"><label>Email address</label><input name="email" type="email" required placeholder="you@example.com"></div><div class="field"><label>Password</label><input name="password" type="password" required></div>`}<button class="btn btn-primary" style="width:100%;margin-top:5px">${signup ? "Create account" : "Log in"} →</button></form><div class="auth-switch">${signup ? "Already have an account?" : "New here?"} <a href="#${signup ? "login" : "signup"}">${signup ? "Log in" : "Create account"}</a></div><div class="auth-switch">${pharmacy ? 'New pharmacy? <a href="#pharmacy-signup">Register here</a>' : 'Pharmacy owner? <a href="#pharmacy-login">Pharmacy portal</a>'}</div><div class="auth-switch"><a href="#admin-login">Administrator portal</a></div></section></main>`,
-  );
-  if (signup) {
-    const cs = document.getElementById("hasChronicDisease");
-    cs.addEventListener("change", () => {
-      const yes = cs.value === "yes";
-      document.getElementById("chronicDiseaseDetailsField").hidden = !yes;
-      document.getElementById("chronicDiseaseDetails").required = yes;
-    });
-  }
-  document.getElementById("authForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const v = Object.fromEntries(new FormData(e.target).entries()),
-      email = normText(v.email),
-      role = pharmacy ? "pharmacy" : "customer";
+  const title=pharmacy?'Pharmacy login':(signup?'Create your account':'Welcome back');
+  shell(`<main class="auth-wrap"><section class="auth-card"><span class="eyebrow">${pharmacy?'PHARMACY PORTAL':'CUSTOMER ACCOUNT'}</span><h1 style="margin-top:18px">${title}</h1><p>${signup?'Enter your details to create a demo account.':'Log in to continue to your Tiryaq demo account.'}</p><form id="authForm">${signup?`<div class="field"><label>Full name</label><input name="name" required></div><div class="field"><label>Email address</label><input name="email" type="email" required></div><div class="field"><label>Phone number</label><input name="phone" required></div><div class="field"><label>Location / address</label><input name="address" required></div><div class="field"><label for="hasChronicDisease">Do you have a chronic disease?</label><select id="hasChronicDisease" name="hasChronicDisease" required><option value="" disabled selected>Select an option</option><option value="no">No</option><option value="yes">Yes</option></select></div><div class="field" id="chronicDiseaseDetailsField" hidden><label for="chronicDiseaseDetails">Please specify your chronic disease(s)</label><input id="chronicDiseaseDetails" name="chronicDiseaseDetails"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="6"></div><div class="field"><label>Confirm password</label><input name="confirm" type="password" required minlength="6"></div>`:`<div class="field"><label>Email address</label><input name="email" type="email" required placeholder="you@example.com"></div><div class="field"><label>Password</label><input name="password" type="password" required></div>`}<button class="btn btn-primary" style="width:100%;margin-top:5px">${signup?'Create account':'Log in'} →</button></form><div class="auth-switch">${signup?'Already have an account?':'New here?'} <a href="#${signup?'login':'signup'}">${signup?'Log in':'Create account'}</a></div><div class="auth-switch">${pharmacy?'New pharmacy? <a href="#pharmacy-signup">Register here</a>':'Pharmacy owner? <a href="#pharmacy-login">Pharmacy portal</a>'}</div><div class="auth-switch"><a href="#admin-login">Administrator portal</a></div></section></main>`);
+  if(signup){const cs=document.getElementById('hasChronicDisease');cs.addEventListener('change',()=>{const yes=cs.value==='yes';document.getElementById('chronicDiseaseDetailsField').hidden=!yes;document.getElementById('chronicDiseaseDetails').required=yes;});}
+  document.getElementById('authForm').addEventListener('submit',async e=>{
+    e.preventDefault();const v=Object.fromEntries(new FormData(e.target).entries()),email=normText(v.email),role=pharmacy?'pharmacy':'customer';
     // Connected mode uses Supabase Auth for customer accounts. Pharmacy workflows
     // require the separate trusted verification workflow and are not faked here.
-    if (window.tiryaqBackendStatus === "connected") {
-      if (pharmacy)
-        return toast(
-          "Pharmacy accounts are not enabled in the connected backend yet. The secure pharmacy application workflow must be configured first.",
-        );
-      if (signup) {
-        if (v.password !== v.confirm) return toast("Passwords do not match.");
-        const has = v.hasChronicDisease === "yes";
-        const { data, error } = await window.tiryaqAuth.signUp(
-          v.email.trim(),
-          v.password,
-          v.name.trim(),
-        );
-        if (error)
-          return toast(error.message || "Could not create your account.");
-        if (!data.user)
-          return toast(
-            "Signup started. Check your email to confirm your account.",
-          );
-        const profileValues = {
-          full_name: v.name.trim(),
-          has_chronic_condition: has,
-        };
+    if(window.tiryaqBackendStatus==='connected'){
+      if(!signup)return connectedLogin(String(v.email||'').trim(),v.password,pharmacy);
+      if(signup){
+        if(v.password!==v.confirm)return toast('Passwords do not match.');
+        const has=v.hasChronicDisease==='yes';
+        const {data,error}=await sb.auth.signUp({email:v.email.trim(),password:v.password,options:{data:{full_name:v.name.trim(),has_chronic_condition:has?'true':'false',phone:v.phone.trim(),address:v.address.trim()}}});
+        if(error)return toast(error.message||'Could not create your account.');
+        if(!data.user)return toast('Signup started. Check your email to confirm your account.');
+        const profileValues={full_name:v.name.trim(),has_chronic_condition:has};
         // The database trigger creates the profile. A confirmed session is required
         // for the RLS-protected update; if email confirmation is enabled, it may be pending.
-        if (data.session) {
-          const { error: profileError } =
-            await window.tiryaqAuth.updateCustomerProfile(
-              data.user.id,
-              profileValues,
-            );
-          if (profileError)
-            console.warn(
-              "[Tiryaq] Profile detail update:",
-              profileError.message,
-            );
-          setSession({
-            type: "customer",
-            id: data.user.id,
-            email: data.user.email,
-            name: v.name.trim(),
-            phone: v.phone.trim(),
-            address: v.address.trim(),
-            hasChronicDisease: has,
-          });
-          toast("Account created successfully.");
-          go("customer-dashboard");
-        } else {
-          toast("Account created. Confirm your email, then log in.");
-          go("login");
+        if(data.session){
+          const {error:profileError}=await window.tiryaqAuth.updateCustomerProfile(data.user.id,profileValues);
+          if(profileError)console.warn('[Tiryaq] Profile detail update:',profileError.message);
+          setSession({type:'customer',id:data.user.id,email:data.user.email,name:v.name.trim(),phone:v.phone.trim(),address:v.address.trim(),hasChronicDisease:has});
+          toast('Account created successfully.');go('customer-dashboard');
+        }else{
+          toast('Account created. Confirm your email, then log in.');
+          go('login');
         }
         return;
       }
-      const { data, error } = await window.tiryaqAuth.signIn(email, v.password);
-      if (error) return toast(error.message || "Login failed.");
-      const { data: profileData, error: profileError } =
-        await window.tiryaqAuth.getProfile(data.user.id);
-      if (profileError)
-        return toast(
-          "Signed in, but your profile could not be loaded: " +
-            profileError.message,
-        );
-      if (profileData.role !== "customer")
-        return toast(
-          "This login is not a customer account. Use the appropriate account portal.",
-        );
-      setSession({
-        type: "customer",
-        id: data.user.id,
-        email: data.user.email,
-        name: profileData.full_name || "",
-        hasChronicDisease: !!profileData.has_chronic_condition,
-      });
-      toast("Welcome back!");
-      go("customer-dashboard");
-      return;
+      const {data,error}=await window.tiryaqAuth.signIn(email,v.password);
+      if(error)return toast(error.message||'Login failed.');
+      const {data:profileData,error:profileError}=await window.tiryaqAuth.getProfile(data.user.id);
+      if(profileError)return toast('Signed in, but your profile could not be loaded: '+profileError.message);
+      if(profileData.role!=='customer')return toast('This login is not a customer account. Use the appropriate account portal.');
+      setSession({type:'customer',id:data.user.id,email:data.user.email,name:profileData.full_name||'',hasChronicDisease:!!profileData.has_chronic_condition});
+      toast('Welcome back!');go('customer-dashboard');return;
     }
-    if (!signup) {
-      const existing = db.users.find(
-        (u) => normText(u.email) === email && u.type === role,
-      );
-      if (!existing)
-        return toast("No account found with this email. Please sign up first.");
-      if (!(await verifyPassword(existing, v.password)))
-        return toast("Incorrect password.");
-      setSession({ type: existing.type, email: existing.email });
-      toast("Welcome back!");
-      go(pharmacy ? "pharmacy-dashboard" : "customer-dashboard");
-      return;
+    if(!signup){
+      const existing=db.users.find(u=>normText(u.email)===email&&u.type===role);
+      if(!existing)return toast('No account found with this email. Please sign up first.');
+      if(!(await verifyPassword(existing,v.password)))return toast('Incorrect password.');
+      setSession({type:existing.type,email:existing.email});toast('Welcome back!');go(pharmacy?'pharmacy-dashboard':'customer-dashboard');return;
     }
-    if (v.password !== v.confirm) return toast("Passwords do not match.");
-    if (db.users.some((u) => normText(u.email) === email && u.type === role))
-      return toast("An account with this email already exists.");
-    const has = v.hasChronicDisease === "yes",
-      user = {
-        type: "customer",
-        email: v.email.trim(),
-        passwordHash: await hashPassword(v.password),
-        name: v.name.trim(),
-        phone: v.phone.trim(),
-        address: v.address.trim(),
-        hasChronicDisease: has,
-        chronicDiseases: has ? (v.chronicDiseaseDetails || "").trim() : "",
-        verified: true,
-      };
-    db.users.push(user);
-    if (!save()) {
-      db.users.pop();
-      return;
-    }
-    setSession(user);
-    toast("Account created.");
-    go("customer-dashboard");
+    if(v.password!==v.confirm)return toast('Passwords do not match.');
+    if(db.users.some(u=>normText(u.email)===email&&u.type===role))return toast('An account with this email already exists.');
+    const has=v.hasChronicDisease==='yes',user={type:'customer',email:v.email.trim(),passwordHash:await hashPassword(v.password),name:v.name.trim(),phone:v.phone.trim(),address:v.address.trim(),hasChronicDisease:has,chronicDiseases:has?(v.chronicDiseaseDetails||'').trim():'',verified:true};
+    db.users.push(user);if(!save()){db.users.pop();return;}setSession(user);toast('Account created.');go('customer-dashboard');
   });
 }
-function dashboard() {
-  const u = currentUser();
-  if (!u) {
-    go("login");
-    return;
-  }
-  const pharmacy = u.type === "pharmacy";
-  if (pharmacy) {
-    const account = pharmacyAccount() || u,
-      status = pharmacyStatus(account);
-    if (status !== "verified") {
-      const labels = {
-        pending: "Pending review",
-        rejected: "Application rejected",
-        suspended: "Account suspended",
-      };
-      shell(
-        `<div class="page-head"><div class="container"><h1>Pharmacy dashboard</h1><p>${escapeHtml(account.pharmacyName || account.name)}</p></div></div><main class="content"><div class="container"><div class="panel verification-state-panel"><span class="verification-status status-${status}">${labels[status] || status}</span><h2>${status === "pending" ? "Your documents are under review" : status === "rejected" ? "Your application was rejected" : "Your pharmacy account is temporarily disabled"}</h2><p>${status === "pending" ? "Thank you for submitting your registration. Our administrators will review your pharmacy details and independently verify the license. You cannot publish medicines, appear as a verified pharmacy, or receive orders until approval." : status === "rejected" ? "Please review the rejection reason below and contact support if you believe this decision needs reconsideration." : "Your pharmacy features are disabled while this account is suspended."}</p>${account.rejectionReason ? `<div class="notice"><b>Reason:</b> ${escapeHtml(account.rejectionReason)}</div>` : ""}<p class="field-help">Submitted: ${escapeHtml(account.createdAt || "—")}</p><a class="btn btn-outline" href="#pharmacy-profile">View submitted profile</a></div></div></main>`,
-      );
-      return;
+function dashboard(){
+  const u=currentUser();
+  if(!u){go('login');return;}
+  const pharmacy=u.type==='pharmacy';
+  if(pharmacy){
+    const account=pharmacyAccount()||u, status=pharmacyStatus(account);
+    if(status!=='verified'){
+      const labels={pending:'Pending review',rejected:'Application rejected',suspended:'Account suspended'};
+      shell(`<div class="page-head"><div class="container"><h1>Pharmacy dashboard</h1><p>${escapeHtml(account.pharmacyName||account.name)}</p></div></div><main class="content"><div class="container"><div class="panel verification-state-panel"><span class="verification-status status-${status}">${labels[status]||status}</span><h2>${status==='pending'?'Your documents are under review':status==='rejected'?'Your application was rejected':'Your pharmacy account is temporarily disabled'}</h2><p>${status==='pending'?'Thank you for submitting your registration. Our administrators will review your pharmacy details and independently verify the license. You cannot publish medicines, appear as a verified pharmacy, or receive orders until approval.':status==='rejected'?'Please review the rejection reason below and contact support if you believe this decision needs reconsideration.':'Your pharmacy features are disabled while this account is suspended.'}</p>${account.rejectionReason?`<div class="notice"><b>Reason:</b> ${escapeHtml(account.rejectionReason)}</div>`:''}<p class="field-help">Submitted: ${escapeHtml(account.createdAt||'—')}</p><a class="btn btn-outline" href="#pharmacy-profile">View submitted profile</a></div></div></main>`);return;
     }
-    const orders = db.orders.filter(
-      (o) => normText(o.pharmacy) === normText(account.pharmacyName),
-    );
-    const ownMedicines = db.medicines.filter(
-      (m) => normText(m.pharmacy) === normText(account.pharmacyName),
-    );
-    const low = ownMedicines.filter((m) => m.qty <= 5);
-    const pending = orders.filter((o) => o.status === "Pending").length;
-    shell(`<div class="page-head"><div class="container"><h1>Pharmacy dashboard</h1><p>Welcome, ${escapeHtml(u.pharmacyName || u.name)} · <span class="verification-status status-verified">Verified</span></p></div></div>
+    const orders=db.orders.filter(o=>normText(o.pharmacy)===normText(account.pharmacyName));
+    const ownMedicines=db.medicines.filter(m=>normText(m.pharmacy)===normText(account.pharmacyName));
+    const low=ownMedicines.filter(m=>m.qty<=5);
+    const pending=orders.filter(o=>o.status==='Pending').length;
+    shell(`<div class="page-head"><div class="container"><h1>Pharmacy dashboard</h1><p>Welcome, ${escapeHtml(u.pharmacyName||u.name)} · <span class="verification-status status-verified">Verified</span></p></div></div>
       <main class="content"><div class="container dashboard-layout">
       <aside class="side-nav"><h3>Workspace</h3><a class="active" href="#pharmacy-dashboard">Overview</a><a href="#inventory">Medicine inventory</a><a href="#add-medicine">Add medicine</a><a href="#pharmacy-orders">Orders</a><a href="#pharmacy-profile">Pharmacy profile</a></aside>
       <section><div class="stats">
       <div class="stat"><span>Total medicines</span><strong>${ownMedicines.length}</strong></div>
-      <div class="stat"><span>Available</span><strong>${ownMedicines.filter((m) => m.qty > 0).length}</strong></div>
+      <div class="stat"><span>Available</span><strong>${ownMedicines.filter(m=>m.qty>0).length}</strong></div>
       <div class="stat"><span>Low stock</span><strong>${low.length}</strong></div>
       <div class="stat"><span>Pending orders</span><strong>${pending}</strong></div></div>
-      ${low.length ? `<div class="notice" style="margin-bottom:18px"><strong>Low-stock alert</strong>${low.map((m) => escapeHtml(m.name)).join(", ")} — review your inventory.</div>` : ""}
+      ${low.length?`<div class="notice" style="margin-bottom:18px"><strong>Low-stock alert</strong>${low.map(m=>escapeHtml(m.name)).join(', ')} — review your inventory.</div>`:''}
       <div class="panel"><div class="panel-head"><h2>Recent orders</h2><a href="#pharmacy-orders" class="btn btn-soft btn-small">View all</a></div>
-      ${orders.length ? orders.slice(-5).map(orderRow).join("") : '<div class="empty">No demo orders yet.</div>'}</div></section></div></main>`);
-  } else {
-    const orders = db.orders.filter((o) => o.email === u.email);
-    const inProgress = orders.filter(
-      (o) => !["Completed", "Rejected", "Cancelled"].includes(o.status),
-    ).length;
-    const healthNote = u.hasChronicDisease
-      ? `<div class="notice" style="margin-bottom:18px"><strong>Chronic condition on file:</strong> ${escapeHtml(u.chronicDiseases || "Yes")}</div>`
-      : "";
-    const recs = getRecommendedPharmacies();
-    const nearest = recs[0];
-    const customerOrdersButton = `<a class="customer-orders-button" href="#orders"><span class="orders-button-icon">📦</span><span>Customer Orders</span><span class="orders-button-count">${orders.length}</span><span aria-hidden="true">›</span></a>`;
+      ${orders.length?orders.slice(-5).map(orderRow).join(''):'<div class="empty">No demo orders yet.</div>'}</div></section></div></main>`);
+  }else{
+    const orders=db.orders.filter(o=>o.email===u.email);
+    const inProgress=orders.filter(o=>!['Completed','Rejected','Cancelled'].includes(o.status)).length;
+    const healthNote=u.hasChronicDisease?`<div class="notice" style="margin-bottom:18px"><strong>Chronic condition on file:</strong> ${escapeHtml(u.chronicDiseases||'Yes')}</div>`:'';
+    const recs=getRecommendedPharmacies();
+    const nearest=recs[0];
+    const customerOrdersButton=`<a class="customer-orders-button" href="#orders"><span class="orders-button-icon">📦</span><span>Customer Orders</span><span class="orders-button-count">${orders.length}</span><span aria-hidden="true">›</span></a>`;
     shell(`<div class="page-head"><div class="container"><h1>Your account</h1><p>Welcome back, ${escapeHtml(u.name)}.</p></div></div>
       <main class="content"><div class="container dashboard-layout">
       <aside class="side-nav"><h3>My account</h3><a class="active" href="#customer-dashboard">Overview</a><a href="#search">Find medicine</a><a href="#cart">My cart (${db.cart.length})</a><a href="#orders">Order history</a></aside>
       <section>${healthNote}${customerOrdersButton}<div class="stats"><div class="stat"><span>My orders</span><strong>${orders.length}</strong></div><div class="stat"><span>In progress</span><strong>${inProgress}</strong></div></div>
       <div class="panel"><div class="panel-head"><h2>Recent orders</h2><a href="#orders" class="btn btn-soft btn-small">Order history</a></div>
-      ${orders.length ? orders.slice(-4).reverse().map(orderRow).join("") : '<div class="empty"><div class="emoji">🧾</div><b>No orders yet</b><p>Your demo orders will appear here.</p><a class="btn btn-primary btn-small" href="#search">Find medicine</a></div>'}</div></section></div></main>`);
+      ${orders.length?orders.slice(-4).reverse().map(orderRow).join(''):'<div class="empty"><div class="emoji">🧾</div><b>No orders yet</b><p>Your demo orders will appear here.</p><a class="btn btn-primary btn-small" href="#search">Find medicine</a></div>'}</div></section></div></main>`);
   }
 }
-function canCustomerModifyOrder(o) {
-  return o && o.status === "Pending";
+function canCustomerModifyOrder(o){
+  return o && o.status==='Pending';
 }
-function restoreOrderStock(o) {
-  if (!o || !Array.isArray(o.items) || o.stockRestored) return;
-  o.stockRestored = true;
-  o.items.forEach((item) => {
-    const med = db.medicines.find(
-      (m) =>
-        Number(m.id) === Number(item.id) ||
-        (normText(m.name) === normText(item.name) &&
-          normText(m.pharmacy) === normText(o.pharmacy)),
-    );
-    if (med) med.qty = Number(med.qty || 0) + Number(item.qty || 0);
+function canCustomerCancelOrder(o){
+  return o && ['Pending','Accepted'].includes(o.status);
+}
+function restoreOrderStock(o){
+  if(!o || !Array.isArray(o.items) || o.stockRestored)return;
+  o.stockRestored=true;
+  o.items.forEach(item=>{
+    const med=db.medicines.find(m=>Number(m.id)===Number(item.id)||normText(m.name)===normText(item.name)&&normText(m.pharmacy)===normText(o.pharmacy));
+    if(med)med.qty=Number(med.qty||0)+Number(item.qty||0);
   });
 }
-function adjustOrderStockForItem(o, itemIndex, newQty) {
-  const item = o.items[itemIndex];
-  if (!item) return;
-  const oldQty = Number(item.qty || 0);
-  const diff = newQty - oldQty;
-  const med = db.medicines.find(
-    (m) =>
-      Number(m.id) === Number(item.id) ||
-      (normText(m.name) === normText(item.name) &&
-        normText(m.pharmacy) === normText(o.pharmacy)),
-  );
-  if (med && diff > 0) {
-    const maxExtra = Number(med.qty || 0);
-    const actualExtra = Math.min(diff, maxExtra);
-    med.qty = Math.max(0, maxExtra - actualExtra);
-    item.qty = oldQty + actualExtra;
-  } else {
-    if (med && diff < 0) {
-      med.qty = Number(med.qty || 0) + Math.abs(diff);
+function adjustOrderStockForItem(o,itemIndex,newQty){
+  const item=o.items[itemIndex];
+  if(!item)return;
+  const oldQty=Number(item.qty||0);
+  const diff=newQty-oldQty;
+  const med=db.medicines.find(m=>Number(m.id)===Number(item.id)||(normText(m.name)===normText(item.name)&&normText(m.pharmacy)===normText(o.pharmacy)));
+  if(med && diff>0){
+    const maxExtra=Number(med.qty||0);
+    const actualExtra=Math.min(diff,maxExtra);
+    med.qty=Math.max(0,maxExtra-actualExtra);
+    item.qty=oldQty+actualExtra;
+  }else{
+    if(med && diff<0){
+      med.qty=Number(med.qty||0)+Math.abs(diff);
     }
-    item.qty = newQty;
+    item.qty=newQty;
   }
-  o.total = o.items.reduce(
-    (sum, it) => sum + Number(it.price || 0) * Number(it.qty || 0),
-    0,
-  );
+  o.total=o.items.reduce((sum,it)=>sum+Number(it.price||0)*Number(it.qty||0),0);
 }
-function orderRow(o) {
-  const u = currentUser();
-  const isCustomerOrder =
-    u && u.type !== "pharmacy" && normText(o.email) === normText(u.email);
-  const modifiable = isCustomerOrder && canCustomerModifyOrder(o);
+function orderRow(o){
+  const u=currentUser();
+  const isCustomerOrder=u && u.type!=='pharmacy' && normText(o.email)===normText(u.email);
+  const modifiable=isCustomerOrder && canCustomerModifyOrder(o);
+  const cancellable=isCustomerOrder && canCustomerCancelOrder(o);
   return `<div class="cart-row">
     <div>
       <b style="color:var(--navy)">#${escapeHtml(o.id)}</b>
-      <div style="font-size:12px;color:var(--muted);margin-top:5px">${o.items.map((i) => escapeHtml(i.name) + " × " + i.qty).join(", ")}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:5px">${o.items.map(i=>escapeHtml(i.name)+' × '+i.qty).join(', ')}</div>
       <small style="color:var(--muted)">${escapeHtml(o.pharmacy)} · ${escapeHtml(o.date)}</small>
-      ${o.address ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">📍 ${escapeHtml(o.address)}</div>` : ""}
+      ${o.address?`<div style="font-size:12px;color:var(--muted);margin-top:4px">📍 ${escapeHtml(o.address)}</div>`:''}
     </div>
     <div style="text-align:right">
       <b>${money(o.total)}</b>
-      <div style="margin-top:7px"><span class="status ${["Rejected", "Cancelled"].includes(o.status) ? "gray" : o.status === "Pending" ? "warn" : ""}">${escapeHtml(o.status)}</span></div>
-      ${
-        modifiable
-          ? `<div class="inline-actions" style="justify-content:flex-end;margin-top:10px">
-        <button type="button" class="btn btn-soft btn-small" data-action="edit-order" data-order-id="${escapeAttr(o.id)}">Edit order</button>
+      <div style="margin-top:7px"><span class="status ${['Rejected','Cancelled'].includes(o.status)?'gray':o.status==='Pending'?'warn':''}">${escapeHtml(o.status)}</span></div>
+      ${cancellable?`<div class="inline-actions" style="justify-content:flex-end;margin-top:10px">
+        ${modifiable?`<button type="button" class="btn btn-soft btn-small" data-action="edit-order" data-order-id="${escapeAttr(o.id)}">Edit order</button>`:''}
         <button type="button" class="btn btn-outline btn-small" data-action="cancel-order" data-order-id="${escapeAttr(o.id)}">Cancel order</button>
-      </div>`
-          : ""
-      }
+      </div>`:''}
     </div>
   </div>`;
 }
-function editOrderPage(orderId) {
-  const u = currentUser();
-  if (!u) {
-    go("login");
-    return;
-  }
-  const o = db.orders.find(
-    (x) => x.id === orderId && normText(x.email) === normText(u.email),
-  );
-  if (!o) {
-    toast("Order not found.");
-    go("orders");
-    return;
-  }
-  if (!canCustomerModifyOrder(o)) {
-    toast("This order can no longer be edited.");
-    go("orders");
-    return;
-  }
+function editOrderPage(orderId){
+  const u=currentUser();
+  if(!u){go('login');return;}
+  const o=db.orders.find(x=>x.id===orderId && normText(x.email)===normText(u.email));
+  if(!o){toast('Order not found.');go('orders');return;}
+  if(!canCustomerModifyOrder(o)){toast('This order can no longer be edited.');go('orders');return;}
   shell(`<div class="page-head"><div class="container"><h1>Edit order #${escapeHtml(o.id)}</h1><p>Update quantities, delivery details, or payment method for ${escapeHtml(o.pharmacy)}.</p></div></div>
   <main class="content"><div class="container"><form id="editOrderForm" class="panel">
     <h2>Order items</h2>
     <div style="margin-bottom:20px">
-      ${o.items
-        .map((item, idx) => {
-          const med = db.medicines.find(
-            (m) => Number(m.id) === Number(item.id),
-          );
-          const maxAllowed = Number(item.qty || 0) + Number(med?.qty || 0);
-          return `<div class="cart-row">
+      ${o.items.map((item,idx)=>{
+        const med=db.medicines.find(m=>Number(m.id)===Number(item.id));
+        const maxAllowed=Number(item.qty||0)+Number(med?.qty||0);
+        return `<div class="cart-row">
           <div>
             <b>${escapeHtml(item.name)}</b>
             <div style="font-size:12px;color:var(--muted)">${money(item.price)} each · Up to ${maxAllowed} available</div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <label style="font-size:12px;font-weight:700;color:var(--navy)">Qty:
-              <input class="qty edit-order-qty" type="number" min="0" max="${maxAllowed}" value="${Number(item.qty || 0)}" data-item-index="${idx}" style="width:76px;margin-left:6px">
+              <input class="qty edit-order-qty" type="number" min="0" max="${maxAllowed}" value="${Number(item.qty||0)}" data-item-index="${idx}" style="width:76px;margin-left:6px">
             </label>
           </div>
         </div>`;
-        })
-        .join("")}
+      }).join('')}
     </div>
     <hr class="divider">
     <div class="two-col">
       <div>
-        <div class="field"><label for="editOrderPhone">Phone number</label><input id="editOrderPhone" name="phone" type="tel" required value="${escapeAttr(o.phone || "")}"></div>
-        <div class="field"><label for="editOrderDeliveryType">How would you like to receive your order?</label><select id="editOrderDeliveryType" name="deliveryType"><option value="Delivery" ${o.deliveryType === "Delivery" ? "selected" : ""}>Deliver to my address</option><option value="Pickup" ${o.deliveryType === "Pickup" ? "selected" : ""}>Pick up from the pharmacy</option></select></div>
-        <div class="field"><label for="editOrderPayment">Payment method</label><select id="editOrderPayment" name="payment"><option value="Cash on Delivery" ${o.payment === "Cash on Delivery" ? "selected" : ""}>Cash on Delivery</option><option value="Pay at Pharmacy" ${o.payment === "Pay at Pharmacy" ? "selected" : ""}>Pay at Pharmacy</option></select></div>
+        <div class="field"><label for="editOrderPhone">Phone number</label><input id="editOrderPhone" name="phone" type="tel" required value="${escapeAttr(o.phone||'')}"></div>
+        <div class="field"><label for="editOrderDeliveryType">How would you like to receive your order?</label><select id="editOrderDeliveryType" name="deliveryType"><option value="Delivery" ${o.deliveryType==='Delivery'?'selected':''}>Deliver to my address</option><option value="Pickup" ${o.deliveryType==='Pickup'?'selected':''}>Pick up from the pharmacy</option></select></div>
+        <div class="field"><label for="editOrderPayment">Payment method</label><select id="editOrderPayment" name="payment"><option value="Cash on Delivery" ${o.payment==='Cash on Delivery'?'selected':''}>Cash on Delivery</option><option value="Pay at Pharmacy" ${o.payment==='Pay at Pharmacy'?'selected':''}>Pay at Pharmacy</option></select></div>
       </div>
       <div>
-        <div class="field" id="editOrderAddressGroup"><label for="editOrderAddress">Delivery address / notes</label><textarea id="editOrderAddress" name="address" rows="4" required>${escapeHtml(o.deliveryType === "Pickup" ? o.address || "" : o.address || "")}</textarea></div>
+        <div class="field" id="editOrderAddressGroup"><label for="editOrderAddress">Delivery address / notes</label><textarea id="editOrderAddress" name="address" rows="4" required>${escapeHtml(o.deliveryType==='Pickup'?(o.address||''):(o.address||''))}</textarea></div>
       </div>
     </div>
     <div class="inline-actions" style="margin-top:16px">
@@ -1753,343 +564,206 @@ function editOrderPage(orderId) {
     </div>
   </form></div></main>`);
 
-  const delivSel = document.getElementById("editOrderDeliveryType");
-  const addrInput = document.getElementById("editOrderAddress");
-  function syncDeliveryInput() {
-    const isPickup = delivSel.value === "Pickup";
-    if (
-      isPickup &&
-      (!addrInput.value.trim() ||
-        addrInput.value.includes("Customer will collect"))
-    ) {
-      addrInput.value = "Customer will collect the order at the pharmacy.";
+  const delivSel=document.getElementById('editOrderDeliveryType');
+  const addrInput=document.getElementById('editOrderAddress');
+  function syncDeliveryInput(){
+    const isPickup=delivSel.value==='Pickup';
+    if(isPickup && (!addrInput.value.trim() || addrInput.value.includes('Customer will collect'))){
+      addrInput.value='Customer will collect the order at the pharmacy.';
     }
   }
-  delivSel.addEventListener("change", syncDeliveryInput);
+  delivSel.addEventListener('change',syncDeliveryInput);
 
-  document.getElementById("editOrderForm").addEventListener("submit", (e) => {
+  document.getElementById('editOrderForm').addEventListener('submit',e=>{
     e.preventDefault();
-    const latest = db.orders.find(
-      (x) => x.id === orderId && normText(x.email) === normText(u.email),
-    );
-    if (!latest || !canCustomerModifyOrder(latest)) {
-      toast("Only Pending orders can be edited.");
-      go("orders");
-      return;
+    const latest=db.orders.find(x=>x.id===orderId&&normText(x.email)===normText(u.email));
+    if(!latest||!canCustomerModifyOrder(latest)){toast('Only Pending orders can be edited.');go('orders');return;}
+    const fd=new FormData(e.target);
+    const v=Object.fromEntries(fd.entries());
+    if(v.deliveryType==='Delivery'&&(!(v.address||'').trim()||(v.address||'').includes('Customer will collect')))return toast('Enter a delivery address for delivery orders.');
+    const qtyInputs=[...document.querySelectorAll('.edit-order-qty')];
+    for(const inp of qtyInputs){
+      const original=o.items[Number(inp.dataset.itemIndex)];
+      const current=original&&db.medicines.find(m=>Number(m.id)===Number(original.id));
+      if(!current||isExpired(current)){toast(`${original?.name||'A medicine'} is unavailable or expired; this order cannot be edited.`);return;}
     }
-    const fd = new FormData(e.target);
-    const v = Object.fromEntries(fd.entries());
-    if (
-      v.deliveryType === "Delivery" &&
-      (!(v.address || "").trim() ||
-        (v.address || "").includes("Customer will collect"))
-    )
-      return toast("Enter a delivery address for delivery orders.");
-    const qtyInputs = [...document.querySelectorAll(".edit-order-qty")];
-    for (const inp of qtyInputs) {
-      const original = o.items[Number(inp.dataset.itemIndex)];
-      const current =
-        original &&
-        db.medicines.find((m) => Number(m.id) === Number(original.id));
-      if (!current || isExpired(current)) {
-        toast(
-          `${original?.name || "A medicine"} is unavailable or expired; this order cannot be edited.`,
-        );
-        return;
+    const updatedItems=[];
+    qtyInputs.forEach(inp=>{
+      const idx=Number(inp.dataset.itemIndex);
+      const origItem=o.items[idx];
+      if(!origItem)return;
+      const med=db.medicines.find(m=>Number(m.id)===Number(origItem.id));
+      if(!med)return;
+      const maxAllowed=Number(origItem.qty||0)+Number(med.qty||0);
+      const nextQty=Math.max(0,Math.min(maxAllowed,Math.floor(Number(inp.value)||0)));
+      const diff=nextQty-Number(origItem.qty||0);
+      if(med){
+        if(diff>0)med.qty=Math.max(0,Number(med.qty||0)-diff);
+        else if(diff<0)med.qty=Number(med.qty||0)+Math.abs(diff);
       }
-    }
-    const updatedItems = [];
-    qtyInputs.forEach((inp) => {
-      const idx = Number(inp.dataset.itemIndex);
-      const origItem = o.items[idx];
-      if (!origItem) return;
-      const med = db.medicines.find(
-        (m) => Number(m.id) === Number(origItem.id),
-      );
-      if (!med) return;
-      const maxAllowed = Number(origItem.qty || 0) + Number(med.qty || 0);
-      const nextQty = Math.max(
-        0,
-        Math.min(maxAllowed, Math.floor(Number(inp.value) || 0)),
-      );
-      const diff = nextQty - Number(origItem.qty || 0);
-      if (med) {
-        if (diff > 0) med.qty = Math.max(0, Number(med.qty || 0) - diff);
-        else if (diff < 0) med.qty = Number(med.qty || 0) + Math.abs(diff);
-      }
-      if (nextQty > 0) {
-        updatedItems.push({ ...origItem, qty: nextQty });
+      if(nextQty>0){
+        updatedItems.push({...origItem,qty:nextQty});
       }
     });
-    if (!updatedItems.length) {
-      return toast(
-        "Keep at least 1 item in the order or click Cancel order instead.",
-      );
+    if(!updatedItems.length){
+      return toast('Keep at least 1 item in the order or click Cancel order instead.');
     }
-    o.items = updatedItems;
-    o.total = updatedItems.reduce(
-      (s, it) => s + Number(it.price || 0) * Number(it.qty || 0),
-      0,
-    );
-    o.phone = (v.phone || "").trim() || o.phone;
-    o.deliveryType = v.deliveryType || "Delivery";
-    o.payment = v.payment || "Cash on Delivery";
-    o.address =
-      o.deliveryType === "Pickup"
-        ? (v.address || "").trim() ||
-          "Customer will collect the order at the pharmacy."
-        : (v.address || "").trim() || o.address;
+    o.items=updatedItems;
+    o.total=updatedItems.reduce((s,it)=>s+Number(it.price||0)*Number(it.qty||0),0);
+    o.phone=(v.phone||'').trim()||o.phone;
+    o.deliveryType=v.deliveryType||'Delivery';
+    o.payment=v.payment||'Cash on Delivery';
+    o.address=o.deliveryType==='Pickup'
+      ? ((v.address||'').trim()||'Customer will collect the order at the pharmacy.')
+      : ((v.address||'').trim()||o.address);
     save();
-    toast("Order updated.");
-    go("orders");
+    toast('Order updated.');
+    go('orders');
   });
 }
-function parseDelimitedRow(line, delim) {
-  const out = [];
-  let cur = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else inQuotes = !inQuotes;
-    } else if (ch === delim && !inQuotes) {
-      const thousandsComma =
-        delim === "," &&
-        /\d$/.test(cur) &&
-        /^\d{3}(?:,|$)/.test(line.slice(i + 1));
-      if (thousandsComma) {
-        cur += ch;
-      } else {
-        out.push(cur.trim());
-        cur = "";
-      }
-    } else {
-      cur += ch;
+function parseDelimitedRow(line,delim){
+  const out=[];
+  let cur='';
+  let inQuotes=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"'){
+      if(inQuotes && line[i+1]==='"'){cur+='"';i++}
+      else inQuotes=!inQuotes;
+    }else if(ch===delim && !inQuotes){
+      const thousandsComma=delim===',' && /\d$/.test(cur) && /^\d{3}(?:,|$)/.test(line.slice(i+1));
+      if(thousandsComma){cur+=ch;}else{out.push(cur.trim());cur='';}
+    }else{
+      cur+=ch;
     }
   }
   out.push(cur.trim());
   return out;
 }
-function parseBulkMedicinesText(rawText) {
-  const text = String(rawText || "")
-    .replace(/\r\n/g, "\n")
-    .trim();
-  if (!text) return [];
-  const trimmed = text.trim();
-  if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
-    try {
-      const parsed = JSON.parse(trimmed);
-      const arr = Array.isArray(parsed)
-        ? parsed
-        : Array.isArray(parsed.medicines)
-          ? parsed.medicines
-          : [];
-      const objectRows = arr.filter((x) => x && typeof x === "object");
-      const normalized = objectRows.map((x, idx) => ({
-        name: String(x.name || x.medicine || x.title || "").trim(),
-        ingredient:
-          String(x.ingredient || x.activeIngredient || "General").trim() ||
-          "General",
-        strength:
-          String(x.strength || x.dosage || "Standard").trim() || "Standard",
-        form: String(x.form || x.type || "Tablet").trim() || "Tablet",
-        price: Number(String(x.price ?? "").replace(/,/g, "")),
-        qty: Number(
-          String(x.qty ?? x.quantity ?? x.stock ?? "").replace(/,/g, ""),
-        ),
-        expiry:
-          String(x.expiry || x.expiryDate || "2027-12-31").trim() ||
-          "2027-12-31",
-        description: String(
-          x.description || x.notes || "Uploaded via pharmacy inventory file.",
-        ).trim(),
-        emoji: String(x.emoji || "💊").trim() || "💊",
-        _row: idx + 1,
+function parseBulkMedicinesText(rawText){
+  const text=String(rawText||'').replace(/\r\n/g,'\n').trim();
+  if(!text)return [];
+  const trimmed=text.trim();
+  if(trimmed.startsWith('[')||trimmed.startsWith('{')){
+    try{
+      const parsed=JSON.parse(trimmed);
+      const arr=Array.isArray(parsed)?parsed:(Array.isArray(parsed.medicines)?parsed.medicines:[]);
+      const objectRows=arr.filter(x=>x && typeof x==='object');
+      const normalized=objectRows.map((x,idx)=>({
+        name:String(x.name||x.medicine||x.title||'').trim(),
+        ingredient:String(x.ingredient||x.activeIngredient||'General').trim()||'General',
+        strength:String(x.strength||x.dosage||'Standard').trim()||'Standard',
+        form:String(x.form||x.type||'Tablet').trim()||'Tablet',
+        price:Number(String(x.price??'').replace(/,/g,'')),
+        qty:Number(String(x.qty??x.quantity??x.stock??'').replace(/,/g,'')),
+        expiry:String(x.expiry||x.expiryDate||'2027-12-31').trim()||'2027-12-31',
+        description:String(x.description||x.notes||'Uploaded via pharmacy inventory file.').trim(),
+        emoji:String(x.emoji||'💊').trim()||'💊',
+        _row:idx+1
       }));
-      const valid = normalized.filter(
-        (m) =>
-          m.name &&
-          Number.isFinite(m.price) &&
-          m.price > 0 &&
-          Number.isInteger(m.qty) &&
-          m.qty >= 0,
-      );
-      valid.skippedCount =
-        arr.length - objectRows.length + (normalized.length - valid.length);
+      const valid=normalized.filter(m=>m.name&&Number.isFinite(m.price)&&m.price>0&&Number.isInteger(m.qty)&&m.qty>=0);
+      valid.skippedCount=(arr.length-objectRows.length)+(normalized.length-valid.length);
       return valid;
-    } catch (e) {}
+    }catch(e){}
   }
-  const lines = text
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
-  if (!lines.length) return [];
-  const firstLine = lines[0];
-  const delim = firstLine.includes("\t")
-    ? "\t"
-    : firstLine.includes(";")
-      ? ";"
-      : firstLine.includes(",")
-        ? ","
-        : "|";
-  const headers = parseDelimitedRow(firstLine, delim).map((h) => normText(h));
-  const hasHeader = headers.some((h) =>
-    [
-      "name",
-      "medicine",
-      "medicine name",
-      "price",
-      "qty",
-      "quantity",
-      "ingredient",
-      "strength",
-      "form",
-      "type",
-    ].includes(h),
-  );
-  const dataLines = hasHeader ? lines.slice(1) : lines;
-  const colIdx = (names) => {
-    for (const n of names) {
-      const idx = headers.indexOf(n);
-      if (idx !== -1) return idx;
+  const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length)return [];
+  const firstLine=lines[0];
+  const delim=firstLine.includes('\t')?'\t':(firstLine.includes(';')?';':(firstLine.includes(',')?',':'|'));
+  const headers=parseDelimitedRow(firstLine,delim).map(h=>normText(h));
+  const hasHeader=headers.some(h=>['name','medicine','medicine name','price','qty','quantity','ingredient','strength','form','type'].includes(h));
+  const dataLines=hasHeader?lines.slice(1):lines;
+  const colIdx=names=>{
+    for(const n of names){
+      const idx=headers.indexOf(n);
+      if(idx!==-1)return idx;
     }
     return -1;
   };
-  const iName = hasHeader
-    ? colIdx(["name", "medicine", "medicine name", "title"])
-    : 0;
-  const iIng = hasHeader
-    ? colIdx(["ingredient", "active ingredient", "active_ingredient"])
-    : 1;
-  const iStr = hasHeader ? colIdx(["strength", "dosage"]) : 2;
-  const iForm = hasHeader
-    ? colIdx(["form", "type", "dosage form", "medicine type"])
-    : 3;
-  const iPrice = hasHeader ? colIdx(["price", "cost"]) : 4;
-  const iQty = hasHeader ? colIdx(["qty", "quantity", "stock", "count"]) : 5;
-  const iExp = hasHeader ? colIdx(["expiry", "expiry date", "expiration"]) : 6;
-  const iDesc = hasHeader ? colIdx(["description", "notes"]) : 7;
+  const iName=hasHeader?colIdx(['name','medicine','medicine name','title']):0;
+  const iIng=hasHeader?colIdx(['ingredient','active ingredient','active_ingredient']):1;
+  const iStr=hasHeader?colIdx(['strength','dosage']):2;
+  const iForm=hasHeader?colIdx(['form','type','dosage form','medicine type']):3;
+  const iPrice=hasHeader?colIdx(['price','cost']):4;
+  const iQty=hasHeader?colIdx(['qty','quantity','stock','count']):5;
+  const iExp=hasHeader?colIdx(['expiry','expiry date','expiration']):6;
+  const iDesc=hasHeader?colIdx(['description','notes']):7;
 
-  const results = [];
-  results.skippedCount = 0;
-  dataLines.forEach((line, i) => {
-    const cols = parseDelimitedRow(line, delim);
-    const name = (cols[iName >= 0 ? iName : 0] || "").trim();
-    if (!name) {
-      results.skippedCount += 1;
-      return;
-    }
-    const ingredient = (cols[iIng >= 0 ? iIng : 1] || "").trim() || "General";
-    const strength = (cols[iStr >= 0 ? iStr : 2] || "").trim() || "Standard";
-    const form = (cols[iForm >= 0 ? iForm : 3] || "").trim() || "Tablet";
-    const rawPrice = cols[iPrice >= 0 ? iPrice : 4];
-    const priceText = String(rawPrice ?? "")
-      .replace(/,/g, "")
-      .trim();
-    const price = priceText === "" ? NaN : Number(priceText);
-    const rawQty = cols[iQty >= 0 ? iQty : 5];
-    const qtyText = String(rawQty ?? "")
-      .replace(/,/g, "")
-      .trim();
-    const qty = qtyText === "" ? NaN : Number(qtyText);
-    const expiry = (cols[iExp >= 0 ? iExp : 6] || "").trim() || "2027-12-31";
-    const description =
-      (cols[iDesc >= 0 ? iDesc : 7] || "").trim() ||
-      "Uploaded via pharmacy inventory file.";
-    if (
-      !Number.isFinite(price) ||
-      price <= 0 ||
-      !Number.isFinite(qty) ||
-      qty < 0 ||
-      !Number.isInteger(qty)
-    ) {
-      results.skippedCount = (results.skippedCount || 0) + 1;
-      return;
-    }
-    results.push({
-      name,
-      ingredient,
-      strength,
-      form,
-      price,
-      qty,
-      expiry,
-      description,
-      emoji: "💊",
-      _row: i + 1,
-    });
+  const results=[];results.skippedCount=0;
+  dataLines.forEach((line,i)=>{
+    const cols=parseDelimitedRow(line,delim);
+    const name=(cols[iName>=0?iName:0]||'').trim();
+    if(!name){results.skippedCount+=1;return;}
+    const ingredient=(cols[iIng>=0?iIng:1]||'').trim()||'General';
+    const strength=(cols[iStr>=0?iStr:2]||'').trim()||'Standard';
+    const form=(cols[iForm>=0?iForm:3]||'').trim()||'Tablet';
+    const rawPrice=cols[iPrice>=0?iPrice:4];
+    const priceText=String(rawPrice??'').replace(/,/g,'').trim();const price=priceText===''?NaN:Number(priceText);
+    const rawQty=cols[iQty>=0?iQty:5];
+    const qtyText=String(rawQty??'').replace(/,/g,'').trim();const qty=qtyText===''?NaN:Number(qtyText);
+    const expiry=(cols[iExp>=0?iExp:6]||'').trim()||'2027-12-31';
+    const description=(cols[iDesc>=0?iDesc:7]||'').trim()||'Uploaded via pharmacy inventory file.';
+    if(!Number.isFinite(price)||price<=0||!Number.isFinite(qty)||qty<0||!Number.isInteger(qty)){results.skippedCount=(results.skippedCount||0)+1;return;}results.push({name,ingredient,strength,form,price,qty,expiry,description,emoji:'💊',_row:i+1});
   });
   return results;
 }
-function importMedicinesToPharmacy(parsedList, u) {
-  if (!u || !Array.isArray(parsedList) || !parsedList.length) return 0;
-  const pharm = db.pharmacies.find(
-    (p) => normText(p.name) === normText(u.pharmacyName),
-  );
-  let addedOrUpdated = 0;
-  parsedList.forEach((entry, idx) => {
-    const existing = db.medicines.find(
-      (m) =>
-        normText(m.pharmacy) === normText(u.pharmacyName) &&
-        normText(m.name) === normText(entry.name) &&
-        normText(m.strength) === normText(entry.strength),
-    );
-    if (existing) {
-      existing.price = entry.price;
-      existing.qty = entry.qty;
-      existing.ingredient = entry.ingredient || existing.ingredient;
-      existing.form = entry.form || existing.form;
-      if (entry.expiry) existing.expiry = entry.expiry;
-      if (entry.description) existing.description = entry.description;
-      addedOrUpdated += 1;
-    } else {
+function importMedicinesToPharmacy(parsedList,u){
+  if(!u||!Array.isArray(parsedList)||!parsedList.length)return 0;
+  const pharm=db.pharmacies.find(p=>normText(p.name)===normText(u.pharmacyName));
+  let addedOrUpdated=0;
+  parsedList.forEach((entry,idx)=>{
+    const existing=db.medicines.find(m=>normText(m.pharmacy)===normText(u.pharmacyName)&&normText(m.name)===normText(entry.name)&&normText(m.strength)===normText(entry.strength));
+    if(existing){
+      existing.price=entry.price;
+      existing.qty=entry.qty;
+      existing.ingredient=entry.ingredient||existing.ingredient;
+      existing.form=entry.form||existing.form;
+      if(entry.expiry)existing.expiry=entry.expiry;
+      if(entry.description)existing.description=entry.description;
+      addedOrUpdated+=1;
+    }else{
       db.medicines.push({
-        id: Date.now() + idx + Math.floor(Math.random() * 1000),
-        name: entry.name,
-        ingredient: entry.ingredient,
-        strength: entry.strength,
-        form: entry.form,
-        price: entry.price,
-        qty: entry.qty,
-        expiry: entry.expiry,
-        description: entry.description,
-        pharmacy: u.pharmacyName,
-        distance: pharm?.distance ?? 1.5,
-        rating: pharm?.rating ?? 4.5,
-        delivery: pharm?.delivery ?? "30–45 min",
-        emoji: entry.emoji || "💊",
+        id:Date.now()+idx+Math.floor(Math.random()*1000),
+        name:entry.name,
+        ingredient:entry.ingredient,
+        strength:entry.strength,
+        form:entry.form,
+        price:entry.price,
+        qty:entry.qty,
+        expiry:entry.expiry,
+        description:entry.description,
+        pharmacy:u.pharmacyName,
+        distance:pharm?.distance??1.5,
+        rating:pharm?.rating??4.5,
+        delivery:pharm?.delivery??'30–45 min',
+        emoji:entry.emoji||'💊'
       });
-      addedOrUpdated += 1;
+      addedOrUpdated+=1;
     }
   });
   save();
   return addedOrUpdated;
 }
-function downloadSampleInventoryCsv() {
-  const sampleCsv = [
-    "name,ingredient,strength,form,price,qty,expiry,description",
-    "Augmentin 1g,Amoxicillin and clavulanic acid,1000 mg,Tablet,135,24,2027-10-15,Pharmacy stock item",
-    "Brufen 400,Ibuprofen,400 mg,Syrup,48,18,2027-08-20,Oral suspension",
-  ].join("\n");
-  const blob = new Blob([sampleCsv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "tiryaq-pharmacy-medicines-template.csv";
+function downloadSampleInventoryCsv(){
+  const sampleCsv=[
+    'name,ingredient,strength,form,price,qty,expiry,description',
+    'Augmentin 1g,Amoxicillin and clavulanic acid,1000 mg,Tablet,135,24,2027-10-15,Pharmacy stock item',
+    'Brufen 400,Ibuprofen,400 mg,Syrup,48,18,2027-08-20,Oral suspension'
+  ].join('\n');
+  const blob=new Blob([sampleCsv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='tiryaq-pharmacy-medicines-template.csv';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
-function inventory() {
-  const u = requireVerifiedPharmacy();
-  if (!u) return;
-  const list = db.medicines.filter(
-    (m) => normText(m.pharmacy) === normText(u.pharmacyName),
-  );
+function inventory(){
+  const u=requireVerifiedPharmacy();
+  if(!u)return
+  const list=db.medicines.filter(m=>normText(m.pharmacy)===normText(u.pharmacyName));
   shell(`<div class="page-head"><div class="container"><h1>Medicine inventory</h1><p>Manage and upload listings for ${escapeHtml(u.pharmacyName)}.</p></div></div>
   <main class="content"><div class="container">
     <div class="panel bulk-upload-panel" style="margin-bottom:22px">
@@ -2116,235 +790,66 @@ function inventory() {
       </div>
     </div>
     <div class="panel-head"><h2>Your medicines (${list.length})</h2><a class="btn btn-primary btn-small" href="#add-medicine">＋ Add medicine</a></div>
-    <div class="table-wrap"><table class="data-table"><thead><tr><th>Medicine</th><th>Price</th><th>Quantity</th><th>Stock status</th><th>Actions</th></tr></thead><tbody>${list.map((m) => `<tr><td><b>${escapeHtml(m.name)}</b><br><small>${escapeHtml(m.ingredient)} · ${escapeHtml(m.strength)} · ${escapeHtml(m.form)}</small></td><td>${money(m.price)}</td><td>${m.qty}</td><td><span class="status ${m.qty <= 5 ? "warn" : ""}">${isExpired(m) ? "Expired" : m.qty <= 5 ? "Low stock" : m.qty ? "Available" : "Out of stock"}</span></td><td><button class="btn btn-soft btn-small" data-action="edit-medicine" data-id="${m.id}">Edit</button> <button class="btn btn-outline btn-small" data-action="delete-medicine" data-id="${m.id}">Delete</button></td></tr>`).join("") || '<tr><td colspan="5">No medicines yet. Upload a file or add your first listing.</td></tr>'}</tbody></table></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Medicine</th><th>Price</th><th>Quantity</th><th>Stock status</th><th>Actions</th></tr></thead><tbody>${list.map(m=>`<tr><td><b>${escapeHtml(m.name)}</b><br><small>${escapeHtml(m.ingredient)} · ${escapeHtml(m.strength)} · ${escapeHtml(m.form)}</small></td><td>${money(m.price)}</td><td>${m.qty}</td><td><span class="status ${m.qty<=5?'warn':''}">${isExpired(m)?'Expired':m.qty<=5?'Low stock':m.qty?'Available':'Out of stock'}</span></td><td><button class="btn btn-soft btn-small" data-action="edit-medicine" data-id="${m.id}">Edit</button> <button class="btn btn-outline btn-small" data-action="delete-medicine" data-id="${m.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No medicines yet. Upload a file or add your first listing.</td></tr>'}</tbody></table></div>
   </div></main>`);
 
-  const fileInput = document.getElementById("bulkInventoryFileInput");
-  const fileLabel = document.getElementById("bulkFileName");
-  const textArea = document.getElementById("bulkInventoryText");
-  const previewBox = document.getElementById("bulkPreviewBox");
-  const importBtn = document.getElementById("importBulkMedicinesBtn");
-  const dlBtn = document.getElementById("downloadSampleCsvBtn");
+  const fileInput=document.getElementById('bulkInventoryFileInput');
+  const fileLabel=document.getElementById('bulkFileName');
+  const textArea=document.getElementById('bulkInventoryText');
+  const previewBox=document.getElementById('bulkPreviewBox');
+  const importBtn=document.getElementById('importBulkMedicinesBtn');
+  const dlBtn=document.getElementById('downloadSampleCsvBtn');
 
-  function updateBulkPreview() {
-    const items = parseBulkMedicinesText(textArea.value);
-    if (!items.length) {
-      previewBox.hidden = true;
-      previewBox.innerHTML = "";
+  function updateBulkPreview(){
+    const items=parseBulkMedicinesText(textArea.value);
+    if(!items.length){
+      previewBox.hidden=true;
+      previewBox.innerHTML='';
       return;
     }
-    previewBox.hidden = false;
-    previewBox.innerHTML = `<div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:8px">Ready to add/update ${items.length} medicine${items.length === 1 ? "" : "s"} · ${items.skippedCount || 0} invalid rows will be skipped</div>
-      <div class="bulk-chip-list">${items.map((it) => `<span class="bulk-chip">${escapeHtml(it.name)} (${escapeHtml(it.strength)}, ${money(it.price)}, qty: ${it.qty})</span>`).join("")}</div>`;
+    previewBox.hidden=false;
+    previewBox.innerHTML=`<div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:8px">Ready to add/update ${items.length} medicine${items.length===1?'':'s'} · ${items.skippedCount||0} invalid rows will be skipped</div>
+      <div class="bulk-chip-list">${items.map(it=>`<span class="bulk-chip">${escapeHtml(it.name)} (${escapeHtml(it.strength)}, ${money(it.price)}, qty: ${it.qty})</span>`).join('')}</div>`;
   }
 
-  fileInput.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    fileLabel.textContent = file.name;
-    const reader = new FileReader();
-    reader.onload = () => {
-      textArea.value = String(reader.result || "");
+  fileInput.addEventListener('change',e=>{
+    const file=e.target.files?.[0];
+    if(!file)return;
+    fileLabel.textContent=file.name;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      textArea.value=String(reader.result||'');
       updateBulkPreview();
     };
     reader.readAsText(file);
   });
 
-  textArea.addEventListener("input", updateBulkPreview);
+  textArea.addEventListener('input',updateBulkPreview);
 
-  dlBtn.addEventListener("click", () => {
+  dlBtn.addEventListener('click',()=>{
     downloadSampleInventoryCsv();
-    toast("Sample CSV template downloaded.");
+    toast('Sample CSV template downloaded.');
   });
 
-  importBtn.addEventListener("click", () => {
-    const items = parseBulkMedicinesText(textArea.value);
-    if (!items.length) {
-      const skipped = items.skippedCount || 0;
-      return toast(
-        skipped
-          ? `No valid medicines imported; ${skipped} invalid rows skipped.`
-          : "Please choose a medicine file or enter valid medicine rows first.",
-      );
+  importBtn.addEventListener('click',()=>{
+    const items=parseBulkMedicinesText(textArea.value);
+    if(!items.length){
+      const skipped=items.skippedCount||0;
+      return toast(skipped?`No valid medicines imported; ${skipped} invalid rows skipped.`:'Please choose a medicine file or enter valid medicine rows first.');
     }
-    const count = importMedicinesToPharmacy(items, u),
-      skipped = items.skippedCount || 0;
+    const count=importMedicinesToPharmacy(items,u),skipped=items.skippedCount||0;
     toast(`${count} medicines imported; ${skipped} invalid rows skipped.`);
     inventory();
   });
 }
-function addMedicine(id) {
-  const u = requireVerifiedPharmacy();
-  if (!u) return;
-  const m = db.medicines.find((x) => x.id === Number(id));
-  if (m && normText(m.pharmacy) !== normText(u.pharmacyName)) {
-    toast("You can only edit your own pharmacy listings.");
-    go("inventory");
-    return;
-  }
-  const standardTypes = [
-    "Tablet",
-    "Capsule",
-    "Syrup",
-    "Cream",
-    "Drops",
-    "Effervescent tablet",
-    "Injection",
-  ];
-  const isCustomExisting = Boolean(m?.form && !standardTypes.includes(m.form));
-  shell(
-    `<div class="page-head"><div class="container"><h1>${m ? "Edit medicine" : "Add a medicine"}</h1><p>Enter accurate listing details for your pharmacy demo inventory.</p></div></div><main class="content"><div class="container"><form id="medicineForm" class="panel"><input type="hidden" name="id" value="${m?.id || ""}"><div class="two-col"><div><div class="field"><label>Medicine name</label><input name="name" required value="${escapeAttr(m?.name || "")}"></div><div class="field"><label>Active ingredient</label><input name="ingredient" required value="${escapeAttr(m?.ingredient || "")}"></div><div class="field"><label>Strength</label><input name="strength" required placeholder="e.g. 500 mg" value="${escapeAttr(m?.strength || "")}"></div><div class="field"><label for="medicineTypeSelect">Dosage form / medicine type</label><select id="medicineTypeSelect" name="form" required>${[...standardTypes, "Other"].map((x) => `<option value="${x}" ${(isCustomExisting && x === "Other") || m?.form === x ? "selected" : ""}>${x}</option>`).join("")}</select></div><div class="field" id="customMedicineTypeField" ${isCustomExisting ? "" : "hidden"}><label for="customMedicineTypeInput">Enter medicine type manually</label><input id="customMedicineTypeInput" name="customForm" placeholder="e.g. Inhaler, Suppository, Ointment" value="${isCustomExisting ? escapeAttr(m.form) : ""}" ${isCustomExisting ? "required" : ""}></div><div class="field"><label>Short description (optional)</label><textarea name="description" rows="3">${escapeHtml(m?.description || "")}</textarea></div></div><div><div class="upload-zone"><div style="font-size:30px">☁</div><b>Medicine photo</b><p style="font-size:12px">Choose an image for the preview (stored only in this browser session).</p><img id="imagePreview" class="preview" alt="Medicine preview" ${m?.photo ? `src="${escapeAttr(m.photo)}" style="display:block"` : ""}><input id="medicineImage" type="file" accept="image/*"></div><div class="field" style="margin-top:20px"><label>Price (EGP)</label><input name="price" type="number" min="0.01" step="0.01" required value="${m?.price || ""}"></div><div class="field"><label>Available quantity</label><input name="qty" type="number" min="0" required value="${m?.qty ?? ""}"></div><div class="field"><label>Expiry date</label><input name="expiry" type="date" required value="${m?.expiry || ""}"></div><div class="notice">Only list medicines that your pharmacy is authorized to supply. This prototype does not validate licenses or medicine authenticity.</div></div></div><button class="btn btn-primary" style="margin-top:20px">Save medicine</button> <a class="btn btn-outline" href="#inventory">Cancel</a></form></div></main>`,
-  );
-  const typeSelect = document.getElementById("medicineTypeSelect"),
-    customTypeField = document.getElementById("customMedicineTypeField"),
-    customTypeInput = document.getElementById("customMedicineTypeInput");
-  function toggleCustomMedicineType() {
-    const isOther = typeSelect.value === "Other";
-    customTypeField.hidden = !isOther;
-    customTypeInput.required = isOther;
-    if (!isOther) customTypeInput.value = "";
-  }
-  typeSelect.addEventListener("change", toggleCustomMedicineType);
-  toggleCustomMedicineType();
-  let photo = m?.photo || "";
-  document.getElementById("medicineImage").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const r = new FileReader();
-      r.onload = () => {
-        photo = r.result;
-        const p = document.getElementById("imagePreview");
-        p.src = photo;
-        p.style.display = "block";
-      };
-      r.readAsDataURL(file);
-    }
-  });
-  document.getElementById("medicineForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const v = Object.fromEntries(new FormData(e.target).entries()),
-      id = Number(v.id);
-    const resolvedForm =
-      v.form === "Other" ? (v.customForm || "").trim() : v.form;
-    if (!resolvedForm) return toast("Please enter the medicine type manually.");
-    if (isExpired({ expiry: v.expiry }))
-      return toast(
-        "Cannot list an expired medicine. Please enter a valid future expiry date.",
-      );
-    if (!Number.isFinite(Number(v.price)) || Number(v.price) <= 0)
-      return toast("Enter a valid price greater than 0.");
-    if (!Number.isInteger(Number(v.qty)) || Number(v.qty) < 0)
-      return toast("Quantity must be a whole number, 0 or more.");
-    const pharm = db.pharmacies.find(
-      (p) => normText(p.name) === normText(u.pharmacyName),
-    );
-    const item = {
-      id: id || Date.now(),
-      name: v.name.trim(),
-      ingredient: v.ingredient.trim(),
-      strength: v.strength.trim(),
-      form: resolvedForm,
-      price: Number(v.price),
-      qty: Number(v.qty),
-      expiry: v.expiry,
-      description: (v.description || "").trim(),
-      photo,
-      pharmacy: u.pharmacyName,
-      distance: pharm?.distance ?? 1.5,
-      rating: pharm?.rating ?? 4.5,
-      delivery: pharm?.delivery ?? "30–45 min",
-      emoji: "💊",
-    };
-    if (id) {
-      const owned = db.medicines.find(
-        (x) => x.id === id && normText(x.pharmacy) === normText(u.pharmacyName),
-      );
-      if (!owned) return toast("You can only edit your own pharmacy listings.");
-      db.medicines = db.medicines.map((x) =>
-        x.id === id ? { ...item, emoji: x.emoji || item.emoji } : x,
-      );
-    } else db.medicines.push(item);
-    if (!save()) return;
-    toast("Medicine listing saved.");
-    go("inventory");
-  });
-}
-function pharmacyOrders() {
-  const u = requireVerifiedPharmacy();
-  if (!u) return;
-  const orders = db.orders.filter(
-    (o) => normText(o.pharmacy) === normText(u.pharmacyName),
-  );
-  shell(
-    `<div class="page-head"><div class="container"><h1>Pharmacy orders</h1><p>Review incoming demo orders and update their status.</p></div></div><main class="content"><div class="container"><div class="panel"><h2>Incoming orders</h2>${orders.length ? orders.map((o) => `<div class="cart-row"><div><b>#${escapeHtml(o.id)} · ${escapeHtml(o.customer)}</b><p style="font-size:12px;color:var(--muted);margin:5px 0">${o.items.map((i) => escapeHtml(i.name) + " × " + i.qty).join(", ")} · ${escapeHtml(o.phone)}</p><small>${escapeHtml(o.deliveryType)} · ${escapeHtml(o.address)}</small><div style="margin-top:6px"><b>${money(o.total)}</b></div></div><div style="text-align:right"><span class="status">${escapeHtml(o.status)}</span><div style="margin-top:9px"><select class="status-select" data-order="${escapeAttr(o.id)}" style="padding:8px;border:1px solid var(--line);border-radius:8px">${["Pending", "Accepted", "Preparing", "Ready", "Completed", "Rejected", "Cancelled"].map((st) => `<option ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}</select></div></div></div>`).join("") : '<div class="empty">No incoming demo orders yet.</div>'}</div></div></main>`,
-  );
-  document.querySelectorAll(".status-select").forEach((sel) => {
-    const order = db.orders.find((x) => x.id === sel.dataset.order);
-    if (order && ["Rejected", "Cancelled", "Completed"].includes(order.status))
-      sel.disabled = true;
-    sel.addEventListener("change", () => {
-      const u = requireVerifiedPharmacy();
-      if (!u) return;
-      const o = db.orders.find(
-        (x) =>
-          x.id === sel.dataset.order &&
-          normText(x.pharmacy) === normText(u.pharmacyName),
-      );
-      if (!o) return toast("Order not found for this pharmacy.");
-      if (["Rejected", "Cancelled", "Completed"].includes(o.status)) {
-        sel.value = o.status;
-        sel.disabled = true;
-        return toast(
-          "Completed, rejected or cancelled orders cannot be changed.",
-        );
-      }
-      const next = sel.value;
-      const flow = ["Pending", "Accepted", "Preparing", "Ready", "Completed"];
-      if (
-        !["Rejected", "Cancelled"].includes(next) &&
-        flow.indexOf(next) < flow.indexOf(o.status)
-      ) {
-        sel.value = o.status;
-        return toast("An order cannot move back to an earlier status.");
-      }
-      if (["Rejected", "Cancelled"].includes(next)) {
-        o.status = next;
-        restoreOrderStock(o);
-        sel.disabled = true;
-      } else {
-        o.status = next;
-      }
-      save();
-      toast("Order status updated.");
-    });
-  });
-}
-function cartPage() {
-  const u = currentUser();
-  if (!u || u.type !== "customer") {
-    if (u) toast("Only customer accounts can place orders.");
-    go("login");
-    return;
-  }
-  db.cart = db.cart.filter((it) =>
-    db.medicines.some((m) => Number(m.id) === Number(it.id)),
-  );
-  db.cart.forEach((it) => {
-    const m = db.medicines.find((x) => Number(x.id) === Number(it.id));
-    it.price = Number(m.price);
-    it.qtyAvailable = Number(m.qty);
-    it.qty = Math.max(
-      1,
-      Math.min(Number(it.qty) || 1, Math.max(1, it.qtyAvailable)),
-    );
-  });
-  save();
-  shell(`<div class="page-head"><div class="container"><h1>Your cart</h1><p>Review your demo order before checkout.</p></div></div><main class="content"><div class="container two-col"><section class="panel"><h2>Cart items</h2><div id="cartItems">${db.cart.length ? db.cart.map((item, i) => `<div class="cart-row"><div><b>${escapeHtml(item.name)}</b><div style="font-size:12px;color:var(--muted)">${escapeHtml(item.pharmacy)} · ${money(item.price)}</div></div><div><input class="qty cart-qty" type="number" min="1" max="${item.qtyAvailable}" value="${item.qty}" data-index="${i}"> <button class="btn btn-outline btn-small" data-action="remove-cart" data-index="${i}">Remove</button></div></div>`).join("") : '<div class="empty">Your cart is empty. <a href="#search">Find medicine</a></div>'}</div></section><section class="panel"><h2>Order summary</h2><div class="price-row"><span>Subtotal</span><strong>${money(db.cart.reduce((s, x) => s + x.price * x.qty, 0))}</strong></div><hr class="divider"><form id="checkoutForm">
-  <div class="field"><label>Phone number</label><input name="phone" type="tel" required value="${escapeAttr(u.phone || "")}" placeholder="Your contact number"></div>
+function addMedicine(id){const u=requireVerifiedPharmacy();if(!u)return;const m=db.medicines.find(x=>x.id===Number(id));if(m&&normText(m.pharmacy)!==normText(u.pharmacyName)){toast('You can only edit your own pharmacy listings.');go('inventory');return;}const standardTypes=['Tablet','Capsule','Syrup','Cream','Drops','Effervescent tablet','Injection'];const isCustomExisting=Boolean(m?.form&&!standardTypes.includes(m.form));shell(`<div class="page-head"><div class="container"><h1>${m?'Edit medicine':'Add a medicine'}</h1><p>Enter accurate listing details for your pharmacy demo inventory.</p></div></div><main class="content"><div class="container"><form id="medicineForm" class="panel"><input type="hidden" name="id" value="${m?.id||''}"><div class="two-col"><div><div class="field"><label>Medicine name</label><input name="name" required value="${escapeAttr(m?.name||'')}"></div><div class="field"><label>Active ingredient</label><input name="ingredient" required value="${escapeAttr(m?.ingredient||'')}"></div><div class="field"><label>Strength</label><input name="strength" required placeholder="e.g. 500 mg" value="${escapeAttr(m?.strength||'')}"></div><div class="field"><label for="medicineTypeSelect">Dosage form / medicine type</label><select id="medicineTypeSelect" name="form" required>${[...standardTypes,'Other'].map(x=>`<option value="${x}" ${(isCustomExisting&&x==='Other')||m?.form===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field" id="customMedicineTypeField" ${isCustomExisting?'':'hidden'}><label for="customMedicineTypeInput">Enter medicine type manually</label><input id="customMedicineTypeInput" name="customForm" placeholder="e.g. Inhaler, Suppository, Ointment" value="${isCustomExisting?escapeAttr(m.form):''}" ${isCustomExisting?'required':''}></div><div class="field"><label>Short description (optional)</label><textarea name="description" rows="3">${escapeHtml(m?.description||'')}</textarea></div></div><div><div class="upload-zone"><div style="font-size:30px">☁</div><b>Medicine photo</b><p style="font-size:12px">Choose an image for the preview (stored only in this browser session).</p><img id="imagePreview" class="preview" alt="Medicine preview" ${m?.photo?`src="${escapeAttr(m.photo)}" style="display:block"`:''}><input id="medicineImage" type="file" accept="image/*"></div><div class="field" style="margin-top:20px"><label>Price (EGP)</label><input name="price" type="number" min="0.01" step="0.01" required value="${m?.price||''}"></div><div class="field"><label>Available quantity</label><input name="qty" type="number" min="0" required value="${m?.qty??''}"></div><div class="field"><label>Expiry date</label><input name="expiry" type="date" required value="${m?.expiry||''}"></div><div class="notice">Only list medicines that your pharmacy is authorized to supply. This prototype does not validate licenses or medicine authenticity.</div></div></div><button class="btn btn-primary" style="margin-top:20px">Save medicine</button> <a class="btn btn-outline" href="#inventory">Cancel</a></form></div></main>`);const typeSelect=document.getElementById('medicineTypeSelect'),customTypeField=document.getElementById('customMedicineTypeField'),customTypeInput=document.getElementById('customMedicineTypeInput');function toggleCustomMedicineType(){const isOther=typeSelect.value==='Other';customTypeField.hidden=!isOther;customTypeInput.required=isOther;if(!isOther)customTypeInput.value=''}typeSelect.addEventListener('change',toggleCustomMedicineType);toggleCustomMedicineType();let photo=m?.photo||'';document.getElementById('medicineImage').addEventListener('change',e=>{const file=e.target.files[0];if(file){const r=new FileReader();r.onload=()=>{photo=r.result;const p=document.getElementById('imagePreview');p.src=photo;p.style.display='block'};r.readAsDataURL(file)}});document.getElementById('medicineForm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target).entries()),id=Number(v.id);const resolvedForm=v.form==='Other'?(v.customForm||'').trim():v.form;if(!resolvedForm)return toast('Please enter the medicine type manually.');if(isExpired({expiry:v.expiry}))return toast('Cannot list an expired medicine. Please enter a valid future expiry date.');if(!Number.isFinite(Number(v.price))||Number(v.price)<=0)return toast('Enter a valid price greater than 0.');if(!Number.isInteger(Number(v.qty))||Number(v.qty)<0)return toast('Quantity must be a whole number, 0 or more.');const pharm=db.pharmacies.find(p=>normText(p.name)===normText(u.pharmacyName));const item={id:id||Date.now(),name:v.name.trim(),ingredient:v.ingredient.trim(),strength:v.strength.trim(),form:resolvedForm,price:Number(v.price),qty:Number(v.qty),expiry:v.expiry,description:(v.description||'').trim(),photo,pharmacy:u.pharmacyName,distance:pharm?.distance??1.5,rating:pharm?.rating??4.5,delivery:pharm?.delivery??'30–45 min',emoji:'💊'};if(id){const owned=db.medicines.find(x=>x.id===id&&normText(x.pharmacy)===normText(u.pharmacyName));if(!owned)return toast('You can only edit your own pharmacy listings.');db.medicines=db.medicines.map(x=>x.id===id?{...item,emoji:x.emoji||item.emoji}:x);}else db.medicines.push(item);if(!save())return;toast('Medicine listing saved.');go('inventory')})}
+function pharmacyOrders(){const u=requireVerifiedPharmacy();if(!u)return;const orders=db.orders.filter(o=>normText(o.pharmacy)===normText(u.pharmacyName));shell(`<div class="page-head"><div class="container"><h1>Pharmacy orders</h1><p>Review incoming demo orders and update their status.</p></div></div><main class="content"><div class="container"><div class="panel">${orders.some(o=>o.cancelledBy==='customer'&&!o.pharmacyNoticeSeen)?`<div class="notice" style="background:#fff1f1;border:1px solid #f3b5b5;color:#9b1c1c;padding:12px 14px;border-radius:12px;margin-bottom:14px"><b>⚠️ Order cancelled by customer:</b> ${orders.filter(o=>o.cancelledBy==='customer'&&!o.pharmacyNoticeSeen).map(o=>'#'+escapeHtml(o.id)).join(', ')}</div>`:''}<h2>Incoming orders</h2>${orders.length?orders.map(o=>`<div class="cart-row"><div><b>#${escapeHtml(o.id)} · ${escapeHtml(o.customer)}</b><p style="font-size:12px;color:var(--muted);margin:5px 0">${o.items.map(i=>escapeHtml(i.name)+' × '+i.qty).join(', ')} · ${escapeHtml(o.phone)}</p><small>${escapeHtml(o.deliveryType)} · ${escapeHtml(o.address)}</small><div style="margin-top:6px"><b>${money(o.total)}</b></div></div><div style="text-align:right"><span class="status ${o.status==='Cancelled'?'gray':''}">${escapeHtml(o.status)}</span>${o.cancelledBy==='customer'?'<div style="font-size:12px;color:#9b1c1c;margin-top:5px">Cancelled by customer</div>':''}<div style="margin-top:9px"><select class="status-select" data-order="${escapeAttr(o.id)}" style="padding:8px;border:1px solid var(--line);border-radius:8px">${['Pending','Accepted','Preparing','Ready','Completed','Rejected','Cancelled'].map(st=>`<option ${o.status===st?'selected':''}>${st}</option>`).join('')}</select></div></div></div>`).join(''):'<div class="empty">No incoming demo orders yet.</div>'}</div></div></main>`);if(orders.some(o=>o.cancelledBy==='customer'&&!o.pharmacyNoticeSeen)){orders.forEach(o=>{if(o.cancelledBy==='customer')o.pharmacyNoticeSeen=true});save();}document.querySelectorAll('.status-select').forEach(sel=>{const order=db.orders.find(x=>x.id===sel.dataset.order);if(order&&['Rejected','Cancelled','Completed'].includes(order.status))sel.disabled=true;sel.addEventListener('change',()=>{const u=requireVerifiedPharmacy();if(!u)return;const o=db.orders.find(x=>x.id===sel.dataset.order&&normText(x.pharmacy)===normText(u.pharmacyName));if(!o)return toast('Order not found for this pharmacy.');if(['Rejected','Cancelled','Completed'].includes(o.status)){sel.value=o.status;sel.disabled=true;return toast('Completed, rejected or cancelled orders cannot be changed.');}const next=sel.value;const flow=['Pending','Accepted','Preparing','Ready','Completed'];if(!['Rejected','Cancelled'].includes(next)&&flow.indexOf(next)<flow.indexOf(o.status)){sel.value=o.status;return toast('An order cannot move back to an earlier status.');}if(['Rejected','Cancelled'].includes(next)){o.status=next;restoreOrderStock(o);sel.disabled=true;}else{o.status=next;}save();toast('Order status updated.');});})}
+function cartPage(){const u=currentUser();if(!u||u.type!=='customer'){if(u)toast('Only customer accounts can place orders.');go('login');return}db.cart=db.cart.filter(it=>db.medicines.some(m=>Number(m.id)===Number(it.id)));db.cart.forEach(it=>{const m=db.medicines.find(x=>Number(x.id)===Number(it.id));it.price=Number(m.price);it.qtyAvailable=Number(m.qty);it.qty=Math.max(1,Math.min(Number(it.qty)||1,Math.max(1,it.qtyAvailable)))});save();shell(`<div class="page-head"><div class="container"><h1>Your cart</h1><p>Review your demo order before checkout.</p></div></div><main class="content"><div class="container two-col"><section class="panel"><h2>Cart items</h2><div id="cartItems">${db.cart.length?db.cart.map((item,i)=>`<div class="cart-row"><div><b>${escapeHtml(item.name)}</b><div style="font-size:12px;color:var(--muted)">${escapeHtml(item.pharmacy)} · ${money(item.price)}</div></div><div><input class="qty cart-qty" type="number" min="1" max="${item.qtyAvailable}" value="${item.qty}" data-index="${i}"> <button class="btn btn-outline btn-small" data-action="remove-cart" data-index="${i}">Remove</button></div></div>`).join(''):'<div class="empty">Your cart is empty. <a href="#search">Find medicine</a></div>'}</div></section><section class="panel"><h2>Order summary</h2><div class="price-row"><span>Subtotal</span><strong>${money(db.cart.reduce((s,x)=>s+x.price*x.qty,0))}</strong></div><hr class="divider"><form id="checkoutForm">
+  <div class="field"><label>Phone number</label><input name="phone" type="tel" required value="${escapeAttr(u.phone||'')}" placeholder="Your contact number"></div>
   <div class="field"><label>How would you like to receive your order?</label><select name="deliveryType" id="deliveryType"><option value="Delivery">Deliver to my address</option><option value="Pickup">Pick up from the pharmacy</option></select></div>
   <section class="delivery-location-box" id="deliveryLocationFields">
     <div class="delivery-location-heading"><span class="delivery-location-icon">📍</span><div><h3>Where should we deliver your order?</h3><p>Enter the destination so the pharmacy knows where to send it.</p></div></div>
-    <div class="field"><label for="deliveryAddress">Street address</label><input id="deliveryAddress" name="address" required value="${escapeAttr(u.address || "")}" placeholder="Street name, building number"></div>
+    <div class="field"><label for="deliveryAddress">Street address</label><input id="deliveryAddress" name="address" required value="${escapeAttr(u.address||'')}" placeholder="Street name, building number"></div>
     <div class="two-col delivery-fields">
       <div class="field"><label for="deliveryArea">Area / district</label><input id="deliveryArea" name="area" required placeholder="e.g. Damanhur, Beheira"></div>
       <div class="field"><label for="deliveryBuilding">Apartment / floor (optional)</label><input id="deliveryBuilding" name="building" placeholder="Apartment, floor, or unit"></div>
@@ -2353,399 +858,458 @@ function cartPage() {
     <div class="field"><label for="deliveryNotes">Delivery instructions (optional)</label><textarea id="deliveryNotes" name="notes" rows="2" placeholder="Any helpful directions for the delivery person"></textarea></div>
   </section>
   <div class="field"><label>Payment method</label><select name="payment"><option>Cash on Delivery</option><option>Pay at Pharmacy</option></select></div>
-  <button class="btn btn-primary" style="width:100%" ${db.cart.length ? "" : "disabled"}>Confirm demo order</button>
-</form><p style="font-size:11px;color:var(--muted);margin:14px 0 0">No real payment or pharmacy notification occurs.</p></section></div></main>`);
-  document.querySelectorAll(".cart-qty").forEach((el) =>
-    el.addEventListener("change", () => {
-      const item = db.cart[Number(el.dataset.index)];
-      item.qty = Math.max(
-        1,
-        Math.min(item.qtyAvailable, Number(el.value) || 1),
-      );
-      save();
-      cartPage();
-    }),
-  );
-  const deliveryTypeSelect = document.getElementById("deliveryType");
-  const locationFields = document.getElementById("deliveryLocationFields");
-  const addressInput = document.getElementById("deliveryAddress");
-  const areaInput = document.getElementById("deliveryArea");
-  function toggleDeliveryFields() {
-    const isDelivery = deliveryTypeSelect.value === "Delivery";
-    locationFields.hidden = !isDelivery;
-    addressInput.required = isDelivery;
-    areaInput.required = isDelivery;
+  <button class="btn btn-primary" style="width:100%" ${db.cart.length?'':'disabled'}>Confirm demo order</button>
+</form><p style="font-size:11px;color:var(--muted);margin:14px 0 0">No real payment or pharmacy notification occurs.</p></section></div></main>`);document.querySelectorAll('.cart-qty').forEach(el=>el.addEventListener('change',()=>{const item=db.cart[Number(el.dataset.index)];item.qty=Math.max(1,Math.min(item.qtyAvailable,Number(el.value)||1));save();cartPage()}));const deliveryTypeSelect=document.getElementById('deliveryType');
+  const locationFields=document.getElementById('deliveryLocationFields');
+  const addressInput=document.getElementById('deliveryAddress');
+  const areaInput=document.getElementById('deliveryArea');
+  function toggleDeliveryFields(){
+    const isDelivery=deliveryTypeSelect.value==='Delivery';
+    locationFields.hidden=!isDelivery;
+    addressInput.required=isDelivery;
+    areaInput.required=isDelivery;
   }
-  deliveryTypeSelect.addEventListener("change", toggleDeliveryFields);
+  deliveryTypeSelect.addEventListener('change',toggleDeliveryFields);
   toggleDeliveryFields();
-  document.getElementById("checkoutForm").addEventListener("submit", (e) => {
+  document.getElementById('checkoutForm').addEventListener('submit',e=>{
     e.preventDefault();
-    if (!db.cart.length) return;
-    for (const item of db.cart) {
-      const med = db.medicines.find((m) => Number(m.id) === Number(item.id));
-      if (!med) {
-        toast(`${item.name} is no longer listed. Remove it from your cart.`);
-        return;
-      }
-      if (isExpired(med)) {
-        toast(
-          `${med.name} is expired and cannot be ordered. Remove it from your cart.`,
-        );
-        return;
-      }
-      if (!isMedicineFromApprovedPharmacy(med)) {
-        toast(`${med.name} belongs to a pharmacy that is not verified.`);
-        return;
-      }
-      if (
-        !Number.isInteger(Number(item.qty)) ||
-        Number(item.qty) < 1 ||
-        Number(med.qty) < Number(item.qty)
-      ) {
-        toast(
-          `Stock changed for ${med.name}. Available now: ${Number(med.qty) || 0}. Update your cart before checkout.`,
-        );
-        return;
-      }
+    if(!db.cart.length)return;
+    for(const item of db.cart){
+      const med=db.medicines.find(m=>Number(m.id)===Number(item.id));
+      if(!med){toast(`${item.name} is no longer listed. Remove it from your cart.`);return;}
+      if(isExpired(med)){toast(`${med.name} is expired and cannot be ordered. Remove it from your cart.`);return;}
+      if(!isMedicineFromApprovedPharmacy(med)){toast(`${med.name} belongs to a pharmacy that is not verified.`);return;}
+      if(!Number.isInteger(Number(item.qty))||Number(item.qty)<1||Number(med.qty)<Number(item.qty)){toast(`Stock changed for ${med.name}. Available now: ${Number(med.qty)||0}. Update your cart before checkout.`);return;}
     }
-    const v = Object.fromEntries(new FormData(e.target).entries());
-    const address =
-      v.deliveryType === "Delivery"
-        ? [
-            v.address,
-            v.area,
-            v.building && `Building/apartment: ${v.building}`,
-            v.landmark && `Landmark: ${v.landmark}`,
-            v.notes && `Instructions: ${v.notes}`,
-          ]
-            .filter(Boolean)
-            .join(", ")
-        : "Customer will collect the order at the pharmacy.";
-    const groups = new Map();
-    db.cart.forEach((item) => {
-      const key = item.pharmacy || "Pharmacy";
-      if (!groups.has(key)) groups.set(key, []);
-      const med = db.medicines.find((m) => Number(m.id) === Number(item.id));
-      groups
-        .get(key)
-        .push({
-          ...item,
-          price: Number(med.price),
-          qtyAvailable: Number(med.qty),
-        });
-      med.qty = Number(med.qty) - Number(item.qty);
+    const v=Object.fromEntries(new FormData(e.target).entries());
+    const address=v.deliveryType==='Delivery'
+      ? [v.address,v.area,v.building&&`Building/apartment: ${v.building}`,v.landmark&&`Landmark: ${v.landmark}`,v.notes&&`Instructions: ${v.notes}`].filter(Boolean).join(', ')
+      : 'Customer will collect the order at the pharmacy.';
+    const groups=new Map();
+    db.cart.forEach(item=>{
+      const key=item.pharmacy||'Pharmacy';
+      if(!groups.has(key))groups.set(key,[]);
+      const med=db.medicines.find(m=>Number(m.id)===Number(item.id));
+      groups.get(key).push({...item,price:Number(med.price),qtyAvailable:Number(med.qty)});
+      med.qty=Number(med.qty)-Number(item.qty);
     });
-    const createdIds = [];
-    let idx = 0;
-    groups.forEach((items, pharmacy) => {
-      idx += 1;
-      const orderId =
-        "TYQ-" +
-        Date.now().toString().slice(-7) +
-        (groups.size > 1 ? `-${idx}` : "");
+    const createdIds=[];
+    let idx=0;
+    groups.forEach((items,pharmacy)=>{
+      idx+=1;
+      const orderId='TYQ-'+Date.now().toString().slice(-7)+(groups.size>1?`-${idx}`:'');
       createdIds.push(orderId);
-      db.orders.push({
-        id: orderId,
-        email: u.email,
-        customer: u.name,
-        phone: v.phone,
-        address,
-        area: v.area || "",
-        building: v.building || "",
-        landmark: v.landmark || "",
-        deliveryNotes: v.notes || "",
-        deliveryType: v.deliveryType,
-        payment: v.payment,
-        items,
-        pharmacy,
-        total: items.reduce((s, x) => s + x.price * x.qty, 0),
-        status: "Pending",
-        date: new Date().toLocaleDateString(),
-      });
+      db.orders.push({id:orderId,email:u.email,customer:u.name,phone:v.phone,address,area:v.area||'',building:v.building||'',landmark:v.landmark||'',deliveryNotes:v.notes||'',deliveryType:v.deliveryType,payment:v.payment,items,pharmacy,total:items.reduce((s,x)=>s+x.price*x.qty,0),status:'Pending',date:new Date().toLocaleDateString()});
     });
-    db.cart = [];
-    save();
-    go("order-confirmation?" + createdIds.join(","));
+    db.cart=[];save();go('order-confirmation?'+createdIds.join(','));
   });
 }
-function confirmation() {
-  const cu = currentUser();
-  if (!cu) {
-    go("login");
-    return;
-  }
-  const mine = db.orders.filter(
-    (x) => normText(x.email) === normText(cu.email),
-  );
-  const ids = (location.hash.split("?")[1] || "").split(",").filter(Boolean);
-  const orders = ids.length
-    ? mine.filter((x) => ids.includes(x.id))
-    : mine.length
-      ? [mine[mine.length - 1]]
-      : [];
-  shell(
-    `<main class="auth-wrap"><div class="auth-card" style="text-align:center"><div style="font-size:52px">✓</div><span class="eyebrow">ORDER PLACED IN DEMO</span><h1 style="margin-top:18px">Thank you!</h1><p>Your simulated ${orders.length > 1 ? "orders have" : "order has"} been created successfully.</p>${orders.map((o) => `<div class="success-note" style="margin-top:14px"><b>Order number</b><br>${escapeHtml(o.id)}</div><div style="text-align:left;margin:16px 0"><p><b>Pharmacy:</b> ${escapeHtml(o.pharmacy)}</p><p><b>Receive by:</b> ${escapeHtml(o.deliveryType || "Delivery")}</p><p><b>Delivery destination:</b> ${escapeHtml(o.address || "Pickup at pharmacy")}</p><p><b>Contact:</b> ${escapeHtml(o.phone || "—")}</p><p><b>Items:</b> ${o.items.map((i) => escapeHtml(i.name) + " × " + i.qty).join(", ")}</p><p><b>Total:</b> ${money(o.total)}</p><p><b>Status:</b> <span class="status ${["Rejected", "Cancelled"].includes(o.status) ? "gray" : o.status === "Pending" ? "warn" : ""}">${escapeHtml(o.status)}</span></p></div>${canCustomerModifyOrder(o) ? `<div class="inline-actions" style="justify-content:center;margin-bottom:14px"><button type="button" class="btn btn-soft btn-small" data-action="edit-order" data-order-id="${escapeAttr(o.id)}">Edit order</button><button type="button" class="btn btn-outline btn-small" data-action="cancel-order" data-order-id="${escapeAttr(o.id)}">Cancel order</button></div>` : ""}`).join('<hr class="divider">')}<a class="btn btn-primary" href="#orders">View order history</a></div></main>`,
-  );
-}
-function ordersPage() {
-  const u = currentUser();
-  if (!u) {
-    go("login");
-    return;
-  }
-  const list = db.orders
-    .filter((o) => normText(o.email) === normText(u.email))
-    .reverse();
-  const content = list.length
-    ? list.map(orderRow).join("")
+function confirmation(){const cu=currentUser();if(!cu){go('login');return}const mine=db.orders.filter(x=>normText(x.email)===normText(cu.email));const ids=(location.hash.split('?')[1]||'').split(',').filter(Boolean);const orders=ids.length?mine.filter(x=>ids.includes(x.id)):(mine.length?[mine[mine.length-1]]:[]);shell(`<main class="auth-wrap"><div class="auth-card" style="text-align:center"><div style="font-size:52px">✓</div><span class="eyebrow">ORDER PLACED IN DEMO</span><h1 style="margin-top:18px">Thank you!</h1><p>Your simulated ${orders.length>1?'orders have':'order has'} been created successfully.</p>${orders.map(o=>`<div class="success-note" style="margin-top:14px"><b>Order number</b><br>${escapeHtml(o.id)}</div><div style="text-align:left;margin:16px 0"><p><b>Pharmacy:</b> ${escapeHtml(o.pharmacy)}</p><p><b>Receive by:</b> ${escapeHtml(o.deliveryType||'Delivery')}</p><p><b>Delivery destination:</b> ${escapeHtml(o.address||'Pickup at pharmacy')}</p><p><b>Contact:</b> ${escapeHtml(o.phone||'—')}</p><p><b>Items:</b> ${o.items.map(i=>escapeHtml(i.name)+' × '+i.qty).join(', ')}</p><p><b>Total:</b> ${money(o.total)}</p><p><b>Status:</b> <span class="status ${['Rejected','Cancelled'].includes(o.status)?'gray':o.status==='Pending'?'warn':''}">${escapeHtml(o.status)}</span></p></div>${canCustomerModifyOrder(o)?`<div class="inline-actions" style="justify-content:center;margin-bottom:14px"><button type="button" class="btn btn-soft btn-small" data-action="edit-order" data-order-id="${escapeAttr(o.id)}">Edit order</button><button type="button" class="btn btn-outline btn-small" data-action="cancel-order" data-order-id="${escapeAttr(o.id)}">Cancel order</button></div>`:''}`).join('<hr class="divider">')}<a class="btn btn-primary" href="#orders">View order history</a></div></main>`)}
+function ordersPage(){
+  const u=currentUser();
+  if(!u){go('login');return;}
+  const list=db.orders.filter(o=>normText(o.email)===normText(u.email)).reverse();
+  const content=list.length
+    ? list.map(orderRow).join('')
     : `<div class="empty"><div class="emoji">📦</div><b>No orders to show</b><p>Your order history will appear here.</p><a href="#search" class="btn btn-primary btn-small">Find medicine</a></div>`;
-  shell(
-    `<div class="page-head"><div class="container"><h1>Order history</h1><p>Track your previous demo orders.</p></div></div><main class="content"><div class="container"><div class="panel">${content}</div></div></main>`,
-  );
+  shell(`<div class="page-head"><div class="container"><h1>Order history</h1><p>Track your previous demo orders.</p></div></div><main class="content"><div class="container"><div class="panel">${content}</div></div></main>`);
 }
-function profilePage() {
-  const u = pharmacyAccount();
-  if (!u) {
-    go("pharmacy-login");
-    return;
+function profilePage(){const u=pharmacyAccount();if(!u){go('pharmacy-login');return}shell(`<div class="page-head"><div class="container"><h1>Pharmacy profile</h1><p>Profile details and verification state.</p></div></div><main class="content"><div class="container"><div class="panel"><h2>${escapeHtml(u.pharmacyName)}</h2><p>${escapeHtml(u.name)} · ${escapeHtml(u.email)}</p><p>${escapeHtml(u.phone)} · ${escapeHtml(u.address)}</p><span class="verification-status status-${pharmacyStatus(u)}">${pharmacyStatus(u)}</span><p><b>License:</b> ${escapeHtml(u.license||'—')} · <b>Responsible pharmacist:</b> ${escapeHtml(u.pharmacistName||u.name||'—')}</p><p style="font-size:12px;color:var(--muted);margin-top:15px">${pharmacyStatus(u)==='pending'?'Your documents are under review. Pharmacy management remains locked until independent verification is complete.':'Verification status is managed by the administrator.'}</p></div></div></main>`)}
+function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function escapeAttr(s=''){return escapeHtml(s)}
+function bindCommon(){document.getElementById('menuToggle')?.addEventListener('click',()=>document.getElementById('navLinks').classList.toggle('open'));document.getElementById('languageToggle')?.addEventListener('click',setLanguage)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h=g.dataset.go.replace(/^#/, '');go(h);render();return}const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;if(a==='details')go('details?'+id);if(a==='add-cart'){const m=db.medicines.find(x=>x.id===Number(id));if(m&&!isMedicineFromApprovedPharmacy(m))return toast('This pharmacy is not currently verified.');if(!m)return toast('Medicine not found.');if(isExpired(m))return toast('Expired medicines cannot be ordered.');if(m.qty<=0)return toast('This medicine is currently out of stock.');const found=db.cart.find(x=>x.id===m.id);if(found)found.qty=Math.min(found.qty+1,m.qty);else db.cart.push({id:m.id,name:m.name,pharmacy:m.pharmacy,price:m.price,qty:1,qtyAvailable:m.qty});save();toast(`${m.name} added to your order cart.`,{actionHref:'#cart',actionLabel:'Go to Cart'});}if(a==='remove-cart'){db.cart.splice(Number(b.dataset.index),1);save();cartPage()}if(a==='delete-medicine'){const u=requireVerifiedPharmacy();if(!u)return;const item=db.medicines.find(x=>x.id===Number(id));if(!item||normText(item.pharmacy)!==normText(u.pharmacyName))return toast('You can only delete your own pharmacy listings.');db.medicines=db.medicines.filter(x=>x.id!==Number(id));save();toast('Medicine listing deleted.');inventory()}if(a==='edit-medicine')go('add-medicine?'+id);if(a==='edit-order'){const oid=b.dataset.orderId;go('edit-order?'+encodeURIComponent(oid));render();return}if(a==='cancel-order'){const oid=b.dataset.orderId;const u=currentUser();const ord=u&&u.type==='customer'?db.orders.find(x=>x.id===oid&&normText(x.email)===normText(u.email)):null;if(!ord)return toast('Order not found.');if(!canCustomerCancelOrder(ord))return toast('This order can no longer be cancelled.');ord.status='Cancelled';ord.cancelledBy='customer';ord.cancelledAt=new Date().toISOString();ord.pharmacyNoticeSeen=false;restoreOrderStock(ord);save();toast('Order cancelled and stock restored.');render();return}if(a==='admin-approve'||a==='admin-reject'||a==='admin-suspend'||a==='admin-reactivate'){
+  const session=currentUser();if(!session||session.type!=='admin'||normText(session.email)!=='admin@tiryaq.demo')return toast('Administrator authorization required.');
+  const target=db.users.find(x=>x.type==='pharmacy'&&normText(x.email)===normText(b.dataset.email));if(!target)return toast('Pharmacy account not found.');
+  let status,note='';if(a==='admin-approve'){if(!confirm('Confirm that you independently checked this pharmacy license with the relevant authority? Document upload alone is not proof.'))return;status='verified';note='Approved after independent license verification';target.rejectionReason='';if(!db.pharmacies.some(p=>normText(p.name)===normText(target.pharmacyName))){db.pharmacies.push({name:target.pharmacyName,address:target.address,area:target.area,lat:target.location?.lat??null,lng:target.location?.lng??null,rating:0,delivery:'30–45 min'});}}
+  if(a==='admin-reject'){note=prompt('Enter the rejection reason:')||'';if(!note.trim())return toast('A rejection reason is required.');status='rejected';target.rejectionReason=note.trim();}
+  if(a==='admin-suspend'){note=prompt('Optional suspension reason:')||'Account suspended by administrator';status='suspended';}
+  if(a==='admin-reactivate'){status='verified';note='Account reactivated by administrator';}
+  auditPharmacyChange(target,status,session.email,note);toast(`Pharmacy status updated to ${status}.`);adminPage();return;
+}if(a==='logout'){db.cart=[];save();if(window.tiryaqAuth)window.tiryaqAuth.signOut().catch(err=>console.warn(err));localStorage.removeItem('tiryaqSession');toast('Logged out.');go('home')}});
+function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'home';const [page,param]=route.split('?');if(page==='home')home();else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else home();window.scrollTo(0,0)}
+window.addEventListener('hashchange',render);
+/* ===================================================================
+ * TIRYAQ SUPABASE LAYER
+ * When the site is connected to Supabase (js/supabase-config.js is filled in),
+ * the code below loads and saves users, pharmacies, medicines and orders in
+ * Supabase. If Supabase is not configured, the old localStorage demo still works.
+ * =================================================================== */
+const STATUS_UI={pending:'Pending',accepted:'Accepted',preparing:'Preparing',ready:'Ready',delivered:'Completed',cancelled:'Cancelled',rejected:'Rejected'};
+const STATUS_DB=Object.fromEntries(Object.entries(STATUS_UI).map(([k,v])=>[v,k]));
+const NEXT_STATUS={Pending:['Accepted','Rejected'],Accepted:['Preparing','Rejected'],Preparing:['Ready'],Ready:['Completed']};
+function uuidToNum(u){return parseInt(String(u).replace(/-/g,'').slice(0,12),16)}
+function shortOrderId(u){return 'TYQ-'+String(u).replace(/-/g,'').slice(0,8).toUpperCase()}
+function sbMsg(error){return (error&&error.message)||'Something went wrong. Please try again.'}
+function pharmacyRowToAccount(ph,email){
+  const status=(ph.verification_status==='verified'&&!ph.phone_verified_at)?'pending':ph.verification_status;
+  return {type:'pharmacy',id:ph.id,pharmacyId:ph.id,ownerId:ph.owner_id,email:email,name:ph.responsible_pharmacist,pharmacyName:ph.name,
+    phone:ph.phone,phoneVerified:!!ph.phone_verified_at,address:ph.address,area:'',license:ph.license_number,pharmacistName:ph.responsible_pharmacist,
+    credentials:ph.professional_credentials,verificationStatus:status,verified:status==='verified',rejectionReason:ph.rejection_reason||'',
+    createdAt:ph.created_at,location:(typeof ph.latitude==='number'&&typeof ph.longitude==='number')?{lat:ph.latitude,lng:ph.longitude}:undefined};
+}
+async function refreshData(){
+  if(!CONNECTED)return;
+  const [phRes,mdRes]=await Promise.all([
+    sb.from('public_pharmacies').select('id,name,address,latitude,longitude'),
+    sb.from('medicines').select('*').order('created_at',{ascending:false})
+  ]);
+  if(phRes.error)console.warn('[Tiryaq] pharmacies:',phRes.error.message);
+  if(mdRes.error)console.warn('[Tiryaq] medicines:',mdRes.error.message);
+  const pubList=(phRes.data||[]).map(p=>({uuid:p.id,name:p.name,address:p.address,area:p.address,lat:p.latitude,lng:p.longitude,rating:null,delivery:'30–45 min',distance:null}));
+  const byId=new Map(pubList.map(p=>[p.uuid,p]));
+  db.pharmacies=pubList;
+  db.medicines=(mdRes.data||[]).filter(m=>byId.has(m.pharmacy_id)).map(m=>{
+    const p=byId.get(m.pharmacy_id);
+    return {id:uuidToNum(m.id),uuid:m.id,pharmacyId:m.pharmacy_id,name:m.name,ingredient:m.active_ingredient||'',strength:m.strength||'',form:m.dosage_form||'',
+      price:Number(m.price),qty:Number(m.stock),expiry:m.expiry_date||'',description:m.description||'',emoji:m.emoji||'💊',
+      pharmacy:p.name,distance:null,rating:null,delivery:'30–45 min'};
+  });
+  db.cart=(db.cart||[]).filter(it=>db.medicines.some(m=>m.id===Number(it.id)));
+  db.orders=[];db.users=[];
+  const {data:sess}=await sb.auth.getSession();
+  const user=sess&&sess.session&&sess.session.user;
+  if(!user){localStorage.removeItem('tiryaqSession');save();return;}
+  const {data:prof}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  if(!prof){localStorage.removeItem('tiryaqSession');save();return;}
+  const oldSession=currentUser()||{};
+  if(prof.role==='admin'){
+    setSession({type:'admin',id:user.id,email:user.email,name:prof.full_name||'Admin'});
+    const {data:all,error}=await sb.from('pharmacies').select('*').order('created_at',{ascending:false});
+    if(error)console.warn('[Tiryaq] admin pharmacies:',error.message);
+    db.users=(all||[]).map(ph=>pharmacyRowToAccount(ph,ph.owner_id));
+    save();return;
   }
-  shell(
-    `<div class="page-head"><div class="container"><h1>Pharmacy profile</h1><p>Profile details and verification state.</p></div></div><main class="content"><div class="container"><div class="panel"><h2>${escapeHtml(u.pharmacyName)}</h2><p>${escapeHtml(u.name)} · ${escapeHtml(u.email)}</p><p>${escapeHtml(u.phone)} · ${escapeHtml(u.address)}</p><span class="verification-status status-${pharmacyStatus(u)}">${pharmacyStatus(u)}</span><p><b>License:</b> ${escapeHtml(u.license || "—")} · <b>Responsible pharmacist:</b> ${escapeHtml(u.pharmacistName || u.name || "—")}</p><p style="font-size:12px;color:var(--muted);margin-top:15px">${pharmacyStatus(u) === "pending" ? "Your documents are under review. Pharmacy management remains locked until independent verification is complete." : "Verification status is managed by the administrator."}</p></div></div></main>`,
-  );
-}
-function escapeHtml(s = "") {
-  return String(s).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
-}
-function escapeAttr(s = "") {
-  return escapeHtml(s);
-}
-function bindCommon() {
-  document
-    .getElementById("menuToggle")
-    ?.addEventListener("click", () =>
-      document.getElementById("navLinks").classList.toggle("open"),
-    );
-  document
-    .getElementById("languageToggle")
-    ?.addEventListener("click", setLanguage);
-}
-document.addEventListener("click", (e) => {
-  const g = e.target.closest("[data-go]");
-  if (g) {
-    e.preventDefault();
-    const h = g.dataset.go.replace(/^#/, "");
-    go(h);
-    render();
-    return;
+  let myPharmacy=null;
+  if(prof.role==='pharmacy'){
+    const {data:ph}=await sb.from('pharmacies').select('*').eq('owner_id',user.id).maybeSingle();
+    myPharmacy=ph||null;
+    if(myPharmacy){
+      const acc=pharmacyRowToAccount(myPharmacy,user.email);
+      db.users=[acc];
+      setSession({type:'pharmacy',id:user.id,email:user.email,name:acc.name,pharmacyName:acc.pharmacyName,pharmacyId:acc.pharmacyId});
+    }
+  }else{
+    setSession({type:'customer',id:user.id,email:user.email,name:prof.full_name||'',phone:prof.phone||oldSession.phone||'',address:prof.address||oldSession.address||'',
+      hasChronicDisease:!!prof.has_chronic_condition,location:oldSession.location});
   }
-  const b = e.target.closest("[data-action]");
-  if (!b) return;
-  const a = b.dataset.action,
-    id = b.dataset.id;
-  if (a === "details") go("details?" + id);
-  if (a === "add-cart") {
-    const m = db.medicines.find((x) => x.id === Number(id));
-    if (m && !isMedicineFromApprovedPharmacy(m))
-      return toast("This pharmacy is not currently verified.");
-    if (!m) return toast("Medicine not found.");
-    if (isExpired(m)) return toast("Expired medicines cannot be ordered.");
-    if (m.qty <= 0) return toast("This medicine is currently out of stock.");
-    const found = db.cart.find((x) => x.id === m.id);
-    if (found) found.qty = Math.min(found.qty + 1, m.qty);
-    else
-      db.cart.push({
-        id: m.id,
-        name: m.name,
-        pharmacy: m.pharmacy,
-        price: m.price,
-        qty: 1,
-        qtyAvailable: m.qty,
-      });
-    save();
-    toast(`${m.name} added to your order cart.`, {
-      actionHref: "#cart",
-      actionLabel: "Go to Cart",
+  // Orders (RLS returns only this customer's orders, or this pharmacy's orders)
+  let oRes=await sb.from('orders').select('*, profiles(full_name)').order('created_at',{ascending:true});
+  if(oRes.error)oRes=await sb.from('orders').select('*').order('created_at',{ascending:true});
+  if(oRes.error)console.warn('[Tiryaq] orders:',oRes.error.message);
+  let unseen=new Set();
+  if(myPharmacy){
+    const n=await sb.from('order_notifications').select('order_id,message').is('read_at',null);
+    (n.data||[]).forEach(r=>{if(/^order cancelled/i.test(r.message||''))unseen.add(r.order_id)});
+  }
+  const nameOf=id=>{const p=byId.get(id);if(p)return p.name;if(myPharmacy&&myPharmacy.id===id)return myPharmacy.name;return 'Pharmacy'};
+  db.orders=(oRes.data||[]).map(o=>({
+    id:shortOrderId(o.id),uuid:o.id,email:o.customer_id===user.id?user.email:'',customer:(o.profiles&&o.profiles.full_name)||'Customer',
+    phone:o.customer_phone||'',address:o.delivery_address,deliveryType:o.delivery_type||'Delivery',payment:o.payment_method||'Cash on Delivery',
+    items:(o.items||[]).map(i=>({id:uuidToNum(i.medicine_id),name:i.name,price:Number(i.unit_price),qty:Number(i.quantity)})),
+    pharmacy:nameOf(o.pharmacy_id),total:Number(o.total),status:STATUS_UI[o.status]||o.status,date:new Date(o.created_at).toLocaleDateString(),
+    cancelledBy:o.status==='cancelled'?'customer':undefined,pharmacyNoticeSeen:!unseen.has(o.id)
+  }));
+  save();
+}
+async function submitPharmacyApplication(userId,a){
+  const row={owner_id:userId,name:a.pharmacyName,address:a.address,phone:a.phone,license_number:a.license,
+    responsible_pharmacist:a.pharmacistName,professional_credentials:a.credentials,
+    latitude:a.lat===''||a.lat==null?null:Number(a.lat),longitude:a.lng===''||a.lng==null?null:Number(a.lng)};
+  return sb.from('pharmacies').insert(row);
+}
+async function connectedPharmacySignup(v){
+  const app={email:v.email.trim().toLowerCase(),pharmacyName:v.pharmacyName.trim(),license:v.license.trim(),
+    address:[v.address.trim(),v.area.trim()].filter(Boolean).join(', '),phone:v.phone.trim(),
+    pharmacistName:v.pharmacistName.trim(),credentials:v.credentials.trim(),lat:v.lat||'',lng:v.lng||''};
+  const {data,error}=await sb.auth.signUp({email:v.email.trim(),password:v.password,options:{data:{full_name:app.pharmacistName}}});
+  if(error)return toast(sbMsg(error));
+  if(data.session&&data.user){
+    const r=await submitPharmacyApplication(data.user.id,app);
+    if(r.error)return toast('Account created, but the pharmacy application failed: '+sbMsg(r.error));
+    await refreshData();
+    toast('Application submitted. An administrator will review it.');
+    go('pharmacy-dashboard');render();return;
+  }
+  localStorage.setItem('tiryaqPendingPharmacy',JSON.stringify(app));
+  toast('Account created. Open the confirmation email, then log in on the pharmacy login page to finish your application.',{duration:9000});
+  go('pharmacy-login');
+}
+async function connectedLogin(email,password,pharmacyPortal){
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error)return toast(sbMsg(error));
+  let {data:prof}=await sb.from('profiles').select('*').eq('id',data.user.id).maybeSingle();
+  if(!prof){await sb.auth.signOut();return toast('Signed in, but your profile could not be loaded.');}
+  if(pharmacyPortal&&prof.role==='customer'){
+    try{
+      const pend=JSON.parse(localStorage.getItem('tiryaqPendingPharmacy')||'null');
+      if(pend&&String(pend.email).toLowerCase()===String(data.user.email).toLowerCase()){
+        const r=await submitPharmacyApplication(data.user.id,pend);
+        if(r.error){await sb.auth.signOut();return toast('Could not submit your pharmacy application: '+sbMsg(r.error));}
+        localStorage.removeItem('tiryaqPendingPharmacy');
+        const again=await sb.from('profiles').select('*').eq('id',data.user.id).maybeSingle();
+        prof=again.data||prof;
+        toast('Pharmacy application submitted.');
+      }
+    }catch(err){console.warn(err)}
+  }
+  const want=pharmacyPortal?'pharmacy':'customer';
+  if(prof.role!==want){
+    await sb.auth.signOut();
+    return toast(pharmacyPortal?'This login is not a pharmacy account. Use the customer login, or register your pharmacy first.':'This login is not a customer account. Use the pharmacy or administrator portal.');
+  }
+  await refreshData();
+  toast('Welcome back!');
+  go(pharmacyPortal?'pharmacy-dashboard':'customer-dashboard');render();
+}
+async function connectedAdminLogin(v){
+  const {data,error}=await sb.auth.signInWithPassword({email:String(v.email||'').trim(),password:v.password});
+  if(error)return toast(sbMsg(error));
+  const {data:prof}=await sb.from('profiles').select('role').eq('id',data.user.id).maybeSingle();
+  if(!prof||prof.role!=='admin'){await sb.auth.signOut();return toast('This account is not an administrator.');}
+  await refreshData();
+  go('admin-dashboard');render();
+}
+
+/* ---- wrappers that replace the localStorage-only pages when connected ---- */
+const _editOrderPage=editOrderPage;
+editOrderPage=function(id){
+  if(CONNECTED){toast('Editing an order is not available yet. You can cancel it and order again.');go('orders');return;}
+  return _editOrderPage(id);
+};
+const _cartPage=cartPage;
+cartPage=function(){
+  _cartPage();
+  if(!CONNECTED)return;
+  const f=document.getElementById('checkoutForm');if(!f)return;
+  const nf=f.cloneNode(true);f.replaceWith(nf);
+  const sel=nf.querySelector('#deliveryType'),box=nf.querySelector('#deliveryLocationFields'),addr=nf.querySelector('#deliveryAddress'),area=nf.querySelector('#deliveryArea');
+  const toggle=()=>{const d=sel.value==='Delivery';box.hidden=!d;addr.required=d;area.required=d};
+  sel.addEventListener('change',toggle);toggle();
+  nf.addEventListener('submit',submitCheckout);
+  const note=document.querySelector('.panel p[style*="font-size:11px"]');
+  if(note)note.textContent='Payment is made on delivery or at the pharmacy. The pharmacy is notified when you place the order.';
+};
+async function submitCheckout(e){
+  e.preventDefault();
+  const u=currentUser();
+  if(!u||u.type!=='customer'){go('login');return;}
+  if(!db.cart.length)return;
+  const form=e.target,btn=form.querySelector('button.btn-primary');
+  const v=Object.fromEntries(new FormData(form).entries());
+  const address=v.deliveryType==='Delivery'
+    ?[v.address,v.area,v.building&&`Building/apartment: ${v.building}`,v.landmark&&`Landmark: ${v.landmark}`,v.notes&&`Instructions: ${v.notes}`].filter(Boolean).join(', ')
+    :'Customer will collect the order at the pharmacy.';
+  const groups=new Map();
+  for(const item of db.cart){
+    const med=db.medicines.find(m=>m.id===Number(item.id));
+    if(!med)return toast(`${item.name} is no longer listed. Remove it from your cart.`);
+    if(isExpired(med))return toast(`${med.name} is expired and cannot be ordered. Remove it from your cart.`);
+    if(!groups.has(med.pharmacyId))groups.set(med.pharmacyId,[]);
+    groups.get(med.pharmacyId).push({medicine_id:med.uuid,quantity:Number(item.qty)});
+  }
+  btn.disabled=true;
+  const created=[];let failed='';
+  for(const [pid,items] of groups){
+    const {data,error}=await sb.rpc('place_order',{p_pharmacy_id:pid,p_items:items,p_delivery_address:address,p_phone:v.phone,p_delivery_type:v.deliveryType,p_payment:v.payment});
+    if(error){failed=sbMsg(error);break;}
+    created.push(data.id);
+    db.cart=db.cart.filter(it=>{const m=db.medicines.find(x=>x.id===Number(it.id));return !(m&&m.pharmacyId===pid)});
+  }
+  save();
+  if(created.length){
+    sb.from('profiles').update({phone:v.phone,...(v.deliveryType==='Delivery'?{address:v.address}:{})}).eq('id',u.id).then(()=>{},()=>{});
+  }
+  await refreshData();
+  if(failed)toast('Order problem: '+failed+(created.length?' (some orders were placed).':''),{duration:8000});
+  if(created.length){go('order-confirmation?'+created.map(shortOrderId).join(','));render();}
+  else btn.disabled=false;
+}
+const _pharmacyOrders=pharmacyOrders;
+pharmacyOrders=function(){
+  if(!CONNECTED)return _pharmacyOrders();
+  const u=requireVerifiedPharmacy();if(!u)return;
+  const unseen=db.orders.filter(o=>o.pharmacy===u.pharmacyName&&o.cancelledBy==='customer'&&!o.pharmacyNoticeSeen).map(o=>o.uuid);
+  _pharmacyOrders();
+  document.querySelectorAll('.status-select').forEach(old=>{
+    const o=db.orders.find(x=>x.id===old.dataset.order);if(!o)return;
+    const sel=old.cloneNode(false);
+    [o.status,...(NEXT_STATUS[o.status]||[])].forEach(st=>{const op=document.createElement('option');op.textContent=st;if(st===o.status)op.selected=true;sel.appendChild(op)});
+    sel.disabled=!(NEXT_STATUS[o.status]||[]).length;
+    old.replaceWith(sel);
+    sel.addEventListener('change',async()=>{
+      const next=sel.value;
+      if(next==='Rejected'&&!confirm('Reject this order? The customer will be notified and stock is restored.')){sel.value=o.status;return;}
+      sel.disabled=true;
+      const {data,error}=await sb.from('orders').update({status:STATUS_DB[next]}).eq('id',o.uuid).select('id');
+      if(error||!data||!data.length){toast(error?sbMsg(error):'Could not update this order.');}
+      else toast('Order status updated.');
+      await refreshData();pharmacyOrders();
     });
-  }
-  if (a === "remove-cart") {
-    db.cart.splice(Number(b.dataset.index), 1);
-    save();
-    cartPage();
-  }
-  if (a === "delete-medicine") {
-    const u = requireVerifiedPharmacy();
-    if (!u) return;
-    const item = db.medicines.find((x) => x.id === Number(id));
-    if (!item || normText(item.pharmacy) !== normText(u.pharmacyName))
-      return toast("You can only delete your own pharmacy listings.");
-    db.medicines = db.medicines.filter((x) => x.id !== Number(id));
-    save();
-    toast("Medicine listing deleted.");
-    inventory();
-  }
-  if (a === "edit-medicine") go("add-medicine?" + id);
-  if (a === "edit-order") {
-    const oid = b.dataset.orderId;
-    go("edit-order?" + encodeURIComponent(oid));
-    render();
-    return;
-  }
-  if (a === "cancel-order") {
-    const oid = b.dataset.orderId;
-    const u = currentUser();
-    const ord =
-      u && u.type === "customer"
-        ? db.orders.find(
-            (x) => x.id === oid && normText(x.email) === normText(u.email),
-          )
-        : null;
-    if (!ord) return toast("Order not found.");
-    if (!canCustomerModifyOrder(ord))
-      return toast("This order can no longer be cancelled.");
-    ord.status = "Cancelled";
-    restoreOrderStock(ord);
-    save();
-    toast("Order cancelled and stock restored.");
-    render();
-    return;
-  }
-  if (
-    a === "admin-approve" ||
-    a === "admin-reject" ||
-    a === "admin-suspend" ||
-    a === "admin-reactivate"
-  ) {
-    const session = currentUser();
-    if (
-      !session ||
-      session.type !== "admin" ||
-      normText(session.email) !== "admin@tiryaq.demo"
-    )
-      return toast("Administrator authorization required.");
-    const target = db.users.find(
-      (x) =>
-        x.type === "pharmacy" &&
-        normText(x.email) === normText(b.dataset.email),
-    );
-    if (!target) return toast("Pharmacy account not found.");
-    let status,
-      note = "";
-    if (a === "admin-approve") {
-      if (
-        !confirm(
-          "Confirm that you independently checked this pharmacy license with the relevant authority? Document upload alone is not proof.",
-        )
-      )
-        return;
-      status = "verified";
-      note = "Approved after independent license verification";
-      target.rejectionReason = "";
-      if (
-        !db.pharmacies.some(
-          (p) => normText(p.name) === normText(target.pharmacyName),
-        )
-      ) {
-        db.pharmacies.push({
-          name: target.pharmacyName,
-          address: target.address,
-          area: target.area,
-          lat: target.location?.lat ?? null,
-          lng: target.location?.lng ?? null,
-          rating: 0,
-          delivery: "30–45 min",
-        });
-      }
-    }
-    if (a === "admin-reject") {
-      note = prompt("Enter the rejection reason:") || "";
-      if (!note.trim()) return toast("A rejection reason is required.");
-      status = "rejected";
-      target.rejectionReason = note.trim();
-    }
-    if (a === "admin-suspend") {
-      note =
-        prompt("Optional suspension reason:") ||
-        "Account suspended by administrator";
-      status = "suspended";
-    }
-    if (a === "admin-reactivate") {
-      status = "verified";
-      note = "Account reactivated by administrator";
-    }
-    auditPharmacyChange(target, status, session.email, note);
-    toast(`Pharmacy status updated to ${status}.`);
-    adminPage();
-    return;
-  }
-  if (a === "logout") {
-    db.cart = [];
-    save();
-    if (window.tiryaqAuth)
-      window.tiryaqAuth.signOut().catch((err) => console.warn(err));
-    localStorage.removeItem("tiryaqSession");
-    toast("Logged out.");
-    go("home");
-  }
-});
-function render() {
-  document.documentElement.lang = language;
-  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  route = location.hash.slice(1) || "home";
-  const [page, param] = route.split("?");
-  if (page === "home") home();
-  else if (page === "search") searchPage();
-  else if (page === "details") detailsPage(param);
-  else if (
-    ["login", "signup", "pharmacy-login", "pharmacy-signup"].includes(page)
-  )
-    authPage(page);
-  else if (page === "admin-login") adminLogin();
-  else if (page === "admin-dashboard") adminPage();
-  else if (["customer-dashboard", "pharmacy-dashboard"].includes(page))
-    dashboard();
-  else if (page === "inventory") inventory();
-  else if (page === "add-medicine") addMedicine(param);
-  else if (page === "pharmacy-orders") pharmacyOrders();
-  else if (page === "pharmacy-profile") profilePage();
-  else if (page === "cart") cartPage();
-  else if (page === "orders") ordersPage();
-  else if (page === "edit-order")
-    editOrderPage(decodeURIComponent(param || ""));
-  else if (page === "order-confirmation") confirmation();
-  else home();
-  window.scrollTo(0, 0);
+  });
+  if(unseen.length)sb.from('order_notifications').update({read_at:new Date().toISOString()}).in('order_id',unseen).is('read_at',null).then(()=>{},()=>{});
+};
+function medicineRow(v,pharmacyId){
+  return {pharmacy_id:pharmacyId,name:v.name,active_ingredient:v.ingredient,strength:v.strength,dosage_form:v.form,price:Number(v.price),
+    stock:Number(v.qty),expiry_date:v.expiry||null,description:v.description||null};
 }
-window.addEventListener("hashchange", render);
-(async function restoreSupabaseSession() {
-  if (window.tiryaqAuth) {
-    try {
-      const { data, error } = await window.tiryaqAuth.getSession();
-      if (!error && data.session) {
-        const user = data.session.user;
-        const { data: profile } = await window.tiryaqAuth.getProfile(user.id);
-        if (profile && profile.role === "customer") {
-          setSession({
-            type: "customer",
-            id: user.id,
-            email: user.email,
-            name: profile.full_name || "",
-            hasChronicDisease: !!profile.has_chronic_condition,
-          });
-        }
-      } else if (!data?.session) {
-        const cached = currentUser();
-        if (cached?.type === "customer")
-          localStorage.removeItem("tiryaqSession");
-      }
-    } catch (err) {
-      console.warn("[Tiryaq] Could not restore Supabase session:", err);
+const _addMedicine=addMedicine;
+addMedicine=function(id){
+  _addMedicine(id);
+  if(!CONNECTED)return;
+  const f=document.getElementById('medicineForm');if(!f)return;
+  const nf=f.cloneNode(true);f.replaceWith(nf);
+  const zone=nf.querySelector('.upload-zone');if(zone)zone.style.display='none';
+  const ts=nf.querySelector('#medicineTypeSelect'),cf=nf.querySelector('#customMedicineTypeField'),ci=nf.querySelector('#customMedicineTypeInput');
+  const tg=()=>{const o=ts.value==='Other';cf.hidden=!o;ci.required=o;if(!o)ci.value=''};
+  ts.addEventListener('change',tg);tg();
+  nf.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const u=requireVerifiedPharmacy();if(!u)return;
+    const v=Object.fromEntries(new FormData(nf).entries());
+    const form=v.form==='Other'?(v.customForm||'').trim():v.form;
+    if(!form)return toast('Please enter the medicine type manually.');
+    if(isExpired({expiry:v.expiry}))return toast('Cannot list an expired medicine. Please enter a valid future expiry date.');
+    if(!Number.isFinite(Number(v.price))||Number(v.price)<=0)return toast('Enter a valid price greater than 0.');
+    if(!Number.isInteger(Number(v.qty))||Number(v.qty)<0)return toast('Quantity must be a whole number, 0 or more.');
+    v.form=form;
+    const btn=nf.querySelector('button.btn-primary');btn.disabled=true;
+    let res;
+    if(v.id){
+      const med=db.medicines.find(x=>x.id===Number(v.id));
+      if(!med||med.pharmacyId!==u.pharmacyId){btn.disabled=false;return toast('You can only edit your own pharmacy listings.');}
+      const row=medicineRow(v,u.pharmacyId);delete row.pharmacy_id;
+      res=await sb.from('medicines').update(row).eq('id',med.uuid).select('id');
+      if(!res.error&&(!res.data||!res.data.length))res={error:{message:'The update was not allowed.'}};
+    }else{
+      res=await sb.from('medicines').insert({...medicineRow(v,u.pharmacyId),emoji:'💊'});
     }
+    if(res.error){btn.disabled=false;return toast(sbMsg(res.error));}
+    await refreshData();
+    toast(v.id?'Medicine updated.':'Medicine saved.');
+    go('inventory');render();
+  });
+};
+const _inventory=inventory;
+inventory=function(){
+  _inventory();
+  if(!CONNECTED)return;
+  const u=requireVerifiedPharmacy();if(!u)return;
+  const old=document.getElementById('importBulkMedicinesBtn'),ta=document.getElementById('bulkInventoryText');
+  if(!old||!ta)return;
+  const nb=old.cloneNode(true);old.replaceWith(nb);
+  nb.addEventListener('click',async()=>{
+    const items=parseBulkMedicinesText(ta.value);
+    if(!items.length)return toast('Please choose a medicine file or enter valid medicine rows first.');
+    nb.disabled=true;
+    const key=(n,s)=>normText(n)+'|'+normText(s);
+    const mine=new Map(db.medicines.filter(m=>m.pharmacyId===u.pharmacyId).map(m=>[key(m.name,m.strength),m]));
+    const inserts=new Map(),updates=[];
+    items.forEach(en=>{
+      const row=medicineRow({name:en.name,ingredient:en.ingredient,form:en.form,strength:en.strength,price:en.price,qty:en.qty,expiry:en.expiry,description:en.description},u.pharmacyId);
+      const ex=mine.get(key(en.name,en.strength));
+      if(ex){const r={...row};delete r.pharmacy_id;updates.push([ex.uuid,r]);}
+      else inserts.set(key(en.name,en.strength),{...row,emoji:'💊'});
+    });
+    let err=null;
+    if(inserts.size){const r=await sb.from('medicines').insert([...inserts.values()]);if(r.error)err=r.error;}
+    for(const [uuid,row] of updates){if(err)break;const r=await sb.from('medicines').update(row).eq('id',uuid);if(r.error)err=r.error;}
+    await refreshData();
+    if(err)toast('Import problem: '+sbMsg(err));
+    else toast(`${inserts.size+updates.length} medicines imported; ${items.skippedCount||0} invalid rows skipped.`);
+    inventory();
+  });
+};
+const _adminPage=adminPage;
+adminPage=function(){_adminPage();};
+
+/* ---- click actions that must talk to Supabase (run before the original handler) ---- */
+document.addEventListener('click',e=>{
+  if(!CONNECTED)return;
+  const b=e.target.closest('[data-action]');if(!b)return;
+  const a=b.dataset.action;
+  if(a==='logout'){db.orders=[];db.users=[];return;}
+  if(a==='cancel-order'){
+    e.stopImmediatePropagation();e.preventDefault();
+    (async()=>{
+      const u=currentUser();
+      const ord=u&&u.type==='customer'?db.orders.find(x=>x.id===b.dataset.orderId&&normText(x.email)===normText(u.email)):null;
+      if(!ord)return toast('Order not found.');
+      if(!canCustomerCancelOrder(ord))return toast('This order can no longer be cancelled.');
+      if(!confirm('Cancel this order?'))return;
+      const {data,error}=await sb.from('orders').update({status:'cancelled'}).eq('id',ord.uuid).select('id');
+      if(error||!data||!data.length){await refreshData();render();return toast(error?sbMsg(error):'This order can no longer be cancelled (the pharmacy may have already started preparing it).');}
+      await refreshData();
+      toast('Order cancelled. The pharmacy has been notified and the stock was restored.');
+      render();
+    })();
+    return;
+  }
+  if(a==='delete-medicine'){
+    e.stopImmediatePropagation();e.preventDefault();
+    (async()=>{
+      const u=requireVerifiedPharmacy();if(!u)return;
+      const med=db.medicines.find(x=>x.id===Number(b.dataset.id));
+      if(!med||med.pharmacyId!==u.pharmacyId)return toast('You can only delete your own pharmacy listings.');
+      if(!confirm('Delete "'+med.name+'"?'))return;
+      const {data,error}=await sb.from('medicines').delete().eq('id',med.uuid).select('id');
+      if(error||!data||!data.length)return toast(error?sbMsg(error):'Could not delete this medicine.');
+      await refreshData();toast('Medicine listing deleted.');inventory();
+    })();
+    return;
+  }
+  if(['admin-approve','admin-reject','admin-suspend','admin-reactivate'].includes(a)){
+    e.stopImmediatePropagation();e.preventDefault();
+    (async()=>{
+      const s=currentUser();
+      if(!s||s.type!=='admin')return toast('Administrator authorization required.');
+      const target=db.users.find(x=>x.type==='pharmacy'&&x.ownerId===b.dataset.email);
+      if(!target)return toast('Pharmacy not found.');
+      let patch;
+      if(a==='admin-approve'){
+        if(!confirm('Confirm that you independently checked this pharmacy license and phone number with the relevant authority? Details alone are not proof.'))return;
+        patch={verification_status:'verified',phone_verified_at:new Date().toISOString(),rejection_reason:null};
+      }else if(a==='admin-reject'){
+        const note=(prompt('Enter the rejection reason:')||'').trim();
+        if(!note)return toast('A rejection reason is required.');
+        patch={verification_status:'rejected',rejection_reason:note};
+      }else if(a==='admin-suspend'){
+        patch={verification_status:'suspended',rejection_reason:(prompt('Optional suspension reason:')||'Account suspended by administrator')};
+      }else{
+        patch={verification_status:'verified',phone_verified_at:target.phoneVerified?undefined:new Date().toISOString(),rejection_reason:null};
+        if(patch.phone_verified_at===undefined)delete patch.phone_verified_at;
+      }
+      const {data,error}=await sb.from('pharmacies').update(patch).eq('id',target.pharmacyId).select('id');
+      if(error||!data||!data.length)return toast(error?sbMsg(error):'Update was not allowed.');
+      await refreshData();
+      toast('Pharmacy status updated to '+patch.verification_status+'.');
+      adminPage();
+    })();
+    return;
+  }
+},true);
+
+/* ---- keep data fresh on pages that show orders / inventory ---- */
+const LIVE_PAGES=['orders','pharmacy-orders','customer-dashboard','pharmacy-dashboard','inventory','admin-dashboard'];
+function currentPage(){return (location.hash.slice(1)||'home').split('?')[0]}
+if(CONNECTED){
+  window.addEventListener('hashchange',()=>{
+    if(!LIVE_PAGES.includes(currentPage()))return;
+    const here=location.hash;
+    refreshData().then(()=>{if(location.hash===here)render()}).catch(err=>console.warn(err));
+  });
+  setInterval(()=>{
+    if(document.hidden||currentPage()!=='pharmacy-orders')return;
+    if(document.activeElement&&document.activeElement.tagName==='SELECT')return;
+    refreshData().then(()=>{if(currentPage()==='pharmacy-orders')render()}).catch(()=>{});
+  },60000);
+  // order editing is not stored in Supabase yet: hide the Edit button
+  new MutationObserver(()=>{document.querySelectorAll('[data-action="edit-order"]').forEach(x=>x.remove())})
+    .observe(document.getElementById('app'),{childList:true,subtree:true});
+}
+
+(async function startTiryaq(){
+  if(CONNECTED){
+    try{await refreshData();}catch(err){console.warn('[Tiryaq] Could not load data from Supabase:',err);}
   }
   render();
 })();
