@@ -259,3 +259,11 @@ html[dir="rtl"] body{text-align:right}html[dir="rtl"] .nav-inner,html[dir="rtl"]
   .welcome-form h1{font-size:22px}
   .art-shapes{width:160px;height:96px;transform:scale(.9)}
 }
+
+/* Role shortcuts on the welcome / auth card */
+.welcome-roles{margin-top:18px;padding-top:16px;border-top:1px solid #e7edf0}
+.welcome-roles-sep{display:block;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#93a3ad;margin-bottom:12px}
+.role-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.role-chip{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:999px;border:1px solid #d7e2e6;background:#fff;color:#07345f;font-size:13px;font-weight:600;line-height:1;text-decoration:none;transition:border-color .15s ease,color .15s ease,background .15s ease}
+.role-chip:hover,.role-chip:focus-visible{border-color:#08b99f;color:#08b99f;background:#f3fdfa;text-decoration:none}
+@media (max-width:560px){.role-chips{flex-direction:column}.role-chip{width:100%}}
