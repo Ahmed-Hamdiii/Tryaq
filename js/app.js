@@ -162,16 +162,8 @@ function locationWidgetHtml(){
     <p style="color:var(--muted);font-size:13px;margin-top:6px">
       ${loc
         ? `Active location: <strong style="color:var(--navy)">${escapeHtml(loc.label)}</strong> (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)} · ${loc.source==='gps'?'GPS':'Selected/Saved'})`
-        : 'Set your street/area or use GPS so Tiryaq can rank pharmacies by distance and recommend the closest option.'}
+        : 'Tap Use my GPS location so Tiryaq can rank pharmacies by distance and recommend the closest option.'}
     </p>
-    <form id="manualLocationForm" class="location-form-row">
-      <div class="field" style="margin:0;flex:1;min-width:220px">
-        <label for="customerAreaInput">Your area or street</label>
-        <input id="customerAreaInput" list="tiryaqAreaList" value="${escapeAttr(loc?.label||'')}" placeholder="e.g. El Gomhoria Street, Damanhur">
-        <datalist id="tiryaqAreaList">${AREA_PRESETS.map(a=>`<option value="${escapeAttr(a.label)}"></option>`).join('')}</datalist>
-      </div>
-      <button type="submit" class="btn btn-dark btn-small" style="height:40px">Save location</button>
-    </form>
     ${nearest ? `<div class="notice" style="margin-top:14px">
       <strong>Recommended nearby pharmacy:</strong> ${escapeHtml(nearest.name)} — <b>${fmtKm(nearest.distance)}</b> away (${escapeHtml(nearest.address)}) · Est. delivery: <b>${escapeHtml(nearest.delivery)}</b> · ${nearest.inStockCount} in-stock medicines.
     </div>` : ''}
@@ -373,8 +365,15 @@ function authPage(kind){
           <div class="field"><label>License number</label><input name="license" required maxlength="80" autocomplete="off"></div>
           <div class="field"><label>Address</label><input name="address" required maxlength="240"></div>
           <div class="field"><label>Area / city</label><input name="area" required maxlength="120" placeholder="e.g. Damanhur, Beheira"></div>
-          <div class="field"><label>Map latitude (optional)</label><input name="lat" type="number" step="any" min="-90" max="90" placeholder="31.03"></div>
-          <div class="field"><label>Map longitude (optional)</label><input name="lng" type="number" step="any" min="-180" max="180" placeholder="30.46"></div>
+          <div class="field" style="grid-column:1/-1">
+            <label>Pharmacy location</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <button type="button" class="btn btn-soft btn-small" id="pharmacyGpsBtn">📍 Use my location</button>
+              <span class="field-help" id="pharmacyGpsStatus" style="margin:0">Not set yet. Tap the button while you are at the pharmacy so customers can see how far away you are.</span>
+            </div>
+            <input name="lat" id="pharmacyLat" type="hidden">
+            <input name="lng" id="pharmacyLng" type="hidden">
+          </div>
         </div>
         <h3 class="form-section-title">Contact and responsible pharmacist</h3>
         <div class="two-col">
@@ -403,6 +402,24 @@ function authPage(kind){
       document.getElementById('otpDemoHint').textContent=`Demo code: ${generatedOtp}`;
       toast('Demo OTP generated. Production SMS verification is not connected.');
     });
+    const gpsBtn=document.getElementById('pharmacyGpsBtn');
+    if(gpsBtn){
+      gpsBtn.addEventListener('click',()=>{
+        const st=document.getElementById('pharmacyGpsStatus');
+        if(!navigator.geolocation)return toast('This browser cannot share a location.');
+        if(st)st.textContent='Getting your location…';
+        navigator.geolocation.getCurrentPosition(pos=>{
+          const la=pos.coords.latitude.toFixed(6),lo=pos.coords.longitude.toFixed(6);
+          document.getElementById('pharmacyLat').value=la;
+          document.getElementById('pharmacyLng').value=lo;
+          if(st)st.textContent='Location captured: '+la+', '+lo+' (within about '+Math.round(pos.coords.accuracy)+' m).';
+          toast('Pharmacy location captured.');
+        },()=>{
+          if(st)st.textContent='Could not get your location. Allow location access in your browser and try again.';
+          toast('Could not get your location.');
+        },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+      });
+    }
     document.getElementById('pharmacyRegistrationForm').addEventListener('submit',async e=>{
       e.preventDefault();
       const form=e.currentTarget,fd=new FormData(form),v=Object.fromEntries(fd.entries());
