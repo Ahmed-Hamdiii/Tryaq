@@ -1353,4 +1353,14 @@ if(CONNECTED){
     if(document.activeElement&&document.activeElement.tagName==='SELECT')return;
     refreshData().then(()=>{if(currentPage()==='pharmacy-orders')render()}).catch(()=>{});
   },60000);
-  // order e
+  // order editing is not stored in Supabase yet: hide the Edit button
+  new MutationObserver(()=>{document.querySelectorAll('[data-action="edit-order"]').forEach(x=>x.remove())})
+    .observe(document.getElementById('app'),{childList:true,subtree:true});
+}
+
+(async function startTiryaq(){
+  if(CONNECTED){
+    try{await refreshData();}catch(err){console.warn('[Tiryaq] Could not load data from Supabase:',err);}
+  }
+  render();
+})();
