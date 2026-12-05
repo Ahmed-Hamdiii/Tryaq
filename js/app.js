@@ -1048,7 +1048,19 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
   if(a==='admin-suspend'){note=prompt('Optional suspension reason:')||'Account suspended by administrator';status='suspended';}
   if(a==='admin-reactivate'){status='verified';note='Account reactivated by administrator';}
   auditPharmacyChange(target,status,session.email,note);toast(`Pharmacy status updated to ${status}.`);adminPage();return;
-}if(a==='logout'){db.cart=[];save();if(window.tiryaqAuth)window.tiryaqAuth.signOut().catch(err=>console.warn(err));localStorage.removeItem('tiryaqSession');toast('Logged out.');go('home')}});
+}if(a==='logout'){
+  db.cart=[];save();
+  localStorage.removeItem('tiryaqSession');
+  toast('Logged out.');
+  const finishLogout=()=>{
+    localStorage.removeItem('tiryaqSession');
+    if(location.hash!=='#login'){location.hash='login';render();}else render();
+  };
+  let out=null;
+  try{if(window.tiryaqAuth&&typeof window.tiryaqAuth.signOut==='function')out=window.tiryaqAuth.signOut();}catch(err){console.warn('[Tiryaq] signOut:',err);}
+  if(out&&typeof out.then==='function')out.then(finishLogout,err=>{console.warn('[Tiryaq] signOut:',err);finishLogout();});
+  else finishLogout();
+}});
 function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else home();window.scrollTo(0,0)}
 window.addEventListener('hashchange',render);
 /* ===================================================================
