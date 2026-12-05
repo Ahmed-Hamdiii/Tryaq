@@ -110,3 +110,118 @@ html[dir="rtl"] body{text-align:right}html[dir="rtl"] .nav-inner,html[dir="rtl"]
 [dir=rtl] .orders-button-count{margin-left:0;margin-right:auto}
 .home-orders-button{min-height:118px;max-width:560px;margin:0 auto;justify-content:flex-start;font-size:clamp(20px,3vw,28px);padding:28px 30px}
 .home-orders-button .orders-button-icon{width:64px;height:64px;font-size:32px}
+
+/* ================= Home page redesign (v2) ================= */
+.navbar{box-shadow:0 1px 0 rgba(7,52,95,.04)}
+.nav-inner{height:76px}
+.logo-mark{display:flex;align-items:center;gap:9px}
+.logo-svg{width:40px;height:40px;flex:0 0 40px;display:block}
+.logo-words{display:flex;flex-direction:column;line-height:1.05}
+.logo-words strong{font-family:Manrope,sans-serif;font-size:24px;font-weight:800;color:var(--navy);letter-spacing:-.5px}
+.logo-words em{font-style:normal;font-size:8.5px;font-weight:600;color:#59bfb1;letter-spacing:.01em;margin-top:2px}
+.nav-cart{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--mint);font-size:17px;line-height:1}
+.cart-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:var(--teal);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.nav-auth{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border:1.5px solid #cddfe1;border-radius:11px;background:#fff;color:var(--navy);font-size:13px;font-weight:700;white-space:nowrap}
+.nav-auth a{color:var(--navy)}
+.nav-auth a:hover{color:var(--teal2)}
+.nav-auth-sep{color:#b3c7ce}
+.nav-auth-ico{font-size:14px;line-height:1}
+
+.hero2{background:linear-gradient(155deg,#eafaf6 0%,#f6fdfc 52%,#fff 100%);border-bottom:1px solid var(--line);padding:26px 0 30px}
+.hero2-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:32px;align-items:center}
+.hero2-visual{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#dff4ef,#eef6fd 55%,#f6fdfb);min-height:290px;display:grid;place-items:center;padding:8px}
+.hero2-visual::after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 1px,rgba(255,255,255,0) 1px 54px),repeating-linear-gradient(0deg,rgba(7,52,95,.045) 0 1px,rgba(0,0,0,0) 1px 62px);pointer-events:none}
+.net-svg{position:relative;z-index:1;width:100%;max-width:430px;height:auto;display:block}
+.hero2-copy h1{font-family:Manrope,sans-serif;font-size:clamp(27px,3.2vw,42px);line-height:1.14;letter-spacing:-1.3px;color:var(--navy);margin:0 0 12px}
+.hero2-copy h1 span{color:var(--teal2)}
+.hero2-copy p{margin:0;font-size:15.5px;line-height:1.75;color:#5f7889;max-width:400px}
+.hero2-search{display:flex;align-items:center;gap:8px;margin-top:22px;background:#fff;border:1px solid #e3efed;border-radius:999px;padding:7px 7px 7px 18px;box-shadow:0 12px 30px rgba(7,52,95,.07)}
+.hs-ico{font-size:19px;color:#8ba4b2;line-height:1}
+.hero2-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;color:var(--ink);padding:10px 0;font-family:inherit}
+.hs-btn{border-radius:999px;padding:11px 24px;font-size:14px}
+.popular-row{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:14px}
+.popular-title{font-size:13px;font-weight:800;color:var(--navy)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{padding:8px 15px;border-radius:999px;background:#fff;border:1px solid #e3efed;color:#50697a;font-size:12.5px;font-weight:600;transition:.15s}
+.chip:hover{border-color:var(--teal);color:var(--teal2);background:#f4fdfb}
+
+.feat-section{padding:26px 0 6px}
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.feat-card{background:#fff;border:1px solid #e9f1f0;border-radius:15px;padding:20px 14px;text-align:center;box-shadow:0 5px 18px rgba(7,52,95,.035)}
+.feat-ico{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 11px;border-radius:50%;background:var(--mint);color:var(--teal2)}
+.feat-card h3{font-size:13.5px;margin:0 0 5px;color:var(--navy);line-height:1.3}
+.feat-card p{font-size:11.5px;color:#7f95a3;margin:0;line-height:1.45}
+
+.nearby-section{padding:30px 0 34px}
+.nearby-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.nearby-head h2{font-family:Manrope,sans-serif;font-size:18px;margin:0;color:var(--navy);display:flex;align-items:center;gap:6px}
+.pin-ico{font-size:15px}
+.see-all{color:var(--teal2);font-weight:800;font-size:12.5px}
+.nearby-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.nearby-list{display:flex;flex-direction:column;gap:9px}
+.pharm-row{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #e9f1f0;border-radius:13px;padding:9px 12px;transition:.15s}
+.pharm-row:hover{border-color:var(--teal);box-shadow:0 8px 20px rgba(7,52,95,.07);transform:translateY(-1px)}
+.pharm-thumb{width:50px;height:50px;flex:0 0 50px;border-radius:9px;background:linear-gradient(135deg,#0fb9a2,#0a5a86);display:grid;place-items:center}
+.pharm-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pharm-info strong{font-size:13.5px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pharm-meta{font-size:11.5px;color:#8399a7}
+.status-pill{padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap;margin-left:auto}
+.status-pill.open{background:#e3f6eb;color:#187344}
+.status-pill.closed{background:#fdf2da;color:#9a6b12}
+.chev{color:#b0c4cd;font-size:17px;line-height:1;margin-left:4px}
+.nearby-map{border-radius:16px;overflow:hidden;border:1px solid var(--line);min-height:300px}
+.nearby-map .leaflet-map{height:100%;min-height:300px;border:0;border-radius:0}
+.map-empty{padding:24px;color:var(--muted);font-size:13px}
+
+.cta-section{padding:6px 0 40px}
+.cta-band2{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-radius:18px;padding:26px 28px;background:linear-gradient(105deg,#07345f 0%,#0a4c72 55%,#0d7c78 100%);color:#fff;overflow:hidden}
+.cta-band2::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(8,185,159,.22)}
+.cta-band2>div{position:relative;z-index:1}
+.cta-band2 h2{font-family:Manrope,sans-serif;font-size:clamp(19px,2.3vw,26px);margin:0 0 6px;color:#fff;letter-spacing:-.5px}
+.cta-band2 p{margin:0;color:#bfe6e0;font-size:13.5px}
+.cta-band2 .btn{position:relative;z-index:1}
+
+.footer2{background:#062b50;color:#cfe4ea;padding:36px 0 0}
+.footer2-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:26px}
+.footer2 h4{color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 13px;font-weight:800}
+.footer2 .footer-links{display:flex;flex-direction:column;gap:9px;font-size:13px;color:#b7d2da}
+.footer2 .footer-links a:hover{color:#fff}
+.footer2-brand .logo-words strong{color:#fff}
+.footer2-brand p{font-size:12.5px;line-height:1.7;color:#a3c1cc;margin:13px 0 0;max-width:280px}
+.footer2 .copyright{margin-top:26px;padding:15px 0;border-top:1px solid rgba(255,255,255,.12);font-size:11.5px;color:#8fb0bc;text-align:center}
+
+@media(max-width:900px){
+  .hero2-grid{grid-template-columns:1fr;gap:18px}
+  .hero2-visual{min-height:210px;order:-1}
+  .hero2-copy p{max-width:none}
+  .feat-grid{grid-template-columns:repeat(2,1fr)}
+  .nearby-grid{grid-template-columns:1fr}
+  .footer2-grid{grid-template-columns:1fr 1fr;gap:22px}
+  .popular-row,.chips{justify-content:flex-start}
+}
+@media(max-width:700px){
+  .nav-inner{height:66px}
+  .nav-links{top:66px}
+  .logo-svg{width:34px;height:34px;flex:0 0 34px}
+  .logo-words strong{font-size:20px}
+  .logo-words em{font-size:7.5px}
+  .nav-auth{padding:8px 11px;font-size:12px}
+  .nav-cart{width:36px;height:36px;font-size:15px}
+  .hero2{padding:18px 0 22px}
+  .hero2-search{padding:5px 5px 5px 14px}
+  .hs-btn{padding:10px 16px;font-size:13px}
+  .cta-band2{padding:22px}
+  .footer2-grid{grid-template-columns:1fr}
+}
+
+.status-pill.info{background:#eef4f8;color:#5b7488}
+.logo-words em{white-space:nowrap}
+.nav-cart svg{display:block}
+.pin-ico{display:inline-flex;color:var(--teal2)}
+.nav-auth-ico{display:inline-flex;align-items:center}
+.pharm-meta{display:inline-flex;align-items:center;gap:4px}
+@media(max-width:700px){.nav-actions{gap:6px}.nav-cart{width:34px;height:34px}}
+.brand{min-width:0}
+.logo-words strong{font-size:22px}
+.logo-words em{font-size:8px;margin-top:1px}
+@media(max-width:760px){.logo-words em{display:none}}
