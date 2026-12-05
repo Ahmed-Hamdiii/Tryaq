@@ -31,7 +31,7 @@ const sample = {
   ],
   users:[], orders:[], cart:[]
 };
-let db = loadDB(), route = location.hash.slice(1) || 'home', activeMedicine = null;
+let db = loadDB(), route = location.hash.slice(1) || 'login', activeMedicine = null;
 function loadDB(){
   if(CONNECTED){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return {medicines:[],pharmacies:[],users:[],orders:[],cart:(s&&Array.isArray(s.cart))?s.cart:[]};}catch(e){return {medicines:[],pharmacies:[],users:[],orders:[],cart:[]};}}
   try{
@@ -977,7 +977,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
   if(a==='admin-reactivate'){status='verified';note='Account reactivated by administrator';}
   auditPharmacyChange(target,status,session.email,note);toast(`Pharmacy status updated to ${status}.`);adminPage();return;
 }if(a==='logout'){db.cart=[];save();if(window.tiryaqAuth)window.tiryaqAuth.signOut().catch(err=>console.warn(err));localStorage.removeItem('tiryaqSession');toast('Logged out.');go('home')}});
-function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||(currentUser()?'home':'login');const [page,param]=route.split('?');if(page==='home')home();else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else home();window.scrollTo(0,0)}
+function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home')home();else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else home();window.scrollTo(0,0)}
 window.addEventListener('hashchange',render);
 /* ===================================================================
  * TIRYAQ SUPABASE LAYER
