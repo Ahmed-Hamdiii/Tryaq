@@ -307,7 +307,22 @@ function heroNetworkSvg(){const pts=[[210,62],[306,115],[306,225],[210,278],[114
 function initHomeMap(){const el=document.getElementById('homePharmacyMap');if(!el||!window.L)return;const pts=homePharmacyList().filter(function(p){return typeof p.lat==='number'&&typeof p.lng==='number'});if(!pts.length){el.innerHTML='<p class="map-empty">No pharmacy coordinates available.</p>';return;}const map=L.map(el,{scrollWheelZoom:false}).setView([pts[0].lat,pts[0].lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map);const bounds=[];pts.forEach(function(p){const pos=[Number(p.lat),Number(p.lng)];bounds.push(pos);L.marker(pos).addTo(map).bindPopup(`<b>${escapeHtml(p.name)}</b><br>${escapeHtml(p.address||'')}`)});if(bounds.length>1)map.fitBounds(bounds,{padding:[30,30]});setTimeout(function(){map.invalidateSize()},200)}
 function header(){const user=currentUser();const dashHref=user?.type==='pharmacy'?'#pharmacy-dashboard':'#customer-dashboard';const cartCount=db.cart.reduce((s,x)=>s+x.qty,0);return `<header class="navbar"><div class="container nav-inner"><button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button><a class="brand" href="#home" aria-label="Tryaq">${logoMark()}</a><nav class="nav-links" id="navLinks">${user&&user.type==='admin'?`<a href="#home">Pharmacy requests</a>`:user&&user.type==='pharmacy'?`<a href="#home">${tr('home')}</a><a href="#pharmacy-orders">${language==='ar'?'الطلبات':'Orders'}</a>`:`<a href="#home">${tr('home')}</a><a href="#search">${tr('find')}</a><a href="#how">${tr('how')}</a><a href="#pharmacy-signup">${tr('pharmacies')}</a><a href="${user?'#orders':'#login'}">${language==='ar'?'طلباتي':'Orders'}</a>${user?`<a href="${dashHref}">My account</a>`:''}`}</nav><div class="nav-actions"><button class="btn btn-soft btn-small lang-toggle" id="languageToggle" type="button">${language==='en'?'العربية':'English'}</button>${user&&(user.type==='admin'||user.type==='pharmacy')?'':`<a class="nav-cart" href="#cart" aria-label="${language==='ar'?'السلة':'Cart'}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#07345f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/><path d="M2.5 3.5h2.8l2.4 11.2h10.6L21 7.2H6.2"/></svg><span class="cart-badge" id="homeCartCount">${cartCount}</span></a>`}${user?`<button class="btn btn-outline btn-small" data-action="logout">Log out</button>`:`<span class="nav-auth"><span class="nav-auth-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#07345f" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.3"/><path d="M4.8 20c1.4-3.5 4.1-5.3 7.2-5.3s5.8 1.8 7.2 5.3"/></svg></span><a href="#login">${language==='ar'?'دخول':'Login'}</a><span class="nav-auth-sep">/</span><a href="#signup">${language==='ar'?'تسجيل':'Sign Up'}</a></span>`}</div></div></header>`}
 function footer(){const u=currentUser();const quickLinks=u&&u.type==='pharmacy'?`<a href="#home">Home</a><a href="#pharmacy-orders">Orders</a><a href="#inventory">Medicine inventory</a><a href="#pharmacy-profile">Pharmacy profile</a>`:u&&u.type==='admin'?`<a href="#home">Pharmacy requests</a>`:`<a href="#home">Home</a><a href="#search">Find medicine</a><a href="#how">How it works</a><a href="#orders">My orders</a>`;const forPharmacies=u&&(u.type==='pharmacy'||u.type==='admin')?'':`<div><h4>For pharmacies</h4><div class="footer-links"><a href="#pharmacy-signup">Register pharmacy</a><a href="#pharmacy-login">Pharmacy login</a><a href="#pharmacy-dashboard">Dashboard demo</a></div></div>`;return `<footer class="footer2"><div class="container"><div class="footer2-grid"><div class="footer2-brand">${logoMark()}<p>Helping you discover nearby pharmacies and compare medicine prices in one simple place.</p></div><div><h4>Quick Links</h4><div class="footer-links">${quickLinks}</div></div>${forPharmacies}<div><h4>Contact Us</h4><div class="footer-links"><a href="mailto:hello@tiryaq.example">hello@tiryaq.example</a><span>Support: 9 AM - 5 PM</span><span>Egypt</span></div></div></div><div class="copyright">© 2026 Tryaq. Front-end prototype only. Medicine availability, prices, locations and orders are simulated.</div></div></footer>`}
-function shell(content){app.innerHTML=header()+content+footer();bindCommon()}
+function shell(content){ensureMobileCSS();app.innerHTML=header()+content+footer()+mobileTabs();bindCommon()}
+const MTAB_ICONS={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',orders:'<path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',account:'<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20.5c1.5-3.6 4.2-5.4 7.2-5.4s5.7 1.8 7.2 5.4"/>'};
+function mobileTabs(){
+  const u=currentUser();
+  if(!u||u.type!=='customer')return '';
+  const page=(location.hash.slice(1).split('?')[0])||'home';
+  const active=page==='home'?'home':(page==='search'||page==='details')?'search':(page==='orders'||page==='order-confirmation')?'orders':(page==='customer-dashboard'||page==='cart')?'account':'';
+  const items=[['home','Home','#home'],['search','Find medicine','#search'],['orders','Orders','#orders'],['account','Account','#customer-dashboard']];
+  return `<nav class="mtabs" aria-label="Main">${items.map(([k,label,href])=>`<a class="mtab${active===k?' active':''}" href="${href}"><svg viewBox="0 0 24 24" aria-hidden="true">${MTAB_ICONS[k]}</svg><span>${label}</span></a>`).join('')}</nav>`;
+}
+function ensureMobileCSS(){
+  if(document.getElementById('mtabsCSS'))return;
+  const st=document.createElement('style');st.id='mtabsCSS';
+  st.textContent='@media(max-width:760px){body{padding-bottom:80px}.mtabs{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(7,52,95,.10);padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px))}.mtab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#7c8f9c;padding:7px 2px;border-radius:12px;line-height:1}.mtab.active{color:#078c7d;background:var(--mint)}.mtab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.side-nav{scrollbar-width:none;-ms-overflow-style:none}.side-nav::-webkit-scrollbar{display:none}.toast{bottom:90px}}@media(min-width:761px){.mtabs{display:none}}';
+  document.head.appendChild(st);
+}
 function shellBare(content){app.innerHTML=content;bindCommon()}
 function home(){
   const pharms=homePharmacyList();
@@ -323,7 +338,7 @@ function home(){
   <div class="container hero2-grid">
     <div class="hero2-visual">${heroNetworkSvg()}</div>
     <div class="hero2-copy">
-      <h1>${language==='ar'?'شبكة صيدليات موثوقة':'Trusted Pharmacy Network'}<br><span>${language==='ar'?'...في أي وقت، في أي مكان':'...Anytime, Anywhere'}</span></h1>
+      <h1>${language==='ar'?'شبكة صيدليات موثوقة':'Trusted Pharmacy Network'}<br><span>${language==='ar'?'في أي وقت، في أي مكان':'Anytime, anywhere'}</span></h1>
       <p>${language==='ar'?'اطلب من أفضل الصيدليات القريبة منك واستلم دواءك بسرعة.':'Shop from top pharmacies near you and get your medicines delivered quickly.'}</p>
     </div>
   </div>
@@ -579,7 +594,7 @@ function dashboard(){
       ${low.length?`<div class="notice" style="margin-bottom:18px"><strong>Low-stock alert</strong>${low.map(m=>escapeHtml(m.name)).join(', ')} — review your inventory.</div>`:''}
       <div class="panel"><div class="panel-head"><h2>Orders to deliver</h2><a href="#pharmacy-orders" class="btn btn-soft btn-small">Open orders</a></div>
       ${toDeliver.length?toDeliver.slice(0,6).map(orderRow).join(''):'<div class="empty">No orders waiting right now. New customer orders show up here.</div>'}</div>
-      <div class="panel"><div class="panel-head"><h2>Quick actions</h2></div><div class="inline-actions"><a class="btn btn-primary btn-small" href="#add-medicine">Add a medicine</a><a class="btn btn-soft btn-small" href="#inventory">Manage inventory</a><a class="btn btn-outline btn-small" href="#pharmacy-profile">Edit pharmacy profile</a></div></div></section></div></main>`);
+      <div class="panel"><div class="panel-head"><h2>Quick actions</h2></div><div class="inline-actions"><a class="btn btn-primary btn-small" href="#add-medicine">Add a medicine</a><a class="btn btn-soft btn-small" href="#inventory">Manage inventory</a><a class="btn btn-soft btn-small" href="#pharmacy-profile">Set map location</a><a class="btn btn-outline btn-small" href="#pharmacy-profile">Edit pharmacy profile</a></div></div></section></div></main>`);
   }else{
     const orders=db.orders.filter(o=>o.email===u.email);
     const inProgress=orders.filter(o=>!['Completed','Rejected','Cancelled'].includes(o.status)).length;
@@ -637,7 +652,7 @@ function orderRow(o){
     <div>
       <b style="color:var(--navy)">#${escapeHtml(o.id)}</b>
       <div style="font-size:12px;color:var(--muted);margin-top:5px">${o.items.map(i=>escapeHtml(i.name)+' × '+i.qty).join(', ')}</div>
-      <small style="color:var(--muted)">${escapeHtml(o.pharmacy)} · ${escapeHtml(o.date)}</small>
+      <small style="color:var(--muted)">${u&&u.type==='pharmacy'?escapeHtml(o.customer||'Customer'):escapeHtml(o.pharmacy)}${o.date?' · '+escapeHtml(o.date):''}</small>
       ${o.address?`<div style="font-size:12px;color:var(--muted);margin-top:4px">📍 ${escapeHtml(o.address)}</div>`:''}
     </div>
     <div style="text-align:right">
@@ -1043,7 +1058,53 @@ function ordersPage(){
     : `<div class="empty"><div class="emoji">📦</div><b>No orders to show</b><p>Your order history will appear here.</p><a href="#search" class="btn btn-primary btn-small">Find medicine</a></div>`;
   shell(`<div class="page-head"><div class="container"><h1>Order history</h1><p>Track your previous demo orders.</p></div></div><main class="content"><div class="container"><div class="panel">${content}</div></div></main>`);
 }
-function profilePage(){const u=pharmacyAccount();if(!u){go('pharmacy-login');return}shell(`<div class="page-head"><div class="container"><h1>Pharmacy profile</h1><p>Profile details and verification state.</p></div></div><main class="content"><div class="container"><div class="panel"><h2>${escapeHtml(u.pharmacyName)}</h2><p>${escapeHtml(u.name)} · ${escapeHtml(u.email)}</p><p>${escapeHtml(u.phone)} · ${escapeHtml(u.address)}</p><span class="verification-status status-${pharmacyStatus(u)}">${pharmacyStatus(u)}</span><p><b>License:</b> ${escapeHtml(u.license||'—')} · <b>Responsible pharmacist:</b> ${escapeHtml(u.pharmacistName||u.name||'—')}</p><p style="font-size:12px;color:var(--muted);margin-top:15px">${pharmacyStatus(u)==='pending'?'Your documents are under review. Pharmacy management remains locked until independent verification is complete.':'Verification status is managed by the administrator.'}</p></div></div></main>`)}
+function pharmacyCoords(u){
+  if(!u)return null;
+  const dir=(db.pharmacies||[]).find(p=>normText(p.name)===normText(u.pharmacyName));
+  if(dir){
+    if(typeof dir.lat==='number'&&typeof dir.lng==='number')return {lat:dir.lat,lng:dir.lng};
+    if(typeof dir.latitude==='number'&&typeof dir.longitude==='number')return {lat:dir.latitude,lng:dir.longitude};
+  }
+  if(u.location&&typeof u.location.lat==='number'&&typeof u.location.lng==='number')return {lat:u.location.lat,lng:u.location.lng};
+  return null;
+}
+function bindPharmacyLocation(){
+  const btn=document.getElementById('pharmLocBtn');
+  if(!btn)return;
+  btn.addEventListener('click',()=>{
+    const st=document.getElementById('pharmLocStatus');
+    if(!navigator.geolocation)return toast('This browser cannot share a location.');
+    btn.disabled=true;
+    if(st)st.textContent='Getting your location...';
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      const lat=Number(Number(pos.coords.latitude).toFixed(6)),lng=Number(Number(pos.coords.longitude).toFixed(6));
+      const ok=await savePharmacyLocation(lat,lng);
+      btn.disabled=false;
+      if(!ok){if(st)st.textContent='Could not save your location. Try again.';return;}
+      toast('Location saved.');
+      profilePage();
+    },()=>{
+      btn.disabled=false;
+      if(st)st.textContent='Could not get your location. Allow location access in your browser and try again.';
+      toast('Could not get your location.');
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  });
+}
+async function savePharmacyLocation(lat,lng){
+  const u=pharmacyAccount();
+  if(!u)return false;
+  if(CONNECTED&&sb){
+    const {error}=await sb.rpc('set_pharmacy_location',{p_latitude:lat,p_longitude:lng});
+    if(error){toast('Could not save: '+sbMsg(error));return false;}
+    await refreshData();
+    return true;
+  }
+  const row=(db.pharmacies||[]).find(p=>normText(p.name)===normText(u.pharmacyName));
+  if(!row){toast('No directory entry for this pharmacy yet.');return false;}
+  row.lat=lat;row.lng=lng;save();
+  return true;
+}
+function profilePage(){const u=pharmacyAccount();if(!u){go('pharmacy-login');return}shell(`<div class="page-head"><div class="container"><h1>Pharmacy profile</h1><p>Profile details and verification state.</p></div></div><main class="content"><div class="container"><div class="panel"><h2>${escapeHtml(u.pharmacyName)}</h2><p>${escapeHtml(u.name)} · ${escapeHtml(u.email)}</p><p>${escapeHtml(u.phone)} · ${escapeHtml(u.address)}</p><span class="verification-status status-${pharmacyStatus(u)}">${pharmacyStatus(u)}</span><p><b>License:</b> ${escapeHtml(u.license||'—')} · <b>Responsible pharmacist:</b> ${escapeHtml(u.pharmacistName||u.name||'—')}</p><p style="font-size:12px;color:var(--muted);margin-top:15px">${pharmacyStatus(u)==='pending'?'Your documents are under review. Pharmacy management remains locked until independent verification is complete.':'Verification status is managed by the administrator.'}</p></div><div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">Map location</h2></div><p id="pharmLocStatus" style="color:var(--muted);font-size:13px">${(()=>{const c=pharmacyCoords(u);return c?'Saved: '+c.lat.toFixed(5)+', '+c.lng.toFixed(5)+'. Customers see you on the map with a distance.':'No coordinates saved yet, so customers see "distance unknown" for your pharmacy.'})()}</p><button class="btn btn-primary btn-small" type="button" id="pharmLocBtn">Use my location</button></div></div></main>`);bindPharmacyLocation()}
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function escapeAttr(s=''){return escapeHtml(s)}
 function bindCommon(){document.getElementById('menuToggle')?.addEventListener('click',()=>document.getElementById('navLinks').classList.toggle('open'));document.getElementById('languageToggle')?.addEventListener('click',setLanguage);document.getElementById('homeSearchForm')?.addEventListener('submit',function(e){e.preventDefault();const v=(document.getElementById('homeSearchInput')?.value||'').trim();location.hash='search'+(v?'?q='+encodeURIComponent(v):'')})}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h=g.dataset.go.replace(/^#/, '');go(h);render();return}const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;if(a==='details')go('details?'+id);if(a==='add-cart'){const m=db.medicines.find(x=>x.id===Number(id));if(m&&!isMedicineFromApprovedPharmacy(m))return toast('This pharmacy is not currently verified.');if(!m)return toast('Medicine not found.');if(isExpired(m))return toast('Expired medicines cannot be ordered.');if(m.qty<=0)return toast('This medicine is currently out of stock.');const found=db.cart.find(x=>x.id===m.id);if(found)found.qty=Math.min(found.qty+1,m.qty);else db.cart.push({id:m.id,name:m.name,pharmacy:m.pharmacy,price:m.price,qty:1,qtyAvailable:m.qty});save();toast(`${m.name} added to your order cart.`,{actionHref:'#cart',actionLabel:'Go to Cart'});}if(a==='remove-cart'){db.cart.splice(Number(b.dataset.index),1);save();cartPage()}if(a==='delete-medicine'){const u=requireVerifiedPharmacy();if(!u)return;const item=db.medicines.find(x=>x.id===Number(id));if(!item||normText(item.pharmacy)!==normText(u.pharmacyName))return toast('You can only delete your own pharmacy listings.');db.medicines=db.medicines.filter(x=>x.id!==Number(id));save();toast('Medicine listing deleted.');inventory()}if(a==='edit-medicine')go('add-medicine?'+id);if(a==='edit-order'){const oid=b.dataset.orderId;go('edit-order?'+encodeURIComponent(oid));render();return}if(a==='cancel-order'){const oid=b.dataset.orderId;const u=currentUser();const ord=u&&u.type==='customer'?db.orders.find(x=>x.id===oid&&normText(x.email)===normText(u.email)):null;if(!ord)return toast('Order not found.');if(!canCustomerCancelOrder(ord))return toast('This order can no longer be cancelled.');ord.status='Cancelled';ord.cancelledBy='customer';ord.cancelledAt=new Date().toISOString();ord.pharmacyNoticeSeen=false;restoreOrderStock(ord);save();toast('Order cancelled and stock restored.');render();return}if(a==='admin-approve'||a==='admin-reject'||a==='admin-suspend'||a==='admin-reactivate'){
