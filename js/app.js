@@ -55,6 +55,504 @@ function money(n){return `${Number(n).toFixed(2)} EGP`}
 let language=localStorage.getItem('tiryaqLanguage')||((navigator.language||navigator.userLanguage||'en').toLowerCase().indexOf('ar')===0?'ar':'en');
 const translations={en:{home:'Home',find:'Find medicine',how:'How it works',pharmacies:'For pharmacies',login:'Log in',signup:'Sign up',hero1:'Find Your Medicine.',hero2:'Save Your Money.',heroCopy:'Discover nearby pharmacies, compare prices, and find medicine listings in one simple place.',search:'Search',medicine:'Medicine',pharmacy:'Pharmacy',price:'Price',distance:'Distance',stock:'Stock',availability:'Availability',compare:'Price comparison',nearby:'Nearby pharmacies',inStock:'In stock',outStock:'Out of stock',view:'View details',results:'results found',searchTitle:'Find your medicine',searchIntro:'Search medicines, ingredients or symptoms and compare nearby pharmacies.',queryLabel:'Medicine name or active ingredient',queryPlaceholder:'e.g. Paracetamol',filters:'Filter results',maxPrice:'Maximum price (EGP)',maxDistance:'Maximum distance',anyDistance:'Any distance',within2:'Within 2 km',within3:'Within 3 km',within5:'Within 5 km',inStockOnly:'In-stock listings only',cheaper:'Find cheaper alternatives',nearby:'Nearby pharmacies'},ar:{home:'الرئيسية',find:'ابحث عن دواء',how:'كيف يعمل',pharmacies:'للصيدليات',login:'تسجيل الدخول',signup:'إنشاء حساب',hero1:'اعثر على دوائك.',hero2:'ووفر فلوسك.',heroCopy:'اكتشف الصيدليات القريبة وقارن أسعار الأدوية في مكان واحد.',search:'بحث',medicine:'الدواء',pharmacy:'الصيدلية',price:'السعر',distance:'المسافة',stock:'المخزون',availability:'التوفر',compare:'مقارنة الأسعار',nearby:'الصيدليات القريبة',inStock:'متوفر',outStock:'غير متوفر',view:'التفاصيل',results:'نتيجة',searchTitle:'ابحث عن دوائك',searchIntro:'ابحث في الأدوية وقارن الأسعار في الصيدليات القريبة.',queryLabel:'اسم الدواء أو المادة الفعالة',queryPlaceholder:'مثال: باراسيتامول',filters:'تصفية النتائج',maxPrice:'أقصى سعر (جنيه)',maxDistance:'أقصى مسافة',anyDistance:'أي مسافة',within2:'في نطاق 2 كم',within3:'في نطاق 3 كم',within5:'في نطاق 5 كم',inStockOnly:'المتوفر فقط',cheaper:'ابحث عن بدائل أقل سعرًا',nearby:'الصيدليات القريبة'} };
 function tr(k){return translations[language][k]||translations.en[k]||k}
+const AR_TEXT={
+  "), or paste rows directly below.":")، أو الصق السطور تحت.",
+  ", or":"، أو",
+  "6-digit code":"كود من ٦ أرقام",
+  "A matching active ingredient, strength and dosage form does not prove that products are interchangeable. Ask a pharmacist or doctor before changing a medicine.":"نفس المادة الفعالة والتركيز والشكل الدوائي مش معناهم إن الأدوية بديل بعض. اسأل صيدلي أو دكتور قبل ما تغير دواك.",
+  "A nearby shop, school, or landmark":"مكان قريب زي محل أو مدرسة أو علامة مميزة",
+  "A rejection reason is required.":"لازم تكتب سبب الرفض.",
+  "Accept, price and track every order.":"اقبل الطلبات وحدد أسعارها وتابعها.",
+  "Accepted":"تم القبول",
+  "Account created successfully.":"تم إنشاء الحساب.",
+  "Account created, but the pharmacy application failed: ":"تم إنشاء الحساب، لكن طلب الصيدلية فشل: ",
+  "Account created.":"تم إنشاء الحساب.",
+  "Account created. Confirm your email, then log in.":"تم إنشاء الحساب. أكّد إيميلك وبعدين سجّل دخول.",
+  "Account created. Open the confirmation email, then log in on the pharmacy login page to finish your application.":"تم إنشاء الحساب. افتح إيميل التأكيد وبعدين سجّل دخول من صفحة دخول الصيدلية عشان تكمّل طلبك.",
+  "Account email":"إيميل الحساب",
+  "Actions":"إجراءات",
+  "Active ingredient":"المادة الفعالة",
+  "Add a medicine":"إضافة دوا",
+  "Add items to your cart and follow the simulated checkout and order status.":"ضيف الأدوية للسلة، وتابع خطوات الطلب وحالته.",
+  "Add medicine":"إضافة دوا",
+  "Added in this browser, but the database refused it: ":"اتضاف في المتصفح، لكن قاعدة البيانات رفضته: ",
+  "Address":"العنوان",
+  "Address:":"العنوان:",
+  "Admin log in":"دخول المسؤول",
+  "Administrator authorization required.":"محتاج صلاحية مسؤول.",
+  "Administrator login":"دخول المسؤول",
+  "Already registered?":"مسجل بالفعل؟",
+  "An account or pharmacy license with these details already exists.":"فيه حساب أو ترخيص صيدلية بنفس البيانات دي بالفعل.",
+  "An account with this email already exists.":"فيه حساب بالإيميل ده بالفعل.",
+  "Antibiotics":"مضادات حيوية",
+  "Any distance":"أي مسافة",
+  "Any helpful directions for the delivery person":"أي تفاصيل تساعد اللي هيوصل الطلب",
+  "Any price":"أي سعر",
+  "Anytime, anywhere":"في أي وقت، وفي أي مكان",
+  "Apartment, floor, or unit":"الشقة أو الدور أو الوحدة",
+  "Application submitted. An administrator will review it.":"تم إرسال الطلب. المسؤول هيراجعه.",
+  "Application submitted. Your documents are pending independent review.":"تم إرسال الطلب. مستنداتك قيد المراجعة المستقلة.",
+  "Area / city":"المنطقة / المدينة",
+  "Ask the pharmacist if you need advice.":"اسأل الصيدلي لو محتاج نصيحة.",
+  "Augmentin 1g, Amoxicillin, 1000 mg, Tablet, 135, 24, 2027-10-15":"مثال: أموكسيسيلين 1 جم، أموكسيسيلين، 1000 مجم، أقراص، 135، 24، 2027-10-15",
+  "Availability":"التوفر",
+  "Available":"متوفر",
+  "Available quantity":"الكمية المتاحة",
+  "BULK PHARMACY UPLOAD":"رفع أدوية بالجملة",
+  "Back in stock":"رجّعه متوفر",
+  "Back to dashboard":"رجوع للوحة التحكم",
+  "Best price":"أفضل سعر",
+  "Best prices for your health":"أفضل الأسعار لصحتك",
+  "Blood Pressure":"ضغط الدم",
+  "Browse":"تصفح",
+  "Cancel":"إلغاء",
+  "Cannot deliver":"مش قادر أوصل",
+  "Cannot list an expired medicine. Please enter a valid future expiry date.":"مش ممكن تنشر دوا منتهي الصلاحية. اكتب تاريخ صلاحية سليم في المستقبل.",
+  "Capsule":"كبسولات",
+  "Certified products for your safety":"منتجات معتمدة لسلامتك",
+  "Choose an image for the preview (stored only in this browser session).":"اختر صورة للمعاينة (بتتخزن في الجلسة دي بس).",
+  "Close now (stop orders)":"اقفل دلوقتي (وقف الطلبات)",
+  "Closing now":"قافل دلوقتي",
+  "Compare nearby options":"قارن بين الصيدليات القريبة",
+  "Competitive Prices":"أسعار منافسة",
+  "Confirm password":"تأكيد كلمة السر",
+  "Contact Us":"اتصل بنا",
+  "Contact and responsible pharmacist":"التواصل والصيدلي المسؤول",
+  "Continue without an account (browse and fill a cart)":"كمّل من غير حساب (تصفح واملأ السلة)",
+  "Could not get your location.":"معرفتش أجيب موقعك.",
+  "Could not save: ":"معرفتش أحفظ: ",
+  "Could not save: browser storage is full. Remove large uploads and try again.":"معرفتش أحفظ: مساحة المتصفح مليانة. امسح الملفات الكبيرة وجرب تاني.",
+  "Could not submit your pharmacy application: ":"معرفتش أبعت طلب الصيدلية: ",
+  "Cream":"كريم",
+  "Create account":"إنشاء الحساب",
+  "Create your account":"اعمل حسابك",
+  "Customer location & nearest pharmacy":"موقعك وأقرب صيدلية",
+  "Customer login":"دخول العملاء",
+  "Customer?":"عميل؟",
+  "Delete":"حذف",
+  "Delivery fee (EGP)":"رسوم التوصيل (جنيه)",
+  "Delivery radius (km)":"نطاق التوصيل (كم)",
+  "Delivery radius saved: ":"تم حفظ نطاق التوصيل: ",
+  "Demo OTP generated. Production SMS verification is not connected.":"تم توليد كود تجريبي. التحقق بالرسائل مش متوصل في النسخة دي.",
+  "Demo credentials are provided in the project README. Replace this with server-managed admin authentication before deployment.":"بيانات الدخول التجريبية موجودة في README المشروع. لازم تتغير لدخول آمن من السيرفر قبل النشر.",
+  "Details":"التفاصيل",
+  "Distance":"المسافة",
+  "Do you have a chronic disease?":"عندك مرض مزمن؟",
+  "Do you need medicine?":"محتاج دوا؟",
+  "Dosage form / medicine type":"الشكل الدوائي / نوع الدوا",
+  "Drops":"قطرة",
+  "EGP":"جنيه",
+  "Each document must be 1 MB or smaller.":"كل مستند لازم يكون ١ ميجا أو أقل.",
+  "Edit":"تعديل",
+  "Edit pharmacy profile":"تعديل بيانات الصيدلية",
+  "Editing an order is not available yet. You can cancel it and order again.":"تعديل الطلب مش متاح لسه. تقدر تلغيه وتطلب تاني.",
+  "Effervescent tablet":"أقراص فوارة",
+  "Egypt":"مصر",
+  "Email":"الإيميل",
+  "Email address":"الإيميل",
+  "Enter OTP":"اكتب الكود",
+  "Enter a delivery address for delivery orders.":"اكتب عنوان التوصيل لطلبات التوصيل.",
+  "Enter a delivery radius in km.":"اكتب نطاق التوصيل بالكيلومتر.",
+  "Enter a medicine name, an ingredient, or a symptom like headache.":"اكتب اسم الدوا، أو المادة الفعالة، أو العَرَض زي الصداع.",
+  "Enter a phone number first.":"اكتب رقم الموبايل الأول.",
+  "Enter a valid price greater than 0.":"اكتب سعر صحيح أكبر من صفر.",
+  "Enter accurate listing details for your inventory.":"اكتب بيانات دقيقة لدواك.",
+  "Enter medicine type manually":"اكتب نوع الدوا بنفسك",
+  "Enter the pharmacy name.":"اكتب اسم الصيدلية.",
+  "Enter the price first.":"اكتب السعر الأول.",
+  "Enter your details to create your Tryaq account.":"اكتب بياناتك عشان تعمل حسابك في Tryaq.",
+  "Expired":"منتهي الصلاحية",
+  "Expired medicines cannot be ordered.":"مش ممكن تطلب أدوية منتهية الصلاحية.",
+  "Expiry date":"تاريخ الصلاحية",
+  "Explore all listings →":"شوف كل الأدوية →",
+  "Featured medicine listings":"أدوية مميزة",
+  "Filter results":"تصفية النتايج",
+  "Final price from the pharmacy:":"السعر النهائي من الصيدلية:",
+  "Find a pharmacy near you":"لاقي صيدلية قريبة منك",
+  "Find cheaper alternatives":"دوّر على بدائل أرخص",
+  "Find medicine":"ابحث عن دوا",
+  "Find your medicine":"دوّر على دواك",
+  "Form: Capsule":"الشكل: كبسولات",
+  "Form: Cream":"الشكل: كريم",
+  "Form: Drops":"الشكل: قطرة",
+  "Form: Effervescent tablet":"الشكل: أقراص فوارة",
+  "Form: Inhaler":"الشكل: بخاخة",
+  "Form: Injection":"الشكل: حقن",
+  "Form: Syrup":"الشكل: شراب",
+  "Form: Tablet":"الشكل: أقراص",
+  "From search to a clearer choice, all in one convenient experience.":"من البحث لحد ما تختار بثقة، كله في تجربة واحدة سهلة.",
+  "Full name":"الاسم بالكامل",
+  "GPS location detected. Showing nearest pharmacies.":"تم تحديد موقعك. بنعرض أقرب الصيدليات.",
+  "Geolocation is not supported in this browser. Enter your area above.":"المتصفح ده مش بيدعم تحديد الموقع. اكتب منطقتك فوق.",
+  "Go to Cart":"روح للسلة",
+  "HOW IT WORKS":"إزاي بيشتغل",
+  "Helping you discover nearby pharmacies and compare medicine prices in one simple place.":"نساعدك تلاقي الصيدليات القريبة منك وتقارن أسعار الأدوية في مكان واحد بسيط.",
+  "Home":"الرئيسية",
+  "I confirm that the submitted information is accurate and agree to independent license verification.":"أأكد إن البيانات صحيحة وأوافق على التحقق من الترخيص بشكل مستقل.",
+  "Import problem: ":"مشكلة في الاستيراد: ",
+  "In stock":"متوفر",
+  "In-stock listings only":"المتوفر بس",
+  "Incorrect password.":"كلمة السر غلط.",
+  "Ingredient: Ascorbic acid":"المادة الفعالة: فيتامين سي",
+  "Ingredient: Ibuprofen":"المادة الفعالة: إيبوبروفين",
+  "Ingredient: Paracetamol":"المادة الفعالة: باراسيتامول",
+  "Injection":"حقن",
+  "Invalid demo administrator credentials.":"بيانات دخول المسؤول التجريبية غلط.",
+  "Items":"الأصناف",
+  "Items total":"إجمالي الأصناف",
+  "Keep at least 1 item in the order or click Cancel order instead.":"سيب صنف واحد على الأقل في الطلب، أو دوس إلغاء الطلب.",
+  "License number":"رقم الترخيص",
+  "License:":"الترخيص:",
+  "Location":"الموقع",
+  "Location / address":"الموقع / العنوان",
+  "Location permission denied or unavailable. Enter your street/area manually.":"تم رفض إذن الموقع أو مش متاح. اكتب الشارع/المنطقة بنفسك.",
+  "Location saved.":"تم حفظ الموقع.",
+  "Location updated for nearby pharmacy recommendations.":"تم تحديث الموقع عشان نرشح أقرب الصيدليات.",
+  "Log in":"دخول",
+  "Log in to manage your pharmacy’s stock and orders.":"سجّل دخول عشان تدير مخزون صيدليتك وطلباتها.",
+  "Log in, or create a new account if you are a customer.":"سجّل دخول، أو اعمل حساب جديد لو انت عميل.",
+  "Log out":"خروج",
+  "Logged out.":"تم تسجيل الخروج.",
+  "Low stock":"كمية قليلة",
+  "Low-stock alert":"تنبيه: كمية قليلة",
+  "Lower-priced listings with the same ingredient":"بدائل أرخص بنفس المادة الفعالة",
+  "Lower-priced matches share the same active ingredient, strength and dosage form. A shared ingredient does not prove two products are interchangeable, so ask a pharmacist.":"البدائل الأرخص بتشترك في نفس المادة الفعالة والتركيز والشكل الدوائي. اشتراك المادة الفعالة مش معناه إن الدواين بديلين لبعض، فاسأل الصيدلي.",
+  "Lowest price":"أرخص سعر",
+  "Manage inventory":"إدارة المخزون",
+  "Map location":"الموقع على الخريطة",
+  "Mark out of stock":"علّمه غير متوفر",
+  "Maximum distance":"أقصى مسافة",
+  "Maximum price (EGP)":"أقصى سعر (جنيه)",
+  "Medicine":"الدوا",
+  "Medicine details":"تفاصيل الدوا",
+  "Medicine inventory":"مخزون الأدوية",
+  "Medicine listing deleted.":"تم حذف الدوا.",
+  "Medicine listing saved.":"تم حفظ الدوا.",
+  "Medicine name":"اسم الدوا",
+  "Medicine name or active ingredient":"اسم الدوا أو المادة الفعالة",
+  "Medicine not found.":"الدوا مش موجود.",
+  "Medicine photo":"صورة الدوا",
+  "NEARBY PHARMACY RECOMMENDATION":"أقرب صيدلية مقترحة",
+  "Nearby Pharmacies":"صيدليات قريبة",
+  "Nearby pharmacies":"صيدليات قريبة",
+  "Nearest":"الأقرب",
+  "Nearest Branches":"أقرب الفروع",
+  "Nearest pharmacy":"أقرب صيدلية",
+  "New orders":"طلبات جديدة",
+  "No":"لا",
+  "No account found with this email. Please sign up first.":"مفيش حساب بالإيميل ده. اعمل حساب الأول.",
+  "No file selected":"مفيش ملف مختار",
+  "No lower-priced match found.":"مفيش بديل أرخص.",
+  "No orders to show":"مفيش طلبات",
+  "No prescriptions yet":"مفيش روشتات لسه",
+  "Not expired":"مش منتهي",
+  "Not set yet. This button saves where you are right now, so tap it only while you are inside the pharmacy. If you are somewhere else, set it later from Pharmacy profile with the map.":"لسه مش متسجل. الزرار ده بيسجل مكانك دلوقتي، فدوس عليه وانت جوه الصيدلية بس. لو انت في مكان تاني، سجّله بعدين من بيانات الصيدلية بالخريطة.",
+  "ORDER PLACED IN DEMO":"تم الطلب (نسخة تجريبية)",
+  "Offer a substitute for an item":"اقترح بديل لصنف",
+  "Only Pending orders can be edited.":"الطلبات اللي قيد الانتظار بس هي اللي تتعدل.",
+  "Only customer accounts can place orders.":"الطلبات بتتعمل من حسابات العملاء بس.",
+  "Only list medicines that your pharmacy is authorized to supply. This prototype does not validate licenses or medicine authenticity.":"انشر الأدوية اللي صيدليتك مرخصة تبيعها بس. النسخة دي مش بتتحقق من التراخيص ولا من أصالة الأدوية.",
+  "Open":"مفتوحة",
+  "Open for orders":"مفتوحة للطلبات",
+  "Open orders":"فتح الطلبات",
+  "Or paste medicine rows (CSV / TSV / JSON)":"أو الصق سطور الأدوية (CSV / TSV / JSON)",
+  "Order accepted. Set the price next.":"تم قبول الطلب. حدد السعر بعدين.",
+  "Order cancelled and stock restored.":"تم إلغاء الطلب ورجع المخزون.",
+  "Order cancelled. The pharmacy has been notified and the stock was restored.":"تم إلغاء الطلب. الصيدلية اتخطرت والمخزون رجع.",
+  "Order history":"سجل الطلبات",
+  "Order moved to ":"تم نقل الطلب إلى ",
+  "Order not found.":"الطلب مش موجود.",
+  "Order now and get it delivered to your door.":"اطلب دلوقتي واستلمه على بابك.",
+  "Order problem: ":"مشكلة في الطلب: ",
+  "Order rejected.":"تم رفض الطلب.",
+  "Order status updated.":"تم تحديث حالة الطلب.",
+  "Order updated.":"تم تحديث الطلب.",
+  "Orders":"الطلبات",
+  "Orders to deliver":"طلبات للتسليم",
+  "Other":"أخرى",
+  "Out of stock":"غير متوفر",
+  "Overview":"نظرة عامة",
+  "PDF or image, up to 1 MB in this demo.":"PDF أو صورة، لحد ١ ميجا في النسخة التجريبية.",
+  "PDF or image, up to 1 MB in this demo. Documents are stored locally in this browser and are not securely uploaded to a server.":"PDF أو صورة، لحد ١ ميجا في النسخة التجريبية. المستندات بتتخزن في المتصفح ده محليًا ومش مرفوعة على سيرفر آمن.",
+  "PHARMACY VERIFICATION":"توثيق الصيدلية",
+  "POPULAR NEAR YOU":"الأكثر طلبًا قريب منك",
+  "Pain Relief":"مسكنات",
+  "Password":"كلمة السر",
+  "Passwords do not match.":"كلمتين السر مش زي بعض.",
+  "Paste a link to the photo. It shows on the medicine card and the details page.":"الصق لينك الصورة. هتظهر في كارت الدوا وصفحة التفاصيل.",
+  "Pending":"قيد الانتظار",
+  "Pharmacy":"الصيدلية",
+  "Pharmacy account not found.":"حساب الصيدلية مش موجود.",
+  "Pharmacy added.":"تم إضافة الصيدلية.",
+  "Pharmacy application submitted.":"تم إرسال طلب الصيدلية.",
+  "Pharmacy details":"بيانات الصيدلية",
+  "Pharmacy information":"بيانات الصيدلية",
+  "Pharmacy license document":"مستند ترخيص الصيدلية",
+  "Pharmacy location":"موقع الصيدلية",
+  "Pharmacy location captured.":"تم تسجيل موقع الصيدلية.",
+  "Pharmacy log in":"دخول الصيدلية",
+  "Pharmacy login":"دخول الصيدلية",
+  "Pharmacy name":"اسم الصيدلية",
+  "Pharmacy not found.":"الصيدلية مش موجودة.",
+  "Pharmacy orders":"طلبات الصيدلية",
+  "Pharmacy profile":"بيانات الصيدلية",
+  "Pharmacy sign up":"تسجيل صيدلية",
+  "Pharmacy status updated to ":"تم تحديث حالة الصيدلية إلى ",
+  "Phone number":"رقم الموبايل",
+  "Phone verification (demo OTP)":"تأكيد رقم الموبايل (كود تجريبي)",
+  "Photo of the box (optional)":"صورة العلبة (اختياري)",
+  "Photos customers send will appear here.":"صور الروشتات اللي العملاء هيبعتوها هتظهر هنا.",
+  "Photos customers sent to your pharmacy.":"صور الروشتات اللي العملاء بعتوها لصيدليتك.",
+  "Pick a different medicine as the substitute.":"اختر دوا تاني كبديل.",
+  "Pick the item, the substitute and its price.":"اختر الصنف والبديل وسعره.",
+  "Pick the spot on the map first.":"حدد المكان على الخريطة الأول.",
+  "Place your order":"اطلب",
+  "Please choose a medicine file or enter valid medicine rows first.":"اختر ملف أدوية أو اكتب سطور أدوية صحيحة الأول.",
+  "Please enter the medicine type manually.":"اكتب نوع الدوا بنفسك.",
+  "Please enter your location or street.":"اكتب موقعك أو الشارع.",
+  "Please specify your chronic disease(s)":"اكتب المرض المزمن",
+  "Popular Searches":"الأكثر بحثًا",
+  "Popular medicines from pharmacies near you.":"أدوية مشهورة من صيدليات قريبة منك.",
+  "Preparing":"جاري التجهيز",
+  "Preparing →":"جاري التجهيز →",
+  "Prescriptions":"الروشتات",
+  "Prescriptions you sent":"الروشتات اللي بعتها",
+  "Price":"السعر",
+  "Price (EGP)":"السعر (جنيه)",
+  "Price sent:":"السعر المرسل:",
+  "Price sent: ":"تم إرسال السعر: ",
+  "Prices, availability and delivery times are set by the pharmacy.":"الأسعار والتوفر ووقت التوصيل بتحددها الصيدلية.",
+  "Professional credentials / registration number":"رقم القيد / التسجيل المهني",
+  "Professional credentials document (optional)":"مستند التسجيل المهني (اختياري)",
+  "Professional registration details":"بيانات التسجيل المهني",
+  "Profile details and verification state.":"بيانات الصيدلية وحالة التوثيق.",
+  "Put your pharmacy on the map so customers can see how far away you are.":"حط صيدليتك على الخريطة عشان العملاء يشوفوا بعدها عنهم.",
+  "Quality you can rely on":"جودة تقدر تعتمد عليها",
+  "Quantity":"الكمية",
+  "Quantity must be a whole number, 0 or more.":"الكمية لازم تكون رقم صحيح، صفر أو أكتر.",
+  "Quick Links":"روابط سريعة",
+  "Quick actions":"إجراءات سريعة",
+  "Quote sent to the customer.":"تم إرسال السعر للعميل.",
+  "RESTRICTED ACCESS":"دخول مقيد",
+  "Ready to deliver":"جاهز للتسليم",
+  "Ready →":"جاهز →",
+  "Reason…":"السبب…",
+  "Recommended nearby pharmacy:":"الصيدلية المقترحة القريبة:",
+  "Register your pharmacy":"سجّل صيدليتك",
+  "Reply sent to the customer.":"تم إرسال الرد للعميل.",
+  "Responsible pharmacist full name":"اسم الصيدلي المسؤول بالكامل",
+  "Responsible pharmacist:":"الصيدلي المسؤول:",
+  "Review illustrative prices, pharmacy distance, availability and delivery estimates.":"شوف الأسعار التقديرية والمسافة والتوفر ووقت التوصيل.",
+  "Review the listing and pharmacy information.":"شوف تفاصيل الدوا والصيدلية.",
+  "Safe & Secure Medicines":"أدوية آمنة وموثوقة",
+  "Sample CSV template downloaded.":"تم تحميل نموذج CSV.",
+  "Save medicine":"حفظ الدوا",
+  "Save radius":"حفظ النطاق",
+  "Save this location":"حفظ الموقع",
+  "Saved, but the photo needs the SQL step first.":"تم الحفظ، لكن الصورة محتاجة خطوة SQL الأول.",
+  "Saving takes effect straight away: your pharmacy appears on the customer map and gets a distance in search results.":"الحفظ بيسري على طول: صيدليتك هتظهر على خريطة العملاء ويبقى ليها مسافة في نتايج البحث.",
+  "Search":"بحث",
+  "Search a street or the pharmacy name":"ابحث باسم الشارع أو الصيدلية",
+  "Search for medicine...":"ابحث عن دوا...",
+  "Search medicines, ingredients or symptoms and compare nearby pharmacies.":"ابحث باسم الدوا أو المادة الفعالة أو العَرَض، وقارن بين الصيدليات القريبة منك.",
+  "Search your medicine":"ابحث عن دواك",
+  "Search ⌕":"بحث ⌕",
+  "Select an option":"اختر",
+  "Send a one-time code to verify the phone number. In this front-end prototype, the code is simulated and displayed on screen; production must use an SMS provider and server-side verification.":"ابعت كود لمرة واحدة لتأكيد رقم الموبايل. في النسخة التجريبية الكود بيظهر على الشاشة، وفي الحقيقة لازم مزود رسائل وتحقق من السيرفر.",
+  "Send demo OTP":"ابعت الكود التجريبي",
+  "Send offer":"ابعت العرض",
+  "Send price to customer":"ابعت السعر للعميل",
+  "Set map location":"تحديد الموقع على الخريطة",
+  "Set the final price":"حدد السعر النهائي",
+  "Shop from top pharmacies near you and get your medicines delivered quickly.":"اطلب من أفضل الصيدليات القريبة منك واستلم دواك بسرعة.",
+  "Short description (optional)":"وصف قصير (اختياري)",
+  "Sign in":"دخول",
+  "Sign in as a customer to send a prescription.":"سجّل دخول كعميل عشان تبعت روشتة.",
+  "Sign up":"حساب جديد",
+  "Signed in, but your profile could not be loaded.":"تم الدخول، لكن معرفتش أحمل بياناتك.",
+  "Signed in, but your profile could not be loaded: ":"تم الدخول، لكن معرفتش أحمل بياناتك: ",
+  "Signup started. Check your email to confirm your account.":"بدأنا التسجيل. شوف إيميلك لتأكيد حسابك.",
+  "Start Order":"ابدأ الطلب",
+  "Stock":"المخزون",
+  "Stock status":"حالة المخزون",
+  "Street and number":"الشارع والرقم",
+  "Street name, building number":"اسم الشارع ورقم العمارة",
+  "Strength":"التركيز",
+  "Submit for verification →":"ابعت للتوثيق →",
+  "Submit your pharmacy details for independent review. Your account will remain pending until an administrator verifies the license.":"ابعت بيانات صيدليتك للمراجعة. حسابك هيفضل قيد الانتظار لحد ما المسؤول يتحقق من الترخيص.",
+  "Substitute name":"اسم البديل",
+  "Substitute offer sent to the customer.":"تم إرسال عرض البديل للعميل.",
+  "Sugar Test":"تحليل السكر",
+  "Support: 9 AM - 5 PM":"الدعم: من ٩ ص إلى ٥ م",
+  "Syrup":"شراب",
+  "Tablet":"أقراص",
+  "Tap Use my GPS location so Tiryaq can rank pharmacies by distance and recommend the closest option.":"دوس على «استخدم موقعي» عشان Tryaq يرتب الصيدليات حسب المسافة ويقترح الأقرب.",
+  "Tap the map to drop the pin on your pharmacy, or search above. You do not have to be there.":"دوس على الخريطة عشان تحط الدبوس على صيدليتك، أو ابحث فوق. مش لازم تكون موجود هناك.",
+  "Thank you!":"شكرًا!",
+  "This account is not an administrator.":"الحساب ده مش مسؤول.",
+  "This browser cannot share a location.":"المتصفح ده مش قادر يشارك الموقع.",
+  "This login is not a customer account. Use the appropriate account portal.":"الدخول ده مش لحساب عميل. استخدم بوابة الحساب المناسبة.",
+  "This medicine is currently out of stock.":"الدوا ده غير متوفر حاليًا.",
+  "This order can no longer be cancelled.":"الطلب ده مبقاش ينفع يتلغي.",
+  "This order can no longer be edited.":"الطلب ده مبقاش ينفع يتعدل.",
+  "This pharmacy is closed right now. Try another one.":"الصيدلية دي مقفولة دلوقتي. جرب صيدلية تانية.",
+  "This pharmacy is not currently verified.":"الصيدلية دي مش موثقة حاليًا.",
+  "This saves where you are standing right now. Only tap it if you are inside the pharmacy. If you are somewhere else, use the map below and move the pin to the pharmacy.":"ده بيسجل مكانك دلوقتي. دوس عليه وانت جوه الصيدلية بس. لو انت في مكان تاني، استخدم الخريطة تحت وحرّك الدبوس على الصيدلية.",
+  "Three simple steps":"ثلاث خطوات بسيطة",
+  "Too far":"بعيد جدًا",
+  "Track your previous orders.":"تابع طلباتك السابقة.",
+  "Trusted Pharmacies":"صيدليات موثوقة",
+  "Trusted Pharmacy Network":"شبكة صيدليات موثوقة",
+  "Type a street or the pharmacy name first.":"اكتب الشارع أو اسم الصيدلية الأول.",
+  "Unknown address. Pick one of the suggested areas from the list.":"العنوان مش معروف. اختر منطقة من اللي في القايمة.",
+  "Updated.":"تم التحديث.",
+  "Upload a":"ارفع ملف",
+  "Upload a prescription":"ارفع روشتة",
+  "Upload medicines file to inventory":"ارفع ملف أدوية للمخزون",
+  "Use a PDF, JPG or PNG document.":"استخدم مستند PDF أو JPG أو PNG.",
+  "Use my current location":"استخدم موقعي الحالي",
+  "Verification status is managed by the administrator.":"حالة التوثيق بيديرها المسؤول.",
+  "Verified":"موثّقة",
+  "Verify the phone number with the current OTP first.":"أكّد رقم الموبايل بالكود الحالي الأول.",
+  "View details":"التفاصيل",
+  "View order history":"شوف سجل الطلبات",
+  "Vitamin":"فيتامينات",
+  "Welcome back":"أهلًا بيك تاني",
+  "Welcome back!":"أهلًا بيك تاني!",
+  "Where is your pharmacy?":"صيدليتك فين؟",
+  "Within 2 km":"أقل من ٢ كم",
+  "Within 3 km":"أقل من ٣ كم",
+  "Within 5 km":"أقل من ٥ كم",
+  "Workspace":"لوحة التحكم",
+  "Write a reply first.":"اكتب رد الأول.",
+  "Yes":"نعم",
+  "You are open and receiving orders.":"صيدليتك مفتوحة وبتستقبل طلبات.",
+  "You can only change your own listings.":"تقدر تغير أدويتك انت بس.",
+  "You can only delete your own pharmacy listings.":"تقدر تحذف أدوية صيدليتك انت بس.",
+  "You can only edit your own pharmacy listings.":"تقدر تعدل أدوية صيدليتك انت بس.",
+  "You have not sent a prescription yet.":"لسه مبعبتش روشتة.",
+  "Your Health ... Our Care":"صحتك ... في رعايتنا",
+  "Your contact number":"رقم التواصل بتاعك",
+  "Your health .. closer to you":"صحتك .. أقرب ليك",
+  "Your order history will appear here.":"سجل طلباتك هيظهر هنا.",
+  "Your orders, stock and listing in one place.":"طلباتك ومخزونك وبياناتك في مكان واحد.",
+  "Your simulated order has been created successfully.":"تم إنشاء طلبك التجريبي بنجاح.",
+  "call":"اتصال",
+  "e.g. 500 mg":"مثال: ٥٠٠ مجم",
+  "e.g. Cure Pharmacy":"مثال: صيدلية الشفاء",
+  "e.g. Damanhur, Beheira":"مثال: دمنهور، البحيرة",
+  "e.g. Inhaler, Suppository, Ointment":"مثال: بخاخة، لبوس، مرهم",
+  "file containing your pharmacy's medicines (":"فيه أدوية صيدليتك (",
+  "https://... a link to a photo of the medicine":"https://... لينك صورة الدوا",
+  "name, ingredient, strength, form, price, qty, expiry":"الاسم، المادة الفعالة، التركيز، الشكل، السعر، الكمية، الصلاحية",
+  "or":"أو",
+  "verified":"موثّقة",
+  "© 2026 Tryaq. Front-end prototype only. Medicine availability, prices, locations and orders are simulated.":"© 2026 Tryaq. نسخة تجريبية للواجهة بس. توفر الأدوية والأسعار والمواقع والطلبات كلها بيانات تجريبية.",
+  "· Delivery":"· توصيل",
+  "· Pickup":"· استلام من الفرع",
+  "‹ See All":"‹ عرض الكل",
+  "✓ Accept":"✓ قبول",
+  "✕ Reject":"✕ رفض",
+  "⬇ Download CSV template":"⬇ تحميل نموذج CSV",
+  "＋ Add medicine":"＋ إضافة دوا",
+  "＋ Add to cart":"＋ ضيف للسلة",
+  "＋ Add uploaded medicines to inventory":"＋ ضيف الأدوية المرفوعة للمخزون",
+  "📁 Choose medicines file":"📁 اختر ملف الأدوية",
+  "📄 Upload a PDF price list":"📄 ارفع قائمة أسعار PDF",
+  "📍 Use my GPS location":"📍 استخدم موقعي الحالي",
+  "📍 Use my location":"📍 استخدم موقعي",
+};
+const AR_RULES=[
+  [new RegExp("^(\\d+) results found$"),"$1 نتيجة"],
+  [new RegExp("^(\\d+) pharmacy options$"),"$1 صيدلية"],
+  [new RegExp("^Your medicines \\((\\d+)\\)$"),"أدويتك ($1)"],
+  [new RegExp("^(\\d+) waiting$"),"$1 في الانتظار"],
+  [new RegExp("^(\\d+) in progress$"),"$1 جاري التنفيذ"],
+  [new RegExp("^(\\d+) delivered$"),"$1 تم التسليم"],
+  [new RegExp("^Manage and upload listings for (.+)\\.$"),"إدارة ورفع أدوية $1."],
+  [new RegExp("^Ingredient: (.+)$"),"المادة الفعالة: $1"],
+  [new RegExp("^Strength: (.+)$"),"التركيز: $1"],
+  [new RegExp("^Form: (.+)$"),"الشكل: $1"],
+  [new RegExp("^Saved: (.+)\\. Customers see you on the map with a distance\\.$"),"متسجل: $1. العملاء بيشوفوك على الخريطة مع المسافة."],
+  [new RegExp("^No coordinates saved yet, so customers see \"distance unknown\" for your pharmacy\\.$"),"لسه مفيش موقع متسجل، فالعملاء بيشوفوا «المسافة غير معروفة» لصيدليتك."],
+  [new RegExp("^No location saved yet\\. Customers see \"distance unknown\" and your pharmacy ranks last in nearby searches\\.$"),"لسه مفيش موقع متسجل. العملاء بيشوفوا «المسافة غير معروفة» وصيدليتك بتبقى الأخيرة في نتايج البحث القريب."],
+  [new RegExp("^🔔 New order waiting: (.+)$"),"🔔 طلب جديد مستني: $1"],
+  [new RegExp("^(.+) — review your inventory\\.$"),"$1 — راجع مخزونك."],
+  [new RegExp("^away \\((.+) · Est\\. delivery:$"),"بعيد ($1 · وقت التوصيل المتوقع:"],
+  [new RegExp("^· (\\d+) in-stock medicines\\.$"),"· $1 دوا متوفر."],
+  [new RegExp("^\\(includes (.+) EGP delivery\\)$"),"(شامل $1 جنيه توصيل)"],
+  [new RegExp("^Expiry: (.+) · In stock: (\\d+) · Not expired$"),"الصلاحية: $1 · متوفر: $2 · مش منتهي"],
+  [new RegExp("^Expiry: (.+) · In stock: (\\d+) · Expired$"),"الصلاحية: $1 · متوفر: $2 · منتهي الصلاحية"],
+  [new RegExp("^📍 (.+) away$"),"📍 $1 بعيد"],
+];
+function arLookup(s){
+  if(Object.prototype.hasOwnProperty.call(AR_TEXT,s))return AR_TEXT[s];
+  for(let i=0;i<AR_RULES.length;i++){if(AR_RULES[i][0].test(s))return s.replace(AR_RULES[i][0],AR_RULES[i][1]);}
+  return null;
+}
+function arBidi(node){
+  if(!node||node.nodeType!==3)return;
+  const raw=node.nodeValue;if(!raw)return;
+  if(raw.indexOf('\u2066')===0)return;
+  const s=raw.trim();if(!s)return;
+  if(!/[A-Za-z]/.test(s))return;
+  if(/[\u0600-\u06FF]/.test(s))return;
+  const i=raw.indexOf(s);
+  node.nodeValue=raw.slice(0,i)+'\u2066'+s+'\u2069'+raw.slice(i+s.length);
+}
+function arNode(node){
+  if(!node||node.nodeType!==3)return;
+  const raw=node.nodeValue;if(!raw)return;
+  const s=raw.trim();if(!s)return;
+  const out=arLookup(s);
+  if(out!=null&&out!==s){node.nodeValue=raw.replace(s,out);}
+  arBidi(node);
+}
+function applyArabic(root){
+  if(language!=='ar'||!root)return;
+  if(root.nodeType===3){arNode(root);return;}
+  if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
+  const tag=(root.tagName||'').toUpperCase();
+  if(tag==='SCRIPT'||tag==='STYLE')return;
+  try{
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+    const nodes=[];let n2;while(n2=w.nextNode())nodes.push(n2);
+    nodes.forEach(x=>{const p=x.parentElement;const t=p?(p.tagName||'').toUpperCase():'';if(t==='SCRIPT'||t==='STYLE')return;arNode(x)});
+  }catch(e){}
+  if(root.querySelectorAll){
+    root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+      ['placeholder','title','aria-label'].forEach(a=>{
+        let v=null;try{v=el.getAttribute(a)}catch(e){}
+        if(!v)return;
+        const out=arLookup(v.trim());
+        if(out!=null&&out!==v)el.setAttribute(a,out);
+      });
+    });
+  }
+}
+let arObserver=null;let arBusy=false;
+function startArabicObserver(){
+  if(arObserver||typeof MutationObserver==='undefined')return;
+  arObserver=new MutationObserver(muts=>{
+    if(language!=='ar'||arBusy)return;
+    arBusy=true;
+    try{
+      for(const m of muts){
+        if(m.type==='characterData'){arNode(m.target);continue;}
+        if(m.addedNodes)m.addedNodes.forEach(nd=>applyArabic(nd));
+      }
+    }finally{arBusy=false;arObserver.takeRecords();}
+  });
+  arObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+let arCssDone=false;
+function ensureArabicCSS(){
+  if(arCssDone)return;arCssDone=true;
+  const st=document.createElement('style');
+  st.textContent='html[dir="rtl"] *{letter-spacing:normal !important}html[dir="rtl"] .eyebrow,html[dir="rtl"] .step-num{text-transform:none !important}';
+  document.head.appendChild(st);
+}
+
 function normalizeSearch(s){let x=normText(s);const aliases={'بانادول':'panadol','بنادول':'panadol','باراسيتامول':'paracetamol','باراسيتامول':'paracetamol','سيتال':'cetal','فيتامين سي':'vitamin c','فيتامين د':'vitamin d3','ايبوبروفين':'ibuprofen','ايبوبروفين':'ibuprofen','سيتريزين':'cetirizine','لوراتادين':'loratadine','اوميبرازول':'omeprazole','أوميبرازول':'omeprazole','محلول جفاف':'oral rehydration salts','محلول معالجة الجفاف':'oral rehydration salts','كلوتريمازول':'clotrimazole','زنك':'zinc','كالسيوم':'calcium'};Object.keys(aliases).forEach(a=>{if(x.includes(a))x=x.replaceAll(a,aliases[a])});return x}
 function setLanguage(){language=language==='en'?'ar':'en';localStorage.setItem('tiryaqLanguage',language);render()}
 
@@ -230,7 +728,7 @@ function locationWidgetHtml(){
         : 'Tap Use my GPS location so Tiryaq can rank pharmacies by distance and recommend the closest option.'}
     </p>
     ${nearest ? `<div class="notice" style="margin-top:14px">
-      <strong>Recommended nearby pharmacy:</strong> ${escapeHtml(nearest.name)} — <b>${fmtKm(nearest.distance)}</b> away (${escapeHtml(nearest.address)}) · Est. delivery: <b>${escapeHtml(nearest.delivery)}</b> · ${nearest.inStockCount} in-stock medicines.
+      <strong>Recommended nearby pharmacy:</strong> <bdi dir="ltr">${escapeHtml(nearest.name)} — <b>${fmtKm(nearest.distance)}</b> away (${escapeHtml(nearest.address)}) · Est. delivery: <b>${escapeHtml(nearest.delivery)}</b> · ${nearest.inStockCount} in-stock medicines.</bdi>
     </div>` : ''}
     <div class="rec-pharmacy-grid" style="margin-top:14px">
       ${recs.slice(0,3).map((p,i)=>`<div class="rec-pharmacy-item ${i===0?'is-top':''}">
@@ -314,7 +812,7 @@ function heroNetworkSvg(){const pts=[[210,62],[306,115],[306,225],[210,278],[114
 function initHomeMap(){const el=document.getElementById('homePharmacyMap');if(!el||!window.L)return;const pts=homePharmacyList().filter(function(p){return typeof p.lat==='number'&&typeof p.lng==='number'});if(!pts.length){el.innerHTML='<p class="map-empty">No pharmacy coordinates available.</p>';return;}const map=L.map(el,{scrollWheelZoom:false}).setView([pts[0].lat,pts[0].lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map);const bounds=[];pts.forEach(function(p){const pos=[Number(p.lat),Number(p.lng)];bounds.push(pos);L.marker(pos).addTo(map).bindPopup(`<b>${escapeHtml(p.name)}</b><br>${escapeHtml(p.address||'')}`)});if(bounds.length>1)map.fitBounds(bounds,{padding:[30,30]});setTimeout(function(){map.invalidateSize()},200)}
 function header(){const user=currentUser();const dashHref=user?.type==='pharmacy'?'#pharmacy-dashboard':'#customer-dashboard';const cartCount=db.cart.reduce((s,x)=>s+x.qty,0);return `<header class="navbar"><div class="container nav-inner"><button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button><a class="brand" href="#home" aria-label="Tryaq">${logoMark()}</a><nav class="nav-links" id="navLinks">${user&&user.type==='admin'?`<a href="#home">Pharmacy requests</a>`:user&&user.type==='pharmacy'?`<a href="#home">${tr('home')}</a><a href="#pharmacy-orders">${language==='ar'?'الطلبات':'Orders'}</a><a href="#pharmacy-prescriptions">${language==='ar'?'الروشتات':'Prescriptions'}</a>`:`<a href="#home">${tr('home')}</a><a href="#search">${tr('find')}</a><a href="#prescription">${language==='ar'?'روشتة':'Prescription'}</a><a href="#how">${tr('how')}</a><a href="${user?'#orders':'#login'}">${language==='ar'?'طلباتي':'Orders'}</a>${user?`<a href="${dashHref}">My account</a>`:''}`}</nav><div class="nav-actions"><button class="btn btn-soft btn-small lang-toggle" id="languageToggle" type="button">${language==='en'?'العربية':'English'}</button>${user&&(user.type==='admin'||user.type==='pharmacy')?'':`<a class="nav-cart" href="#cart" aria-label="${language==='ar'?'السلة':'Cart'}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#07345f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/><path d="M2.5 3.5h2.8l2.4 11.2h10.6L21 7.2H6.2"/></svg><span class="cart-badge" id="homeCartCount">${cartCount}</span></a>`}${user?`<button class="btn btn-outline btn-small" data-action="logout">Log out</button>`:`<span class="nav-auth"><span class="nav-auth-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#07345f" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.3"/><path d="M4.8 20c1.4-3.5 4.1-5.3 7.2-5.3s5.8 1.8 7.2 5.3"/></svg></span><a href="#login">${language==='ar'?'دخول':'Login'}</a><span class="nav-auth-sep">/</span><a href="#signup">${language==='ar'?'تسجيل':'Sign Up'}</a></span>`}</div></div></header>`}
 function footer(){const u=currentUser();const quickLinks=u&&u.type==='pharmacy'?`<a href="#home">Home</a><a href="#pharmacy-orders">Orders</a><a href="#inventory">Medicine inventory</a><a href="#pharmacy-profile">Pharmacy profile</a>`:u&&u.type==='admin'?`<a href="#home">Pharmacy requests</a>`:`<a href="#home">Home</a><a href="#search">Find medicine</a><a href="#how">How it works</a><a href="#orders">My orders</a>`;const forPharmacies=u&&(u.type==='pharmacy'||u.type==='admin')?'':`<div><h4>For pharmacies</h4><div class="footer-links"><a href="#pharmacy-signup">Register pharmacy</a><a href="#pharmacy-login">Pharmacy login</a><a href="#pharmacy-dashboard">Pharmacy dashboard</a></div></div>`;return `<footer class="footer2"><div class="container"><div class="footer2-grid"><div class="footer2-brand">${logoMark()}<p>Helping you discover nearby pharmacies and compare medicine prices in one simple place.</p></div><div><h4>Quick Links</h4><div class="footer-links">${quickLinks}</div></div>${forPharmacies}<div><h4>Contact Us</h4><div class="footer-links"><a href="mailto:hello@tiryaq.example">hello@tiryaq.example</a><span>Support: 9 AM - 5 PM</span><span>Egypt</span></div></div></div><div class="copyright">© 2026 Tryaq. Front-end prototype only. Medicine availability, prices, locations and orders are simulated.</div></div></footer>`}
-function shell(content){ensureMobileCSS();app.innerHTML=header()+content+footer()+mobileTabs();bindCommon()}
+function shell(content){ensureMobileCSS();app.innerHTML=header()+content+footer()+mobileTabs();bindCommon();if(language==='ar'){ensureArabicCSS();applyArabic(app)}}
 const MTAB_ICONS={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',orders:'<path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',account:'<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20.5c1.5-3.6 4.2-5.4 7.2-5.4s5.7 1.8 7.2 5.4"/>'};
 function mobileTabs(){
   const u=currentUser();
@@ -1733,7 +2231,7 @@ function bindPharmacyAvailability(){
     }catch(err){console.error(err);toast(explain(err))}
   });
 }
-function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='set-location')setLocationPage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else home();window.scrollTo(0,0)}
+function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='set-location')setLocationPage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else home();if(language==='ar'){ensureArabicCSS();applyArabic(document.body)}startArabicObserver();window.scrollTo(0,0)}
 window.addEventListener('hashchange',render);
 /* ===================================================================
  * TIRYAQ SUPABASE LAYER
