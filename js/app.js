@@ -482,7 +482,7 @@ function authPage(kind){
             <label>Pharmacy location</label>
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
               <button type="button" class="btn btn-soft btn-small" id="pharmacyGpsBtn">📍 Use my location</button>
-              <span class="field-help" id="pharmacyGpsStatus" style="margin:0">Not set yet. Tap the button while you are at the pharmacy so customers can see how far away you are.</span>
+              <span class="field-help" id="pharmacyGpsStatus" style="margin:0">Not set yet. This button saves where you are right now, so tap it only while you are inside the pharmacy. If you are somewhere else, set it later from Pharmacy profile with the map.</span>
             </div>
             <input name="lat" id="pharmacyLat" type="hidden">
             <input name="lng" id="pharmacyLng" type="hidden">
@@ -615,6 +615,7 @@ function dashboard(){
       const labels={pending:'Pending review',rejected:'Application rejected',suspended:'Account suspended'};
       shell(`<div class="page-head"><div class="container"><h1>Pharmacy dashboard</h1><p>${escapeHtml(account.pharmacyName||account.name)}</p></div></div><main class="content"><div class="container"><div class="panel verification-state-panel"><span class="verification-status status-${status}">${labels[status]||status}</span><h2>${status==='pending'?'Your documents are under review':status==='rejected'?'Your application was rejected':'Your pharmacy account is temporarily disabled'}</h2><p>${status==='pending'?'Thank you for submitting your registration. Our administrators will review your pharmacy details and independently verify the license. You cannot publish medicines, appear as a verified pharmacy, or receive orders until approval.':status==='rejected'?'Please review the rejection reason below and contact support if you believe this decision needs reconsideration.':'Your pharmacy features are disabled while this account is suspended.'}</p>${account.rejectionReason?`<div class="notice"><b>Reason:</b> ${escapeHtml(account.rejectionReason)}</div>`:''}<p class="field-help">Submitted: ${escapeHtml(account.createdAt||'—')}</p><a class="btn btn-outline" href="#pharmacy-profile">View submitted profile</a></div></div></main>`);return;
     }
+    const hasLoc=!!pharmacyCoords(account);
     const orders=db.orders.filter(o=>normText(o.pharmacy)===normText(account.pharmacyName));
     const ownMedicines=db.medicines.filter(m=>normText(m.pharmacy)===normText(account.pharmacyName));
     const low=ownMedicines.filter(m=>m.qty<=5);
@@ -625,8 +626,8 @@ function dashboard(){
     const toDeliver=orders.filter(o=>!['Completed','Rejected','Cancelled'].includes(o.status)).sort((a,b)=>flowRank.indexOf(a.status)-flowRank.indexOf(b.status));
     shell(`<div class="page-head"><div class="container"><h1>${escapeHtml(account.pharmacyName||account.name||'Your pharmacy')}</h1><p>Your orders, stock and listing in one place. <span class="verification-status status-verified">Verified</span></p></div></div>
       <main class="content"><div class="container dashboard-layout">
-      <aside class="side-nav"><h3>Workspace</h3><a class="active" href="#pharmacy-dashboard">Overview</a><a href="#inventory">Medicine inventory</a><a href="#add-medicine">Add medicine</a><a href="#pharmacy-orders">Orders</a><a href="#pharmacy-profile">Pharmacy profile</a></aside>
-      <section><div class="stats">
+      <aside class="side-nav"><h3>Workspace</h3><a class="active" href="#pharmacy-dashboard">Overview</a><a href="#inventory">Medicine inventory</a><a href="#add-medicine">Add medicine</a><a href="#pharmacy-orders">Orders</a><a href="#set-location">Location</a><a href="#pharmacy-profile">Pharmacy profile</a></aside>
+      <section>${hasLoc?'':`<div class="notice" style="margin-bottom:18px"><strong>Your location is not set</strong>Customers cannot see how far you are, so your pharmacy ranks last in nearby searches. <a class="btn btn-primary btn-small" href="#set-location" style="margin-left:8px">Add your location</a></div>`}<div class="stats">
       <div class="stat"><span>New orders</span><strong>${pending}</strong></div>
       <div class="stat"><span>Preparing</span><strong>${preparing}</strong></div>
       <div class="stat"><span>Ready to deliver</span><strong>${ready}</strong></div>
@@ -634,7 +635,7 @@ function dashboard(){
       ${low.length?`<div class="notice" style="margin-bottom:18px"><strong>Low-stock alert</strong>${low.map(m=>escapeHtml(m.name)).join(', ')} — review your inventory.</div>`:''}
       <div class="panel"><div class="panel-head"><h2>Orders to deliver</h2><a href="#pharmacy-orders" class="btn btn-soft btn-small">Open orders</a></div>
       ${toDeliver.length?toDeliver.slice(0,6).map(orderRow).join(''):'<div class="empty">No orders waiting right now. New customer orders show up here.</div>'}</div>
-      <div class="panel"><div class="panel-head"><h2>Quick actions</h2></div><div class="inline-actions"><a class="btn btn-primary btn-small" href="#add-medicine">Add a medicine</a><a class="btn btn-soft btn-small" href="#inventory">Manage inventory</a><a class="btn btn-soft btn-small" href="#pharmacy-profile">Set map location</a><a class="btn btn-outline btn-small" href="#pharmacy-profile">Edit pharmacy profile</a></div></div></section></div></main>`);
+      <div class="panel"><div class="panel-head"><h2>Quick actions</h2></div><div class="inline-actions"><a class="btn btn-primary btn-small" href="#add-medicine">Add a medicine</a><a class="btn btn-soft btn-small" href="#inventory">Manage inventory</a><a class="btn btn-soft btn-small" href="#set-location">Set map location</a><a class="btn btn-outline btn-small" href="#pharmacy-profile">Edit pharmacy profile</a></div></div></section></div></main>`);
   }else{
     const orders=db.orders.filter(o=>o.email===u.email);
     const inProgress=orders.filter(o=>!['Completed','Rejected','Cancelled'].includes(o.status)).length;
@@ -862,8 +863,6 @@ async function extractPdfLines(file){
 const PDF_FORM_WORDS=[['effervescent','Effervescent tablet'],['suppositor','Suppository'],['inhaler','Inhaler'],['ointment','Ointment'],['sachet','Sachet'],['capsule','Capsule'],['tablet','Tablet'],['syrup','Syrup'],['suspension','Syrup'],['cream','Cream'],['drops','Drops'],['injection','Injection'],['ampoule','Injection'],['vial','Injection'],['spray','Spray'],['gel','Gel'],['solution','Solution']];
 function analyzePdfLines(lines){
   const out=[],seen=new Set();
-  const stockEl=document.getElementById('bulkPdfStock');
-  const defaultStock=Math.max(0,Math.floor(Number(stockEl&&stockEl.value||10)))||0;
   const STOP=/^(total|subtotal|discount|page|tel|phone|address|email|www|date|invoice|price list|item|code|qty|quantity|stock|expiry)\b/i;
   for(let raw of lines){
     let line=String(raw||'').replace(/\s+/g,' ').trim();
@@ -910,14 +909,14 @@ function analyzePdfLines(lines){
     for(const pair of PDF_FORM_WORDS){if(low.indexOf(pair[0])!==-1){form=pair[1];break;}}
     const sm=name.match(/(\d+(?:[.,]\d+)?\s?(?:mg|ml|mcg|gm|g|iu|%)\b)/i);
     const strength=sm?sm[1].replace(',','.'):'Standard';
-    out.push({name:name.slice(0,120),strength:strength,form:form,price:price,qty:(qty==null?defaultStock:qty)});
+    out.push({name:name.slice(0,120),strength:strength,form:form,price:price,qty:(qty==null?0:qty),noQty:(qty==null)});
   }
   return out;
 }
 function pdfRowsToCsv(rows){
   const cell=v=>String(v==null?'':v).replace(/[\r\n]+/g,' ').replace(/,/g,' ').trim();
   const head='name,ingredient,strength,form,price,qty,expiry';
-  return [head].concat(rows.map(r=>[cell(r.name),'General',cell(r.strength),cell(r.form),r.price,r.qty,'2027-12-31'].join(','))).join('\n');
+  return [head].concat(rows.map(r=>[cell(r.name),'General',cell(r.strength),cell(r.form),r.price,r.qty,''].join(','))).join('\n');
 }
 function wirePdfImport(textArea,updateBulkPreview){
   const pdfBtn=document.getElementById('bulkPdfBtn');
@@ -940,7 +939,8 @@ function wirePdfImport(textArea,updateBulkPreview){
       }
       textArea.value=pdfRowsToCsv(rows);
       updateBulkPreview();
-      if(status)status.textContent='Read '+rows.length+' medicines from '+file.name+', with the quantity for each one from the file. Ingredient is set to General and expiry to 31 Dec 2027, so check the rows and fix any before adding.';
+      const noQty=rows.filter(r=>r.noQty).length;
+      if(status)status.textContent='Read '+rows.length+' medicines from '+file.name+'.'+(noQty?' '+noQty+' of them have no quantity in the file, so they are added as 0 (not available) until you set the stock.':'')+' Ingredient is set to General and expiry is left blank for you to fill. Check the rows before adding.';
       toast(rows.length+' medicines read from the PDF.');
     }catch(err){
       console.error(err);
@@ -965,7 +965,7 @@ function parseBulkMedicinesText(rawText){
         form:String(x.form||x.type||'Tablet').trim()||'Tablet',
         price:Number(String(x.price??'').replace(/,/g,'')),
         qty:Number(String(x.qty??x.quantity??x.stock??'').replace(/,/g,'')),
-        expiry:String(x.expiry||x.expiryDate||'2027-12-31').trim()||'2027-12-31',
+        expiry:String(x.expiry||x.expiryDate||'').trim(),
         description:String(x.description||x.notes||'Uploaded via pharmacy inventory file.').trim(),
         emoji:String(x.emoji||'💊').trim()||'💊',
         _row:idx+1
@@ -1010,7 +1010,7 @@ function parseBulkMedicinesText(rawText){
     const priceText=String(rawPrice??'').replace(/,/g,'').trim();const price=priceText===''?NaN:Number(priceText);
     const rawQty=cols[iQty>=0?iQty:5];
     const qtyText=String(rawQty??'').replace(/,/g,'').trim();const qty=qtyText===''?NaN:Number(qtyText);
-    const expiry=(cols[iExp>=0?iExp:6]||'').trim()||'2027-12-31';
+    const expiry=(cols[iExp>=0?iExp:6]||'').trim();
     const description=(cols[iDesc>=0?iDesc:7]||'').trim()||'Uploaded via pharmacy inventory file.';
     if(!Number.isFinite(price)||price<=0||!Number.isFinite(qty)||qty<0||!Number.isInteger(qty)){results.skippedCount=(results.skippedCount||0)+1;return;}results.push({name,ingredient,strength,form,price,qty,expiry,description,emoji:'💊',_row:i+1});
   });
@@ -1092,8 +1092,7 @@ function inventory(){
       <div class="bulk-upload-controls" style="margin-top:10px;flex-wrap:wrap;gap:10px;align-items:center">
         <button type="button" class="btn btn-soft btn-small" id="bulkPdfBtn">📄 Upload a PDF price list</button>
         <input id="bulkPdfInput" type="file" accept=".pdf,application/pdf" style="display:none">
-        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">Stock only if the file has no quantity <input id="bulkPdfStock" type="number" min="0" value="10" style="width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label>
-      </div>
+              </div>
       <div id="bulkPdfStatus" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
       <div class="field" style="margin-top:14px">
         <label for="bulkInventoryText">Or paste medicine rows (CSV / TSV / JSON)</label>
@@ -1359,7 +1358,63 @@ function pharmacyCoords(u){
   if(u.location&&typeof u.location.lat==='number'&&typeof u.location.lng==='number')return {lat:u.location.lat,lng:u.location.lng};
   return null;
 }
-function bindPharmacyLocation(){
+function initPharmacyMapPicker(afterSave){
+  const done=typeof afterSave==='function'?afterSave:profilePage;
+  const box=document.getElementById('pharmMap');
+  if(!box)return;
+  const u=pharmacyAccount();if(!u)return;
+  const latIn=document.getElementById('pharmPickLat'),lngIn=document.getElementById('pharmPickLng');
+  const info=document.getElementById('pharmPickInfo');
+  const saveBtn=document.getElementById('pharmPickSave');
+  if(!window.L){box.innerHTML='<div style="padding:16px;font-size:13px;color:var(--muted)">The map could not load. Use "Use my location" instead.</div>';return;}
+  const c=pharmacyCoords(u);
+  const start=c?[c.lat,c.lng]:[31.2001,29.9187];
+  const map=L.map(box,{scrollWheelZoom:false}).setView(start,c?15:11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  let marker=c?L.marker(start,{draggable:true}).addTo(map):null;
+  function setPin(lat,lng,moveMap){
+    latIn.value=lat.toFixed(6);lngIn.value=lng.toFixed(6);
+    if(marker){marker.setLatLng([lat,lng]);}
+    else{
+      marker=L.marker([lat,lng],{draggable:true}).addTo(map);
+      marker.on('dragend',()=>{const p=marker.getLatLng();setPin(p.lat,p.lng,false)});
+    }
+    if(info)info.textContent='Pin at '+lat.toFixed(5)+', '+lng.toFixed(5)+'. Move it until it sits on your pharmacy, then press Save.';
+    if(moveMap)map.setView([lat,lng],Math.max(map.getZoom(),15));
+  }
+  if(marker)marker.on('dragend',()=>{const p=marker.getLatLng();setPin(p.lat,p.lng,false)});
+  map.on('click',e=>setPin(e.latlng.lat,e.latlng.lng,false));
+  setTimeout(()=>{try{map.invalidateSize()}catch(e){}},250);
+  const searchBtn=document.getElementById('pharmAddrBtn'),searchIn=document.getElementById('pharmAddrSearch'),results=document.getElementById('pharmAddrResults');
+  async function doSearch(){
+    const q=(searchIn&&searchIn.value||'').trim();
+    if(q.length<3)return toast('Type a street or the pharmacy name first.');
+    if(results)results.textContent='Searching...';
+    try{
+      const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=eg&q='+encodeURIComponent(q);
+      const r=await fetch(url,{headers:{'Accept':'application/json'}});
+      const list=await r.json();
+      if(!Array.isArray(list)||!list.length){if(results)results.textContent='Nothing found. Try the street name plus the city.';return;}
+      if(results)results.innerHTML=list.map(it=>`<button type="button" class="btn btn-soft btn-small" style="display:block;width:100%;text-align:left;margin-bottom:6px" data-lat="${it.lat}" data-lng="${it.lon}">${escapeHtml(it.display_name)}</button>`).join('');
+      results.querySelectorAll('button[data-lat]').forEach(b=>b.addEventListener('click',()=>{
+        setPin(Number(b.dataset.lat),Number(b.dataset.lng),true);
+        results.innerHTML='';
+      }));
+    }catch(err){if(results)results.textContent='Search failed. Check the internet and try again.';}
+  }
+  if(searchBtn)searchBtn.addEventListener('click',doSearch);
+  if(searchIn)searchIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSearch()}});
+  if(saveBtn)saveBtn.addEventListener('click',async()=>{
+    const la=Number(latIn.value),lo=Number(lngIn.value);
+    if(!isFinite(la)||!isFinite(lo))return toast('Pick the spot on the map first.');
+    saveBtn.disabled=true;
+    const ok=await savePharmacyLocation(la,lo);
+    saveBtn.disabled=false;
+    if(ok){toast('Location saved.');done();}
+  });
+}
+function bindPharmacyLocation(afterSave){
+  const done=typeof afterSave==='function'?afterSave:profilePage;
   const btn=document.getElementById('pharmLocBtn');
   if(!btn)return;
   btn.addEventListener('click',()=>{
@@ -1373,7 +1428,7 @@ function bindPharmacyLocation(){
       btn.disabled=false;
       if(!ok){if(st)st.textContent='Could not save your location. Try again.';return;}
       toast('Location saved.');
-      profilePage();
+      done();
     },()=>{
       btn.disabled=false;
       if(st)st.textContent='Could not get your location. Allow location access in your browser and try again.';
@@ -1390,17 +1445,52 @@ async function savePharmacyLocation(lat,lng){
     await refreshData();
     return true;
   }
-  const row=(db.pharmacies||[]).find(p=>normText(p.name)===normText(u.pharmacyName));
-  if(!row){toast('No directory entry for this pharmacy yet.');return false;}
-  row.lat=lat;row.lng=lng;save();
+  u.location={label:u.address||u.pharmacyName||'Pharmacy',lat:lat,lng:lng,source:'manual'};
+  db.users=(db.users||[]).map(x=>(x.type===u.type&&normText(x.email)===normText(u.email))?{...x,location:u.location}:x);
+  let row=(db.pharmacies||[]).find(p=>normText(p.name)===normText(u.pharmacyName));
+  if(!row&&u.phone)row=(db.pharmacies||[]).find(p=>p.phone&&normText(p.phone)===normText(u.phone));
+  if(row){row.lat=lat;row.lng=lng;}
+  else{
+    db.pharmacies=db.pharmacies||[];
+    db.pharmacies.push({uuid:null,name:u.pharmacyName,address:u.address||'',area:u.area||u.address||'',lat:lat,lng:lng,rating:null,delivery:'30–45 min',distance:null});
+  }
+  save();
   return true;
 }
-function profilePage(){const u=pharmacyAccount();if(!u){go('pharmacy-login');return}shell(`<div class="page-head"><div class="container"><h1>Pharmacy profile</h1><p>Profile details and verification state.</p></div></div><main class="content"><div class="container"><div class="panel"><h2>${escapeHtml(u.pharmacyName)}</h2><p>${escapeHtml(u.name)} · ${escapeHtml(u.email)}</p><p>${escapeHtml(u.phone)} · ${escapeHtml(u.address)}</p><span class="verification-status status-${pharmacyStatus(u)}">${pharmacyStatus(u)}</span><p><b>License:</b> ${escapeHtml(u.license||'—')} · <b>Responsible pharmacist:</b> ${escapeHtml(u.pharmacistName||u.name||'—')}</p><p style="font-size:12px;color:var(--muted);margin-top:15px">${pharmacyStatus(u)==='pending'?'Your documents are under review. Pharmacy management remains locked until independent verification is complete.':'Verification status is managed by the administrator.'}</p></div><div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">Map location</h2></div><p id="pharmLocStatus" style="color:var(--muted);font-size:13px">${(()=>{const c=pharmacyCoords(u);return c?'Saved: '+c.lat.toFixed(5)+', '+c.lng.toFixed(5)+'. Customers see you on the map with a distance.':'No coordinates saved yet, so customers see "distance unknown" for your pharmacy.'})()}</p><button class="btn btn-primary btn-small" type="button" id="pharmLocBtn">Use my location</button></div>
+function setLocationPage(){
+  const u=pharmacyAccount();if(!u){go('pharmacy-login');return}
+  const c=pharmacyCoords(u);
+  shell(`<div class="page-head"><div class="container"><h1>Pharmacy location</h1><p>Put your pharmacy on the map so customers can see how far away you are.</p></div></div>
+  <main class="content"><div class="container">
+  <div class="panel">
+    <div class="panel-head"><h2 style="margin:0">Where is your pharmacy?</h2><a class="btn btn-soft btn-small" href="#pharmacy-dashboard">Back to dashboard</a></div>
+    <p id="pharmLocStatus" style="color:var(--muted);font-size:13px">${c?'Saved: '+c.lat.toFixed(5)+', '+c.lng.toFixed(5)+'. Customers see you on the map with a distance.':'No location saved yet. Customers see "distance unknown" and your pharmacy ranks last in nearby searches.'}</p>
+    <button class="btn btn-primary btn-small" type="button" id="pharmLocBtn">Use my current location</button>
+    <p style="font-size:12px;color:var(--muted);margin:6px 0 0">This saves where you are standing right now. Only tap it if you are inside the pharmacy. If you are somewhere else, use the map below and move the pin to the pharmacy.</p>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center"><input id="pharmAddrSearch" placeholder="Search a street or the pharmacy name" style="flex:1;min-width:180px;padding:9px 11px;border:1px solid var(--line);border-radius:10px"><button class="btn btn-soft btn-small" type="button" id="pharmAddrBtn">Search</button></div>
+    <div id="pharmAddrResults" style="margin-top:8px"></div>
+    <div id="pharmMap" style="height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-top:12px;background:#eef2f6"></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px" id="pharmPickInfo">Tap the map to drop the pin on your pharmacy, or search above. You do not have to be there.</p>
+    <input type="hidden" id="pharmPickLat"><input type="hidden" id="pharmPickLng">
+    <button class="btn btn-primary btn-small" type="button" id="pharmPickSave" style="margin-top:10px">Save this location</button>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">Saving takes effect straight away: your pharmacy appears on the customer map and gets a distance in search results.</p>
+  </div></div></main>`);
+  bindPharmacyLocation(()=>setLocationPage());
+  initPharmacyMapPicker(()=>setLocationPage());
+}
+function profilePage(){const u=pharmacyAccount();if(!u){go('pharmacy-login');return}shell(`<div class="page-head"><div class="container"><h1>Pharmacy profile</h1><p>Profile details and verification state.</p></div></div><main class="content"><div class="container"><div class="panel"><h2>${escapeHtml(u.pharmacyName)}</h2><p>${escapeHtml(u.name)} · ${escapeHtml(u.email)}</p><p>${escapeHtml(u.phone)} · ${escapeHtml(u.address)}</p><span class="verification-status status-${pharmacyStatus(u)}">${pharmacyStatus(u)}</span><p><b>License:</b> ${escapeHtml(u.license||'—')} · <b>Responsible pharmacist:</b> ${escapeHtml(u.pharmacistName||u.name||'—')}</p><p style="font-size:12px;color:var(--muted);margin-top:15px">${pharmacyStatus(u)==='pending'?'Your documents are under review. Pharmacy management remains locked until independent verification is complete.':'Verification status is managed by the administrator.'}</p></div><div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">Map location</h2></div><p id="pharmLocStatus" style="color:var(--muted);font-size:13px">${(()=>{const c=pharmacyCoords(u);return c?'Saved: '+c.lat.toFixed(5)+', '+c.lng.toFixed(5)+'. Customers see you on the map with a distance.':'No coordinates saved yet, so customers see "distance unknown" for your pharmacy.'})()}</p><button class="btn btn-primary btn-small" type="button" id="pharmLocBtn">Use my current location</button>
+<p style="font-size:12px;color:var(--muted);margin:6px 0 0">This saves where you are standing right now. Only tap it if you are inside the pharmacy. If you are somewhere else, use the map below and move the pin to the pharmacy.</p>
+<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center"><input id="pharmAddrSearch" placeholder="Search a street or the pharmacy name" style="flex:1;min-width:180px;padding:9px 11px;border:1px solid var(--line);border-radius:10px"><button class="btn btn-soft btn-small" type="button" id="pharmAddrBtn">Search</button></div>
+<div id="pharmAddrResults" style="margin-top:8px"></div>
+<div id="pharmMap" style="height:250px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-top:12px;background:#eef2f6"></div>
+<p style="font-size:12px;color:var(--muted);margin-top:8px" id="pharmPickInfo">Tap the map to drop the pin on your pharmacy, or search above. You do not have to be there.</p>
+<input type="hidden" id="pharmPickLat"><input type="hidden" id="pharmPickLng">
+<button class="btn btn-primary btn-small" type="button" id="pharmPickSave" style="margin-top:10px">Save this location</button></div>
     <div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">Open for orders</h2></div>
     <p style="color:var(--muted);font-size:13px" id="pharmOpenState">${(()=>{const a=db.users.find(x=>x.type==='pharmacy')||{};return a.isOpen===false?'You are closed. Customers cannot order from you until you open.':'You are open and receiving orders.'})()}</p>
     <div class="inline-actions" style="flex-wrap:wrap;gap:10px;align-items:center"><button class="btn btn-primary btn-small" type="button" id="pharmOpenBtn">Open / close</button></div>
     <div class="field" style="margin-top:16px;max-width:260px"><label>Delivery radius (km)</label><input id="pharmRadius" type="number" min="1" step="1" value="${(()=>{const a=db.users.find(x=>x.type==='pharmacy')||{};return a.deliveryRadius==null?10:a.deliveryRadius})()}"></div>
-    <button class="btn btn-soft btn-small" type="button" id="pharmRadiusBtn">Save radius</button></div></div></main>`);bindPharmacyLocation();bindPharmacyAvailability()}
+    <button class="btn btn-soft btn-small" type="button" id="pharmRadiusBtn">Save radius</button></div></div></main>`);bindPharmacyLocation();initPharmacyMapPicker();bindPharmacyAvailability()}
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function escapeAttr(s=''){return escapeHtml(s)}
 function bindCommon(){document.getElementById('menuToggle')?.addEventListener('click',()=>document.getElementById('navLinks').classList.toggle('open'));document.getElementById('languageToggle')?.addEventListener('click',setLanguage);document.getElementById('homeSearchForm')?.addEventListener('submit',function(e){e.preventDefault();const v=(document.getElementById('homeSearchInput')?.value||'').trim();location.hash='search'+(v?'?q='+encodeURIComponent(v):'')})}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h=g.dataset.go.replace(/^#/, '');go(h);render();return}const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;if(a==='details')go('details?'+id);if(a==='add-cart'){const m=db.medicines.find(x=>x.id===Number(id));if(m&&!isMedicineFromApprovedPharmacy(m))return toast('This pharmacy is not currently verified.');{const ph=db.pharmacies.find(p=>normText(p.name)===normText(m&&m.pharmacy));if(ph&&ph.open===false)return toast('This pharmacy is closed right now. Try another one.');}if(!m)return toast('Medicine not found.');if(isExpired(m))return toast('Expired medicines cannot be ordered.');if(m.qty<=0)return toast('This medicine is currently out of stock.');const found=db.cart.find(x=>x.id===m.id);if(found)found.qty=Math.min(found.qty+1,m.qty);else db.cart.push({id:m.id,name:m.name,pharmacy:m.pharmacy,price:m.price,qty:1,qtyAvailable:m.qty});save();toast(`${m.name} added to your order cart.`,{actionHref:'#cart',actionLabel:'Go to Cart'});}if(a==='remove-cart'){db.cart.splice(Number(b.dataset.index),1);save();cartPage()}if(a==='delete-medicine'){const u=requireVerifiedPharmacy();if(!u)return;const item=db.medicines.find(x=>x.id===Number(id));if(!item||normText(item.pharmacy)!==normText(u.pharmacyName))return toast('You can only delete your own pharmacy listings.');db.medicines=db.medicines.filter(x=>x.id!==Number(id));save();toast('Medicine listing deleted.');inventory()}if(a==='order-accept'||a==='order-reject'||a==='order-price'||a==='order-next'||a==='order-sub'||a==='sub-answer'){
@@ -1643,7 +1733,7 @@ function bindPharmacyAvailability(){
     }catch(err){console.error(err);toast(explain(err))}
   });
 }
-function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else home();window.scrollTo(0,0)}
+function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='set-location')setLocationPage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else home();window.scrollTo(0,0)}
 window.addEventListener('hashchange',render);
 /* ===================================================================
  * TIRYAQ SUPABASE LAYER
