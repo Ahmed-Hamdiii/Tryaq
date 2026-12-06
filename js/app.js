@@ -816,7 +816,7 @@ function parseDelimitedRow(line,delim){
       if(inQuotes && line[i+1]==='"'){cur+='"';i++}
       else inQuotes=!inQuotes;
     }else if(ch===delim && !inQuotes){
-      const thousandsComma=delim===',' && /\d$/.test(cur) && /^\d{3}(?:,|$)/.test(line.slice(i+1));
+      const thousandsComma=delim===',' && /^\d{1,3}(?:,\d{3})*$/.test(cur) && /^\d{3}(?:,|$)/.test(line.slice(i+1));
       if(thousandsComma){cur+=ch;}else{out.push(cur.trim());cur='';}
     }else{
       cur+=ch;
@@ -870,12 +870,34 @@ function analyzePdfLines(lines){
     if(line.length<4)continue;
     if(/^page\s+\d+/i.test(line))continue;
     if(STOP.test(line)&&line.split(' ').length<6)continue;
-    const nums=[...line.matchAll(/(\d{1,6}(?:[.,]\d{1,2})?)/g)].filter(x=>x.index>0);
+    const all=[...line.matchAll(/(\d{1,6}(?:[.,]\d{1,2})?)/g)].filter(x=>x.index>0);
+    if(!all.length)continue;
+    const nums=all.filter(m=>{
+      const after=line.slice(m.index+m[0].length,m.index+m[0].length+7);
+      if(/^\s?(mg|ml|mcg|gm|g|iu|%)\b/i.test(after))return false;
+      const before=line.slice(Math.max(0,m.index-1),m.index);
+      if(/[A-Za-z\u0600-\u06FF]/.test(before))return false;
+      return true;
+    });
     if(!nums.length)continue;
-    const last=nums[nums.length-1];
-    const price=Number(String(last[1]).replace(',','.'));
+    const clusterStart=Math.max(0,line.length-40);
+    const cluster=nums.filter(m=>m.index>=clusterStart);
+    const use=cluster.length?cluster:[nums[nums.length-1]];
+    let price=null,qty=null;
+    if(use.length>=2){
+      const dec=use.filter(m=>/[.,]\d{1,2}$/.test(m[1]));
+      const priceTok=dec.length?dec[0]:use[use.length-2];
+      price=Number(String(priceTok[1]).replace(',','.'));
+      const lastTok=use[use.length-1];
+      if(lastTok!==priceTok){
+        const q=Number(String(lastTok[1]).replace(',','.'));
+        if(Number.isInteger(q)&&q>=0&&q<=99999)qty=q;
+      }
+    }else{
+      price=Number(String(use[0][1]).replace(',','.'));
+    }
     if(!(price>0&&price<100000))continue;
-    let name=line.slice(0,last.index).replace(/[-–—|:.,;\s]+$/,'').trim();
+    let name=line.slice(0,use[0].index).replace(/[-–—|:.,;\s]+$/,'').trim();
     name=name.replace(/^\d{2,8}\s+/,'').trim();
     if(name.length<3)continue;
     if(!/[A-Za-z\u0600-\u06FF]/.test(name))continue;
@@ -888,7 +910,7 @@ function analyzePdfLines(lines){
     for(const pair of PDF_FORM_WORDS){if(low.indexOf(pair[0])!==-1){form=pair[1];break;}}
     const sm=name.match(/(\d+(?:[.,]\d+)?\s?(?:mg|ml|mcg|gm|g|iu|%)\b)/i);
     const strength=sm?sm[1].replace(',','.'):'Standard';
-    out.push({name:name.slice(0,120),strength:strength,form:form,price:price,qty:defaultStock});
+    out.push({name:name.slice(0,120),strength:strength,form:form,price:price,qty:(qty==null?defaultStock:qty)});
   }
   return out;
 }
@@ -918,7 +940,7 @@ function wirePdfImport(textArea,updateBulkPreview){
       }
       textArea.value=pdfRowsToCsv(rows);
       updateBulkPreview();
-      if(status)status.textContent='Read '+rows.length+' medicines from '+file.name+'. Ingredient is set to General and expiry to 31 Dec 2027, so check the rows and fix any before adding.';
+      if(status)status.textContent='Read '+rows.length+' medicines from '+file.name+', with the quantity for each one from the file. Ingredient is set to General and expiry to 31 Dec 2027, so check the rows and fix any before adding.';
       toast(rows.length+' medicines read from the PDF.');
     }catch(err){
       console.error(err);
@@ -1070,7 +1092,7 @@ function inventory(){
       <div class="bulk-upload-controls" style="margin-top:10px;flex-wrap:wrap;gap:10px;align-items:center">
         <button type="button" class="btn btn-soft btn-small" id="bulkPdfBtn">📄 Upload a PDF price list</button>
         <input id="bulkPdfInput" type="file" accept=".pdf,application/pdf" style="display:none">
-        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">Starting stock <input id="bulkPdfStock" type="number" min="0" value="10" style="width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label>
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">Stock only if the file has no quantity <input id="bulkPdfStock" type="number" min="0" value="10" style="width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label>
       </div>
       <div id="bulkPdfStatus" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
       <div class="field" style="margin-top:14px">
