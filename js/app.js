@@ -1257,7 +1257,12 @@ async function savePharmacyLocation(lat,lng){
   row.lat=lat;row.lng=lng;save();
   return true;
 }
-function profilePage(){const u=pharmacyAccount();if(!u){go('pharmacy-login');return}shell(`<div class="page-head"><div class="container"><h1>Pharmacy profile</h1><p>Profile details and verification state.</p></div></div><main class="content"><div class="container"><div class="panel"><h2>${escapeHtml(u.pharmacyName)}</h2><p>${escapeHtml(u.name)} · ${escapeHtml(u.email)}</p><p>${escapeHtml(u.phone)} · ${escapeHtml(u.address)}</p><span class="verification-status status-${pharmacyStatus(u)}">${pharmacyStatus(u)}</span><p><b>License:</b> ${escapeHtml(u.license||'—')} · <b>Responsible pharmacist:</b> ${escapeHtml(u.pharmacistName||u.name||'—')}</p><p style="font-size:12px;color:var(--muted);margin-top:15px">${pharmacyStatus(u)==='pending'?'Your documents are under review. Pharmacy management remains locked until independent verification is complete.':'Verification status is managed by the administrator.'}</p></div><div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">Map location</h2></div><p id="pharmLocStatus" style="color:var(--muted);font-size:13px">${(()=>{const c=pharmacyCoords(u);return c?'Saved: '+c.lat.toFixed(5)+', '+c.lng.toFixed(5)+'. Customers see you on the map with a distance.':'No coordinates saved yet, so customers see "distance unknown" for your pharmacy.'})()}</p><button class="btn btn-primary btn-small" type="button" id="pharmLocBtn">Use my location</button></div></div></main>`);bindPharmacyLocation()}
+function profilePage(){const u=pharmacyAccount();if(!u){go('pharmacy-login');return}shell(`<div class="page-head"><div class="container"><h1>Pharmacy profile</h1><p>Profile details and verification state.</p></div></div><main class="content"><div class="container"><div class="panel"><h2>${escapeHtml(u.pharmacyName)}</h2><p>${escapeHtml(u.name)} · ${escapeHtml(u.email)}</p><p>${escapeHtml(u.phone)} · ${escapeHtml(u.address)}</p><span class="verification-status status-${pharmacyStatus(u)}">${pharmacyStatus(u)}</span><p><b>License:</b> ${escapeHtml(u.license||'—')} · <b>Responsible pharmacist:</b> ${escapeHtml(u.pharmacistName||u.name||'—')}</p><p style="font-size:12px;color:var(--muted);margin-top:15px">${pharmacyStatus(u)==='pending'?'Your documents are under review. Pharmacy management remains locked until independent verification is complete.':'Verification status is managed by the administrator.'}</p></div><div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">Map location</h2></div><p id="pharmLocStatus" style="color:var(--muted);font-size:13px">${(()=>{const c=pharmacyCoords(u);return c?'Saved: '+c.lat.toFixed(5)+', '+c.lng.toFixed(5)+'. Customers see you on the map with a distance.':'No coordinates saved yet, so customers see "distance unknown" for your pharmacy.'})()}</p><button class="btn btn-primary btn-small" type="button" id="pharmLocBtn">Use my location</button></div>
+    <div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">Open for orders</h2></div>
+    <p style="color:var(--muted);font-size:13px" id="pharmOpenState">${(()=>{const a=db.users.find(x=>x.type==='pharmacy')||{};return a.isOpen===false?'You are closed. Customers cannot order from you until you open.':'You are open and receiving orders.'})()}</p>
+    <div class="inline-actions" style="flex-wrap:wrap;gap:10px;align-items:center"><button class="btn btn-primary btn-small" type="button" id="pharmOpenBtn">Open / close</button></div>
+    <div class="field" style="margin-top:16px;max-width:260px"><label>Delivery radius (km)</label><input id="pharmRadius" type="number" min="1" step="1" value="${(()=>{const a=db.users.find(x=>x.type==='pharmacy')||{};return a.deliveryRadius==null?10:a.deliveryRadius})()}"></div>
+    <button class="btn btn-soft btn-small" type="button" id="pharmRadiusBtn">Save radius</button></div></div></main>`);bindPharmacyLocation();bindPharmacyAvailability()}
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function escapeAttr(s=''){return escapeHtml(s)}
 function bindCommon(){document.getElementById('menuToggle')?.addEventListener('click',()=>document.getElementById('navLinks').classList.toggle('open'));document.getElementById('languageToggle')?.addEventListener('click',setLanguage);document.getElementById('homeSearchForm')?.addEventListener('submit',function(e){e.preventDefault();const v=(document.getElementById('homeSearchInput')?.value||'').trim();location.hash='search'+(v?'?q='+encodeURIComponent(v):'')})}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h=g.dataset.go.replace(/^#/, '');go(h);render();return}const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;if(a==='details')go('details?'+id);if(a==='add-cart'){const m=db.medicines.find(x=>x.id===Number(id));if(m&&!isMedicineFromApprovedPharmacy(m))return toast('This pharmacy is not currently verified.');{const ph=db.pharmacies.find(p=>normText(p.name)===normText(m&&m.pharmacy));if(ph&&ph.open===false)return toast('This pharmacy is closed right now. Try another one.');}if(!m)return toast('Medicine not found.');if(isExpired(m))return toast('Expired medicines cannot be ordered.');if(m.qty<=0)return toast('This medicine is currently out of stock.');const found=db.cart.find(x=>x.id===m.id);if(found)found.qty=Math.min(found.qty+1,m.qty);else db.cart.push({id:m.id,name:m.name,pharmacy:m.pharmacy,price:m.price,qty:1,qtyAvailable:m.qty});save();toast(`${m.name} added to your order cart.`,{actionHref:'#cart',actionLabel:'Go to Cart'});}if(a==='remove-cart'){db.cart.splice(Number(b.dataset.index),1);save();cartPage()}if(a==='delete-medicine'){const u=requireVerifiedPharmacy();if(!u)return;const item=db.medicines.find(x=>x.id===Number(id));if(!item||normText(item.pharmacy)!==normText(u.pharmacyName))return toast('You can only delete your own pharmacy listings.');db.medicines=db.medicines.filter(x=>x.id!==Number(id));save();toast('Medicine listing deleted.');inventory()}if(a==='order-accept'||a==='order-reject'||a==='order-price'||a==='order-next'||a==='order-sub'||a==='sub-answer'){
@@ -1454,6 +1459,50 @@ function bindPharmacyAvailability(){
       else{acc.deliveryRadius=v;const ph=db.pharmacies.find(x=>normText(x.name)===normText(u.pharmacyName));if(ph)ph.radius=v;save();}
       toast('Delivery radius saved: '+v+' km.');
     }catch(err){console.error(err);toast(sbMsg(err))}
+  });
+}
+function bindPharmacyAvailability(){
+  const u=pharmacyAccount();if(!u)return;
+  const acc=db.users.find(x=>x.type==='pharmacy')||{};
+  function explain(err){
+    const m=String((err&&(err.message||err.error_description))||err||'');
+    if(/does not exist|42703/i.test(m))return 'This needs the database column first. I will send that line when your editor allows writes.';
+    return m||'Could not save.';
+  }
+  const btn=document.getElementById('pharmOpenBtn');
+  if(btn){
+    const isOpen=acc.isOpen!==false;
+    btn.textContent=isOpen?'Close now (stop orders)':'Open now (take orders)';
+    btn.className='btn '+(isOpen?'btn-outline':'btn-primary')+' btn-small';
+    btn.addEventListener('click',async function(){
+      const next=!(acc.isOpen!==false);
+      try{
+        if(CONNECTED){
+          const sess=await sb.auth.getSession();const uid=sess&&sess.session&&sess.session.user&&sess.session.user.id;
+          if(!uid)throw new Error('Not signed in.');
+          const r=await sb.from('pharmacies').update({is_open:next}).eq('owner_id',uid);
+          if(r.error)throw r.error;
+          await refreshData();
+        }else{acc.isOpen=next;const ph=db.pharmacies.find(x=>normText(x.name)===normText(u.pharmacyName));if(ph)ph.open=next;save();}
+        toast(next?'Open. You are taking orders again.':'Closed. Customers cannot order from you.');
+        profilePage();
+      }catch(err){console.error(err);toast(explain(err))}
+    });
+  }
+  const rb=document.getElementById('pharmRadiusBtn');
+  if(rb)rb.addEventListener('click',async function(){
+    const v=Number((document.getElementById('pharmRadius')||{}).value);
+    if(!(v>0))return toast('Enter a delivery radius in km.');
+    try{
+      if(CONNECTED){
+        const sess=await sb.auth.getSession();const uid=sess&&sess.session&&sess.session.user&&sess.session.user.id;
+        if(!uid)throw new Error('Not signed in.');
+        const r=await sb.from('pharmacies').update({delivery_radius_km:v}).eq('owner_id',uid);
+        if(r.error)throw r.error;
+        acc.deliveryRadius=v;await refreshData();
+      }else{acc.deliveryRadius=v;save();}
+      toast('Delivery radius saved: '+v+' km.');
+    }catch(err){console.error(err);toast(explain(err))}
   });
 }
 function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else home();window.scrollTo(0,0)}
