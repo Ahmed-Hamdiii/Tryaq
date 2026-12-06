@@ -825,6 +825,108 @@ function parseDelimitedRow(line,delim){
   out.push(cur.trim());
   return out;
 }
+async function loadPdfEngine(){
+  if(window.pdfjsLib)return window.pdfjsLib;
+  await new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+    s.onload=res;
+    s.onerror=()=>rej(new Error('Could not load the PDF reader. Check the internet connection.'));
+    document.head.appendChild(s);
+  });
+  if(window.pdfjsLib&&window.pdfjsLib.GlobalWorkerOptions)window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  return window.pdfjsLib;
+}
+async function extractPdfLines(file){
+  const pdfjs=await loadPdfEngine();
+  const buf=await file.arrayBuffer();
+  const doc=await pdfjs.getDocument({data:buf}).promise;
+  const lines=[];
+  for(let p=1;p<=doc.numPages;p++){
+    const page=await doc.getPage(p);
+    const tc=await page.getTextContent();
+    const rows=new Map();
+    (tc.items||[]).forEach(it=>{
+      if(!it.str||!it.str.trim())return;
+      const y=Math.round((it.transform&&it.transform[5]||0)/3)*3;
+      if(!rows.has(y))rows.set(y,[]);
+      rows.get(y).push({x:(it.transform&&it.transform[4])||0,t:it.str});
+    });
+    [...rows.entries()].sort((a,b)=>b[0]-a[0]).forEach(entry=>{
+      const items=entry[1].sort((a,b)=>a.x-b.x);
+      lines.push(items.map(i=>i.t).join(' ').replace(/\s+/g,' ').trim());
+    });
+  }
+  return lines;
+}
+const PDF_FORM_WORDS=[['effervescent','Effervescent tablet'],['suppositor','Suppository'],['inhaler','Inhaler'],['ointment','Ointment'],['sachet','Sachet'],['capsule','Capsule'],['tablet','Tablet'],['syrup','Syrup'],['suspension','Syrup'],['cream','Cream'],['drops','Drops'],['injection','Injection'],['ampoule','Injection'],['vial','Injection'],['spray','Spray'],['gel','Gel'],['solution','Solution']];
+function analyzePdfLines(lines){
+  const out=[],seen=new Set();
+  const stockEl=document.getElementById('bulkPdfStock');
+  const defaultStock=Math.max(0,Math.floor(Number(stockEl&&stockEl.value||10)))||0;
+  const STOP=/^(total|subtotal|discount|page|tel|phone|address|email|www|date|invoice|price list|item|code|qty|quantity|stock|expiry)\b/i;
+  for(let raw of lines){
+    let line=String(raw||'').replace(/\s+/g,' ').trim();
+    if(line.length<4)continue;
+    if(/^page\s+\d+/i.test(line))continue;
+    if(STOP.test(line)&&line.split(' ').length<6)continue;
+    const nums=[...line.matchAll(/(\d{1,6}(?:[.,]\d{1,2})?)/g)].filter(x=>x.index>0);
+    if(!nums.length)continue;
+    const last=nums[nums.length-1];
+    const price=Number(String(last[1]).replace(',','.'));
+    if(!(price>0&&price<100000))continue;
+    let name=line.slice(0,last.index).replace(/[-–—|:.,;\s]+$/,'').trim();
+    name=name.replace(/^\d{2,8}\s+/,'').trim();
+    if(name.length<3)continue;
+    if(!/[A-Za-z\u0600-\u06FF]/.test(name))continue;
+    if(STOP.test(name))continue;
+    const key=name.toLowerCase();
+    if(seen.has(key))continue;
+    seen.add(key);
+    const low=name.toLowerCase();
+    let form='Tablet';
+    for(const pair of PDF_FORM_WORDS){if(low.indexOf(pair[0])!==-1){form=pair[1];break;}}
+    const sm=name.match(/(\d+(?:[.,]\d+)?\s?(?:mg|ml|mcg|gm|g|iu|%)\b)/i);
+    const strength=sm?sm[1].replace(',','.'):'Standard';
+    out.push({name:name.slice(0,120),strength:strength,form:form,price:price,qty:defaultStock});
+  }
+  return out;
+}
+function pdfRowsToCsv(rows){
+  const cell=v=>String(v==null?'':v).replace(/[\r\n]+/g,' ').replace(/,/g,' ').trim();
+  const head='name,ingredient,strength,form,price,qty,expiry';
+  return [head].concat(rows.map(r=>[cell(r.name),'General',cell(r.strength),cell(r.form),r.price,r.qty,'2027-12-31'].join(','))).join('\n');
+}
+function wirePdfImport(textArea,updateBulkPreview){
+  const pdfBtn=document.getElementById('bulkPdfBtn');
+  const pdfInput=document.getElementById('bulkPdfInput');
+  const status=document.getElementById('bulkPdfStatus');
+  if(!pdfBtn||!pdfInput)return;
+  pdfBtn.addEventListener('click',()=>pdfInput.click());
+  pdfInput.addEventListener('change',async e=>{
+    const file=e.target.files&&e.target.files[0];
+    if(!file)return;
+    pdfBtn.disabled=true;
+    if(status)status.textContent='Reading '+file.name+'…';
+    try{
+      const lines=await extractPdfLines(file);
+      const rows=analyzePdfLines(lines);
+      if(!rows.length){
+        if(status)status.textContent='No medicine rows found in that PDF. Try the CSV option instead.';
+        pdfBtn.disabled=false;
+        return;
+      }
+      textArea.value=pdfRowsToCsv(rows);
+      updateBulkPreview();
+      if(status)status.textContent='Read '+rows.length+' medicines from '+file.name+'. Ingredient is set to General and expiry to 31 Dec 2027, so check the rows and fix any before adding.';
+      toast(rows.length+' medicines read from the PDF.');
+    }catch(err){
+      console.error(err);
+      if(status)status.textContent='Could not read that PDF: '+((err&&err.message)||err);
+    }
+    pdfBtn.disabled=false;
+  });
+}
 function parseBulkMedicinesText(rawText){
   const text=String(rawText||'').replace(/\r\n/g,'\n').trim();
   if(!text)return [];
@@ -965,6 +1067,12 @@ function inventory(){
         <input id="bulkInventoryFileInput" type="file" accept=".csv,.txt,.json,text/csv,text/plain,application/json" style="display:none">
         <span id="bulkFileName" style="font-size:12px;color:var(--muted)">No file selected</span>
       </div>
+      <div class="bulk-upload-controls" style="margin-top:10px;flex-wrap:wrap;gap:10px;align-items:center">
+        <button type="button" class="btn btn-soft btn-small" id="bulkPdfBtn">📄 Upload a PDF price list</button>
+        <input id="bulkPdfInput" type="file" accept=".pdf,application/pdf" style="display:none">
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">Starting stock <input id="bulkPdfStock" type="number" min="0" value="10" style="width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label>
+      </div>
+      <div id="bulkPdfStatus" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
       <div class="field" style="margin-top:14px">
         <label for="bulkInventoryText">Or paste medicine rows (CSV / TSV / JSON)</label>
         <textarea id="bulkInventoryText" rows="4" placeholder="Augmentin 1g, Amoxicillin, 1000 mg, Tablet, 135, 24, 2027-10-15"></textarea>
@@ -1015,6 +1123,7 @@ function inventory(){
     downloadSampleInventoryCsv();
     toast('Sample CSV template downloaded.');
   });
+  wirePdfImport(textArea,updateBulkPreview);
 
   importBtn.addEventListener('click',()=>{
     const items=parseBulkMedicinesText(textArea.value);
