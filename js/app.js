@@ -1175,7 +1175,7 @@ function locationWidgetHtml(){
           <span class="tag">${i===0?'Nearest':fmtKm(p.distance)}</span>
         </div>
         <small style="display:block;color:var(--muted);margin-top:4px">${escapeHtml(p.address)}</small>
-        <div class="meta" style="margin-top:8px"><span>📍 ${fmtKm(p.distance)}</span><span>★ ${p.rating}</span><span>🚚 ${escapeHtml(p.delivery)}</span></div>
+        <div class="meta" style="margin-top:8px"><span>📍 ${fmtKm(p.distance)}</span>${p.rating?`<span>★ ${p.rating}</span>`:''}<span>🚚 ${escapeHtml(p.delivery)}</span></div>
       </div>`).join('')}
     </div>
   </div>`;
@@ -2219,7 +2219,7 @@ function orderCard(o){
   return `<div class="panel" style="margin-bottom:14px">
     <div class="panel-head" style="flex-wrap:wrap;gap:10px"><h2 style="margin:0;font-size:17px">#${escapeHtml(o.id)} · ${escapeHtml(o.customer||'Customer')}</h2><span class="status ${o.status==='Pending'?'warn':['Rejected','Cancelled'].includes(o.status)?'gray':''}">${escapeHtml(o.status)}</span><a class="btn btn-soft btn-small" href="#receipt?${encodeURIComponent(o.id)}">${escapeHtml(tt('Receipt'))}</a></div>
     <p style="font-size:13px;color:var(--muted);margin:4px 0 10px">${escapeHtml(o.phone||'—')}${o.phone?` · <a href="tel:${escapeAttr(o.phone)}">call</a>`:''} · ${escapeHtml(o.deliveryType||'Delivery')}</p>
-    <p style="font-size:13px;margin:0 0 10px"><b>Address:</b> ${escapeHtml(o.address||'Pickup at the pharmacy')}</p>
+    ${o.deliveryType==='Pickup'?'':`<p style="font-size:13px;margin:0 0 10px"><b>Address:</b> ${escapeHtml(o.address||'')}</p>`}
     ${items}
     <div class="price-row" style="border-top:1px solid var(--line);padding-top:8px"><span><b>Items total</b></span><strong>${money(subtotal)}</strong></div>
     ${actions}${subBlock}
