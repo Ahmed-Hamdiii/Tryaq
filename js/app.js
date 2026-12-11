@@ -1,6 +1,26 @@
 
 const CONNECTED = window.tiryaqBackendStatus==='connected' && !!window.tiryaqSupabase;
 const sb = window.tiryaqSupabase;
+/* ---- loading / error state and checkout guards ---- */
+const dataState={loading:false,error:''};
+const CHECKOUT_LOCK='tiryaqCheckoutLock';
+let checkoutInFlight=false;
+function acquireCheckoutLock(){try{const t=Number(localStorage.getItem(CHECKOUT_LOCK)||0);if(t&&Date.now()-t<30000)return false;localStorage.setItem(CHECKOUT_LOCK,String(Date.now()));return true}catch(e){return true}}
+function releaseCheckoutLock(){try{localStorage.removeItem(CHECKOUT_LOCK)}catch(e){}}
+function friendlyDataError(err){const m=String((err&&(err.message||err.error_description))||err||'');if(/401|jwt|expired|invalid claim/i.test(m))return 'Your session has expired. Please log in again.';if(/failed to fetch|network|load failed/i.test(m))return 'The connection to Tiryaq did not work. Check your internet and try again.';return m||'Something went wrong while loading data.';}
+function injectDataBanner(){
+  const main=document.querySelector('#app main');
+  if(!main)return;
+  const old=document.getElementById('dataErrorBanner');
+  if(!dataState.error){if(old)old.remove();return}
+  if(old)return;
+  const el=document.createElement('div');
+  el.id='dataErrorBanner';
+  el.className='notice';
+  el.style.cssText='background:#fee2e2;color:#991b1b;margin:0 0 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+  el.innerHTML='<span><b>'+escapeHtml(language==='ar'?'مش قادرين نحمّل أحدث بيانات الصيدليات.':'We could not load the latest pharmacy data.')+'</b> '+escapeHtml(dataState.error)+'</span><button type="button" class="btn btn-soft btn-small" data-action="retry-data">'+escapeHtml(language==='ar'?'جرّب تاني':'Try again')+'</button>';
+  main.insertBefore(el,main.firstChild);
+}
 const app = document.getElementById('app');
 const KEY = 'tiryaqPrototypeV1';
 const sample = {
@@ -968,7 +988,7 @@ function renderSearchSuggestions(){
 }
 function searchPage(){const q=new URLSearchParams(location.hash.split('?')[1]||'').get('q')||'';const pharms=getPharmaciesWithDistance();shell(`<div class="page-head"><div class="container"><h1>${tr('searchTitle')}</h1><p>${tr('searchIntro')}</p></div></div><main class="content"><div class="container"><div class="panel search-panel-card" style="margin-bottom:20px"><form id="searchForm" class="searchbar-vertical" autocomplete="off"><div class="field search-field-wrap" style="margin:0"><label for="medicineQuery">${tr('queryLabel')}</label><input id="medicineQuery" class="search-input" placeholder="${tr('queryPlaceholder')}" value="${escapeAttr(q)}"><div id="medicineSuggestions" class="suggestions-box" role="listbox" aria-label="Medicine suggestions" hidden></div></div><div class="search-btn-row"><button class="btn btn-primary search-submit-btn" type="submit">${tr('search')} ⌕</button></div></form></div><div id="locationBannerSlot">${locationWidgetHtml()}</div><div class="search-layout"><aside class="panel filters"><h3>${tr('filters')}</h3><div class="field"><label>${tr('maxPrice')}</label><input id="maxPrice" type="number" min="0" placeholder="Any price"></div><div class="field"><label>${tr('maxDistance')}</label><select id="maxDistance"><option value="99">${tr('anyDistance')}</option><option value="2">${tr('within2')}</option><option value="3">${tr('within3')}</option><option value="5">${tr('within5')}</option></select></div><label class="checkline"><input id="onlyStock" type="checkbox"> ${tr('inStockOnly')}</label><label class="checkline"><input id="showAlternatives" type="checkbox"> ${tr('cheaper')}</label><div class="notice" style="margin-top:18px">Lower-priced matches share the same active ingredient, strength and dosage form. A shared ingredient does not prove two products are interchangeable, so ask a pharmacist.</div></aside><section><div class="results-top"><h2 id="resultCount">Medicine listings</h2><select id="sortResults"><option value="price">Lowest price</option><option value="distance">Nearest pharmacy</option><option value="name">Medicine name</option></select></div><div id="results" class="result-list"></div><div class="panel" style="margin-top:20px"><div class="panel-head"><h2>${tr('nearby')}</h2></div><div class="meta" style="margin-top:6px" id="mapPharmacyMeta">${pharms.map(p=>`<span>📍 ${escapeHtml(p.name)} · ${fmtKm(p.distance)}</span>`).join('')}</div></div></section></div></div></main>`);function refreshLocationUi(){const slot=document.getElementById('locationBannerSlot');if(slot){slot.innerHTML=locationWidgetHtml();bindLocationWidget(refreshLocationUi)}const updatedPharms=getPharmaciesWithDistance();const meta=document.getElementById('mapPharmacyMeta');if(meta)meta.innerHTML=updatedPharms.map(p=>`<span>📍 ${escapeHtml(p.name)} · ${fmtKm(p.distance)}</span>`).join('');renderResults()}bindLocationWidget(refreshLocationUi);const qInput=document.getElementById('medicineQuery');const sBox=document.getElementById('medicineSuggestions');qInput.addEventListener('input',()=>{renderSearchSuggestions();renderResults()});qInput.addEventListener('focus',()=>{if(qInput.value.trim())renderSearchSuggestions()});sBox.addEventListener('click',e=>{const item=e.target.closest('[data-suggest-name]');if(!item)return;qInput.value=item.dataset.suggestName;sBox.hidden=true;renderResults()});if(window._tiryaqSuggestClose)document.removeEventListener('click',window._tiryaqSuggestClose);window._tiryaqSuggestClose=e=>{if(!e.target.closest('.search-field-wrap'))sBox.hidden=true};document.addEventListener('click',window._tiryaqSuggestClose);document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();sBox.hidden=true;renderResults()});['maxPrice','maxDistance','onlyStock','showAlternatives','sortResults'].forEach(id=>document.getElementById(id).addEventListener('input',renderResults));if(q)renderSearchSuggestions();renderResults();initPharmacyMap()}
 function initPharmacyMap(){const el=document.getElementById('pharmacyMap');if(!el||!window.L)return;const points=getPharmaciesWithDistance().filter(p=>typeof p.lat==='number'&&typeof p.lng==='number');if(!points.length){el.innerHTML='<p class="map-empty">No pharmacy coordinates available.</p>';return;}const map=L.map(el,{scrollWheelZoom:false}).setView([points[0].lat,points[0].lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map);const bounds=[];points.forEach(p=>{const pos=[Number(p.lat),Number(p.lng)];bounds.push(pos);L.marker(pos).addTo(map).bindPopup(`<b>${escapeHtml(p.name)}</b><br>${escapeHtml(p.address||'')}<br>${Number.isFinite(Number(p.distance))?Number(p.distance).toFixed(1)+' km':'distance unknown'}`)});if(bounds.length>1)map.fitBounds(bounds,{padding:[28,28]});setTimeout(()=>map.invalidateSize(),150)}
-function renderResults(){const query=normalizeSearch(document.getElementById('medicineQuery')?.value||'');const rawMax=(document.getElementById('maxPrice')?.value||'').trim();const parsedMax=rawMax===''?Infinity:Number(rawMax);const max=Number.isFinite(parsedMax)&&parsedMax>=0?parsedMax:Infinity;const dist=Number(document.getElementById('maxDistance')?.value||99);const stock=document.getElementById('onlyStock')?.checked;const alt=document.getElementById('showAlternatives')?.checked;const sort=document.getElementById('sortResults')?.value||'price';let list=db.medicines.map(enrichMedicineWithLocation).filter(m=>isMedicineFromApprovedPharmacy(m)&&isSellableMedicine(m)).filter(m=>(!query||normalizeSearch(`${m.name} ${m.ingredient}`).includes(query)||matchesSymptom(m,query))&&m.price<=max&&(dist>=99||m.distance<=dist)&&(!stock||m.qty>0));if(alt&&list.length){const matchedIds=new Set(list.map(m=>m.id));const altMap=new Map();list.forEach(base=>{db.medicines.filter(isMedicineFromApprovedPharmacy).map(enrichMedicineWithLocation).forEach(m=>{if(!matchedIds.has(m.id)&&normText(m.ingredient)===normText(base.ingredient)&&normText(m.strength)===normText(base.strength)&&normText(m.form)===normText(base.form)&&m.price<base.price&&m.price<=max&&(dist>=99||m.distance<=dist)&&m.qty>0&&isSellableMedicine(m)&&!pharmacyIsClosed(m.pharmacy)){altMap.set(m.id,m)}})});if(altMap.size){const combined=new Map(list.map(m=>[m.id,m]));altMap.forEach((m,id)=>combined.set(id,m));list=[...combined.values()]}else{window.tiryaqNoCheaperAlternatives=true}}else{window.tiryaqNoCheaperAlternatives=false}list.sort((a,b)=>sort==='distance'?a.distance-b.distance:sort==='name'?a.name.localeCompare(b.name):a.price-b.price);document.getElementById('resultCount').textContent=`${list.length} listing${list.length===1?'':'s'} found`;const groups=new Map();list.forEach(m=>{const k=normText(m.name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)});document.getElementById('resultCount').textContent=language==='ar'?`${list.length} ${tr('results')}`:`${list.length} ${list.length===1?'result':'results'} found`;document.getElementById('results').innerHTML=(alt&&window.tiryaqNoCheaperAlternatives?'<div class="notice">No cheaper alternatives found. Showing the original matching listings.</div>':'')+(list.length?[...groups.values()].map(items=>{items.sort((a,b)=>a.price-b.price);const first=items[0];return `<section class="comparison-card"><div class="comparison-heading"><div><h3>${escapeHtml(first.name)}</h3><p>${escapeHtml(first.ingredient)} · ${escapeHtml(first.strength)} · ${escapeHtml(first.form)}</p></div><span class="tag">${items.length} pharmacy options</span></div><div class="table-wrap"><table class="comparison-table"><thead><tr><th>${tr('pharmacy')}</th><th>${tr('price')}</th><th>${tr('distance')}</th><th>${tr('stock')}</th><th>${tr('availability')}</th><th></th></tr></thead><tbody>${items.map((m,i)=>`<tr class="${i===0?'best-price':''}"><td>${m.photo?`<img src="${escapeAttr(m.photo)}" alt="" style="width:42px;height:42px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)">`:''}<b>${escapeHtml(m.pharmacy)}</b>${pharmacyIsClosed(m.pharmacy)?'<span class="best-label" style="background:#fee2e2;color:#991b1b;margin-left:8px">Closed</span>':''}${i===0?'<span class="best-label">Best price</span>':''}</td><td><strong class="compare-price">${money(m.price)}</strong></td><td>${Number.isFinite(Number(m.distance))?Number(m.distance).toFixed(1)+' km':'—'}</td><td>${Number(m.qty)} units</td><td><span class="stock-pill ${m.qty>0?'available':'unavailable'}">${isExpired(m)?'Expired':m.qty>0?tr('inStock'):tr('outStock')}</span></td><td><button class="btn btn-dark btn-small" data-action="details" data-id="${m.id}">${tr('view')}</button></td></tr>`).join('')}</tbody></table></div></section>`}).join(''):'<div class="empty"><div class="emoji">🔎</div><b>No matching medicines</b><p>Try another medicine name or adjust your filters.</p></div>')}
+function renderResults(){const query=normalizeSearch(document.getElementById('medicineQuery')?.value||'');const rawMax=(document.getElementById('maxPrice')?.value||'').trim();const parsedMax=rawMax===''?Infinity:Number(rawMax);const max=Number.isFinite(parsedMax)&&parsedMax>=0?parsedMax:Infinity;const dist=Number(document.getElementById('maxDistance')?.value||99);const stock=document.getElementById('onlyStock')?.checked;const alt=document.getElementById('showAlternatives')?.checked;const sort=document.getElementById('sortResults')?.value||'price';let list=db.medicines.map(enrichMedicineWithLocation).filter(m=>isMedicineFromApprovedPharmacy(m)&&isSellableMedicine(m)).filter(m=>(!query||normalizeSearch(`${m.name} ${m.ingredient}`).includes(query)||matchesSymptom(m,query))&&m.price<=max&&(dist>=99||m.distance<=dist)&&(!stock||m.qty>0));if(alt&&list.length){const matchedIds=new Set(list.map(m=>m.id));const altMap=new Map();list.forEach(base=>{db.medicines.filter(isMedicineFromApprovedPharmacy).map(enrichMedicineWithLocation).forEach(m=>{if(!matchedIds.has(m.id)&&normText(m.ingredient)===normText(base.ingredient)&&normText(m.strength)===normText(base.strength)&&normText(m.form)===normText(base.form)&&m.price<base.price&&m.price<=max&&(dist>=99||m.distance<=dist)&&m.qty>0&&isSellableMedicine(m)&&!pharmacyIsClosed(m.pharmacy)){altMap.set(m.id,m)}})});if(altMap.size){const combined=new Map(list.map(m=>[m.id,m]));altMap.forEach((m,id)=>combined.set(id,m));list=[...combined.values()]}else{window.tiryaqNoCheaperAlternatives=true}}else{window.tiryaqNoCheaperAlternatives=false}list.sort((a,b)=>sort==='distance'?a.distance-b.distance:sort==='name'?a.name.localeCompare(b.name):a.price-b.price);document.getElementById('resultCount').textContent=`${list.length} listing${list.length===1?'':'s'} found`;const groups=new Map();list.forEach(m=>{const k=normText(m.name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)});document.getElementById('resultCount').textContent=language==='ar'?`${list.length} ${tr('results')}`:`${list.length} ${list.length===1?'result':'results'} found`;document.getElementById('results').innerHTML=(alt&&window.tiryaqNoCheaperAlternatives?'<div class="notice">No cheaper alternatives found. Showing the original matching listings.</div>':'')+(list.length?[...groups.values()].map(items=>{items.sort((a,b)=>a.price-b.price);const first=items[0];return `<section class="comparison-card"><div class="comparison-heading"><div><h3>${escapeHtml(first.name)}</h3><p>${escapeHtml(first.ingredient)} · ${escapeHtml(first.strength)} · ${escapeHtml(first.form)}</p></div><span class="tag">${items.length} pharmacy options</span></div><div class="table-wrap"><table class="comparison-table"><thead><tr><th>${tr('pharmacy')}</th><th>${tr('price')}</th><th>${tr('distance')}</th><th>${tr('stock')}</th><th>${tr('availability')}</th><th></th></tr></thead><tbody>${items.map((m,i)=>`<tr class="${i===0?'best-price':''}"><td>${m.photo?`<img src="${escapeAttr(m.photo)}" alt="" style="width:42px;height:42px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)">`:''}<b>${escapeHtml(m.pharmacy)}</b>${pharmacyIsClosed(m.pharmacy)?'<span class="best-label" style="background:#fee2e2;color:#991b1b;margin-left:8px">Closed</span>':''}${i===0?'<span class="best-label">Best price</span>':''}</td><td><strong class="compare-price">${money(m.price)}</strong></td><td>${Number.isFinite(Number(m.distance))?Number(m.distance).toFixed(1)+' km':'—'}</td><td>${Number(m.qty)} units</td><td><span class="stock-pill ${m.qty>0?'available':'unavailable'}">${isExpired(m)?'Expired':m.qty>0?tr('inStock'):tr('outStock')}</span></td><td><button class="btn btn-dark btn-small" data-action="details" data-id="${m.id}">${tr('view')}</button></td></tr>`).join('')}</tbody></table></div></section>`}).join(''):((dataState.error)?('<div class="empty"><div class="emoji">⚠️</div><b>'+(language==='ar'?'مش قادرين نحمّل الأدوية دلوقتي':'We could not load medicines right now')+'</b><p>'+escapeHtml(dataState.error)+'</p><button type="button" class="btn btn-primary btn-small" data-action="retry-data">'+(language==='ar'?'جرّب تاني':'Try again')+'</button></div>'):((dataState.loading)?('<div class="empty"><div class="emoji">⏳</div><b>'+(language==='ar'?'جاري التحميل...':'Loading medicines...')+'</b></div>'):('<div class="empty"><div class="emoji">🔎</div><b>No matching medicines</b><p>Try another medicine name or adjust your filters.</p></div>'))))}
 function medicineNotFound(m){
   if(!window.tiryaqDetailsRetried&&CONNECTED&&!(db.medicines||[]).length){
     window.tiryaqDetailsRetried=true;
@@ -2256,7 +2276,7 @@ function bindPharmacyAvailability(){
     }catch(err){console.error(err);toast(explain(err))}
   });
 }
-function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='set-location')setLocationPage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else if(page==='receipt')receiptPage(param);else if(page==='about')aboutPage();else home();if(language==='ar'){ensureArabicCSS();applyArabic(document.body)}startArabicObserver();window.scrollTo(0,0)}
+function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='set-location')setLocationPage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else if(page==='receipt')receiptPage(param);else if(page==='about')aboutPage();else home();if(language==='ar'){ensureArabicCSS();applyArabic(document.body)}startArabicObserver();if(CONNECTED)injectDataBanner();window.scrollTo(0,0)}
 window.addEventListener('hashchange',render);
 /* ===================================================================
  * TIRYAQ SUPABASE LAYER
@@ -2292,10 +2312,13 @@ function pharmacyRowToAccount(ph,email){
 }
 async function refreshData(){
   if(!CONNECTED)return;
+  dataState.loading=true;dataState.error='';
+  try{
   const phRes=await loadPublicPharmacies();
   const mdRes=await sb.from('medicines').select('*').order('created_at',{ascending:false});
   if(phRes.error)console.warn('[Tiryaq] pharmacies:',phRes.error.message);
   if(mdRes.error)console.warn('[Tiryaq] medicines:',mdRes.error.message);
+  if(phRes.error||mdRes.error)dataState.error=friendlyDataError(mdRes.error||phRes.error);
   const pubList=(phRes.data||[]).map(p=>({uuid:p.id,name:p.name,address:p.address,area:p.address,lat:p.latitude,lng:p.longitude,rating:null,delivery:'30–45 min',distance:null,open:p.is_open!==false,radius:p.delivery_radius_km==null?null:Number(p.delivery_radius_km)}));
   const byId=new Map(pubList.map(p=>[p.uuid,p]));
   db.pharmacies=pubList;
@@ -2337,6 +2360,7 @@ async function refreshData(){
   let oRes=await sb.from('orders').select('*, profiles(full_name)').order('created_at',{ascending:true});
   if(oRes.error)oRes=await sb.from('orders').select('*').order('created_at',{ascending:true});
   if(oRes.error)console.warn('[Tiryaq] orders:',oRes.error.message);
+  if(oRes.error&&!dataState.error)dataState.error=friendlyDataError(oRes.error);
   let unseen=new Set();
   if(myPharmacy){
     const n=await sb.from('order_notifications').select('order_id,message').is('read_at',null);
@@ -2352,6 +2376,8 @@ async function refreshData(){
     cancelledBy:o.status==='cancelled'?'customer':undefined,pharmacyNoticeSeen:!unseen.has(o.id)
   }));
   save();
+  }catch(err){dataState.error=friendlyDataError(err);console.warn('[Tiryaq] refresh failed:',err);}
+  finally{dataState.loading=false;}
 }
 async function submitPharmacyApplication(userId,a){
   const row={owner_id:userId,name:a.pharmacyName,address:a.address,phone:a.phone,license_number:a.license,
@@ -2450,22 +2476,28 @@ async function submitCheckout(e){
     if(!groups.has(med.pharmacyId))groups.set(med.pharmacyId,[]);
     groups.get(med.pharmacyId).push({medicine_id:med.uuid,quantity:Number(item.qty)});
   }
+  if(checkoutInFlight)return toast('Your order is already being placed. Please wait a moment.');
+  if(!acquireCheckoutLock())return toast('This order is already being placed in another tab. Please wait a moment.');
+  checkoutInFlight=true;
   btn.disabled=true;
   const created=[];let failed='';
-  for(const [pid,items] of groups){
-    const {data,error}=await sb.rpc('place_order',{p_pharmacy_id:pid,p_items:items,p_delivery_address:address,p_phone:v.phone,p_delivery_type:v.deliveryType,p_payment:v.payment});
-    if(error){failed=sbMsg(error);break;}
-    created.push(data.id);
-    db.cart=db.cart.filter(it=>{const m=db.medicines.find(x=>x.id===Number(it.id));return !(m&&m.pharmacyId===pid)});
-  }
-  save();
-  if(created.length){
-    sb.from('profiles').update({phone:v.phone,...(v.deliveryType==='Delivery'?{address:v.address}:{})}).eq('id',u.id).then(()=>{},()=>{});
-  }
-  await refreshData();
-  if(failed)toast('Order problem: '+failed+(created.length?' (some orders were placed).':''),{duration:8000});
-  if(created.length){go('order-confirmation?'+created.map(shortOrderId).join(','));render();}
-  else btn.disabled=false;
+  try{
+    for(const [pid,items] of groups){
+      const {data,error}=await sb.rpc('place_order',{p_pharmacy_id:pid,p_items:items,p_delivery_address:address,p_phone:v.phone,p_delivery_type:v.deliveryType,p_payment:v.payment});
+      if(error){failed=sbMsg(error);break;}
+      created.push(data.id);
+      db.cart=db.cart.filter(it=>{const m=db.medicines.find(x=>x.id===Number(it.id));return !(m&&m.pharmacyId===pid)});
+    }
+    save();
+    if(created.length){
+      sb.from('profiles').update({phone:v.phone,...(v.deliveryType==='Delivery'?{address:v.address}:{})}).eq('id',u.id).then(()=>{},()=>{});
+    }
+    await refreshData();
+    if(failed)toast('Order problem: '+failed+(created.length?' (some orders were placed).':''),{duration:8000});
+    if(created.length){go('order-confirmation?'+created.map(shortOrderId).join(','));render();}
+    else btn.disabled=false;
+  }catch(err){toast('Order problem: '+sbMsg(err),{duration:8000});btn.disabled=false;}
+  finally{checkoutInFlight=false;releaseCheckoutLock();}
 }
 const _pharmacyOrders=pharmacyOrders;
 pharmacyOrders=function(){
@@ -2572,6 +2604,7 @@ document.addEventListener('click',e=>{
   if(!CONNECTED)return;
   const b=e.target.closest('[data-action]');if(!b)return;
   const a=b.dataset.action;
+  if(a==='retry-data'){e.stopImmediatePropagation();e.preventDefault();dataState.error='';const btn=b;if(btn){btn.disabled=true;btn.textContent='...'}refreshData().then(function(){render()},function(){render()});return;}
   if(a==='logout'){db.orders=[];db.users=[];return;}
   if(a==='cancel-order'){
     e.stopImmediatePropagation();e.preventDefault();
@@ -3074,7 +3107,30 @@ footer=function(){
 
 (async function startTiryaq(){
   if(CONNECTED){
+    if(!(db.medicines||[]).length&&!(db.pharmacies||[]).length){
+      shell(`<main class="content"><div class="container"><div class="panel"><div class="empty"><div class="emoji">⏳</div><b>${language==='ar'?'جاري تحميل ترياق...':'Loading Tiryaq...'}</b><p>${language==='ar'?'بنجيب أحدث أسعار الصيدليات.':'Fetching the latest pharmacy prices.'}</p></div></div></div></main>`);
+    }
     try{await refreshData();}catch(err){console.warn('[Tiryaq] Could not load data from Supabase:',err);}
   }
   render();
+  if(CONNECTED&&window.tiryaqAuth&&window.tiryaqAuth.onChange){
+    let hadSession=!!currentUser();
+    const loginRoute=/^(login|signup|pharmacy-login|pharmacy-signup|admin-login)$/;
+    window.tiryaqAuth.onChange(function(event,session){
+      if(event==='SIGNED_OUT'){
+        const wasSignedIn=hadSession||!!currentUser();
+        hadSession=false;
+        try{localStorage.removeItem('tiryaqSession')}catch(e){}
+        db.orders=[];db.users=[];
+        dataState.error='';
+        if(wasSignedIn&&!loginRoute.test(currentPage())){
+          toast(language==='ar'?'انتهت جلستك. سجّل دخول تاني.':'Your session has ended. Please log in again.',{duration:7000});
+          go('login');render();
+        }
+        return;
+      }
+      if(session&&session.user)hadSession=true;
+      if(event==='TOKEN_REFRESHED'){if(dataState.error&&/session has expired/i.test(dataState.error)){dataState.error='';render();}}
+    });
+  }
 })();
