@@ -1198,7 +1198,7 @@ function dashboard(){
     const toDeliver=orders.filter(o=>!['Completed','Rejected','Cancelled'].includes(o.status)).sort((a,b)=>flowRank.indexOf(a.status)-flowRank.indexOf(b.status));
     shell(`<div class="page-head"><div class="container"><h1>${escapeHtml(account.pharmacyName||account.name||'Your pharmacy')}</h1><p>Your orders, stock and listing in one place. <span class="verification-status status-verified">Verified</span></p></div></div>
       <main class="content"><div class="container dashboard-layout">
-      <aside class="side-nav"><h3>Workspace</h3><a class="active" href="#pharmacy-dashboard">Overview</a><a href="#inventory">Medicine inventory</a><a href="#add-medicine">Add medicine</a><a href="#pharmacy-orders">Orders</a><a href="#set-location">Location</a><a href="#pharmacy-profile">Pharmacy profile</a></aside>
+      <aside class="side-nav"><h3>Workspace</h3><a class="active" href="#pharmacy-dashboard">Overview</a><a href="#inventory">Medicine inventory</a><a href="#pharmacy-orders">Orders</a><a href="#set-location">Location</a><a href="#pharmacy-profile">Pharmacy profile</a></aside>
       <section>${hasLoc?'':`<div class="notice" style="margin-bottom:18px"><strong>Your location is not set</strong>Customers cannot see how far you are, so your pharmacy ranks last in nearby searches. <a class="btn btn-primary btn-small" href="#set-location" style="margin-left:8px">Add your location</a></div>`}<div class="stats">
       <div class="stat"><span>New orders</span><strong>${pending}</strong></div>
       <div class="stat"><span>Preparing</span><strong>${preparing}</strong></div>
@@ -1207,7 +1207,7 @@ function dashboard(){
       ${low.length?`<div class="notice" style="margin-bottom:18px"><strong>Low-stock alert</strong>${low.map(m=>escapeHtml(m.name)).join(', ')} — review your inventory.</div>`:''}
       <div class="panel"><div class="panel-head"><h2>Orders to deliver</h2><a href="#pharmacy-orders" class="btn btn-soft btn-small">Open orders</a></div>
       ${toDeliver.length?toDeliver.slice(0,6).map(orderRow).join(''):'<div class="empty">No orders waiting right now. New customer orders show up here.</div>'}</div>
-      <div class="panel"><div class="panel-head"><h2>Quick actions</h2></div><div class="inline-actions"><a class="btn btn-primary btn-small" href="#add-medicine">Add a medicine</a><a class="btn btn-soft btn-small" href="#inventory">Manage inventory</a><a class="btn btn-soft btn-small" href="#set-location">Set map location</a><a class="btn btn-outline btn-small" href="#pharmacy-profile">Edit pharmacy profile</a></div></div></section></div></main>`);
+      <div class="panel"><div class="panel-head"><h2>Quick actions</h2></div><div class="inline-actions"><a class="btn btn-primary btn-small" href="#inventory">Manage inventory</a><a class="btn btn-soft btn-small" href="#set-location">Set map location</a><a class="btn btn-outline btn-small" href="#pharmacy-profile">Edit pharmacy profile</a></div></div></section></div></main>`);
   }else{
     const orders=db.orders.filter(o=>o.email===u.email);
     const inProgress=orders.filter(o=>!['Completed','Rejected','Cancelled'].includes(o.status)).length;
@@ -1675,10 +1675,42 @@ function inventory(){
         <button type="button" class="btn btn-primary btn-small" id="importBulkMedicinesBtn">＋ Add uploaded medicines to inventory</button>
       </div>
     </div>
-    <div class="panel-head"><h2>Your medicines (${list.length})</h2><a class="btn btn-primary btn-small" href="#add-medicine">＋ Add medicine</a></div>
-    <div class="table-wrap"><table class="data-table"><thead><tr><th>Medicine</th><th>Price</th><th>Quantity</th><th>Stock status</th><th>Actions</th></tr></thead><tbody>${list.map(m=>`<tr><td><b>${escapeHtml(m.name)}</b><br><small>${escapeHtml(m.ingredient)} · ${escapeHtml(m.strength)} · ${escapeHtml(m.form)}</small></td><td>${money(m.price)}</td><td>${m.qty}</td><td><span class="status ${m.qty<=5?'warn':''}">${isExpired(m)?'Expired':!isSellableMedicine(m)?'No expiry date':m.qty<=5?'Low stock':m.qty?'Available':'Out of stock'}</span></td><td><button class="btn btn-soft btn-small" data-action="toggle-stock" data-id="${m.id}">${m.qty>0?'Mark out of stock':'Back in stock'}</button> <button class="btn btn-soft btn-small" data-action="edit-medicine" data-id="${m.id}">Edit</button> <button class="btn btn-outline btn-small" data-action="delete-medicine" data-id="${m.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No medicines yet. Upload a file or add your first listing.</td></tr>'}</tbody></table></div>
+    <div class="panel-head" style="gap:10px;flex-wrap:wrap;align-items:center">
+      <h2 style="margin:0">${language==='ar'?`أدويتك (${list.length})`:`Your medicines (${list.length})`}</h2>
+      <div class="inline-actions" style="gap:8px;align-items:center;margin-inline-start:auto;flex-wrap:wrap">
+        <input id="invSearch" type="search" autocomplete="off" aria-label="${language==='ar'?'ابحث في مخزونك':'Search your inventory'}" placeholder="${language==='ar'?'ابحث بالاسم أو المادة الفعالة':'Search by name or active ingredient'}" style="min-width:220px;padding:9px 11px;border:1px solid var(--line);border-radius:10px">
+        <button type="button" class="btn btn-outline btn-small" id="invSearchClear" hidden>${language==='ar'?'مسح':'Clear'}</button>
+        <span id="invCount" class="field-help" style="margin:0;font-weight:700" hidden></span>
+        <a class="btn btn-primary btn-small" href="#add-medicine">＋ Add medicine</a>
+      </div>
+    </div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Medicine</th><th>Price</th><th>Quantity</th><th>Stock status</th><th>Actions</th></tr></thead><tbody>${list.map(m=>`<tr data-search="${escapeAttr(normalizeSearch((m.name||'')+' '+(m.ingredient||'')))}"><td><b>${escapeHtml(m.name)}</b><br><small>${escapeHtml(m.ingredient)} · ${escapeHtml(m.strength)} · ${escapeHtml(m.form)}</small></td><td>${money(m.price)}</td><td>${m.qty}</td><td><span class="status ${m.qty<=5?'warn':''}">${isExpired(m)?'Expired':!isSellableMedicine(m)?'No expiry date':m.qty<=5?'Low stock':m.qty?'Available':'Out of stock'}</span></td><td><button class="btn btn-soft btn-small" data-action="toggle-stock" data-id="${m.id}">${m.qty>0?'Mark out of stock':'Back in stock'}</button> <button class="btn btn-soft btn-small" data-action="edit-medicine" data-id="${m.id}">Edit</button> <button class="btn btn-outline btn-small" data-action="delete-medicine" data-id="${m.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No medicines yet. Upload a file or add your first listing.</td></tr>'}</tbody></table></div>
+    <div id="invNoMatch" class="empty" hidden style="margin-top:14px"><div class="emoji">🔎</div><b>${language==='ar'?'مفيش دواء في مخزونك بالاسم ده':'No medicine in your inventory matches that'}</b><p>${language==='ar'?'جرّب اسم تاني أو امسح البحث.':'Try another name, or clear the search.'}</p></div>
   </div></main>`);
 
+  const invSearch=document.getElementById('invSearch');
+  if(invSearch){
+    const invRows=Array.from(document.querySelectorAll('#app tbody tr[data-search]'));
+    const invClear=document.getElementById('invSearchClear');
+    const invCount=document.getElementById('invCount');
+    const invEmpty=document.getElementById('invNoMatch');
+    if(!invRows.length){invSearch.style.display='none';if(invClear)invClear.style.display='none';}
+    const applyInvFilter=function(){
+      const q=normalizeSearch(invSearch.value);
+      let shown=0;
+      invRows.forEach(function(tr){
+        const hit=!q||String(tr.dataset.search||'').indexOf(q)>-1;
+        tr.style.display=hit?'':'none';
+        if(hit)shown++;
+      });
+      if(invClear)invClear.hidden=!q;
+      if(invCount){invCount.hidden=!q;invCount.textContent=language==='ar'?(shown+' من '+invRows.length):(shown+' of '+invRows.length);}
+      if(invEmpty)invEmpty.hidden=!(q&&shown===0);
+    };
+    invSearch.addEventListener('input',applyInvFilter);
+    if(invClear)invClear.addEventListener('click',function(){invSearch.value='';applyInvFilter();invSearch.focus();});
+    applyInvFilter();
+  }
   const fileInput=document.getElementById('bulkInventoryFileInput');
   const fileLabel=document.getElementById('bulkFileName');
   const textArea=document.getElementById('bulkInventoryText');
