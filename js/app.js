@@ -2198,7 +2198,9 @@ function orderCard(o){
     actions=`<div style="margin-top:12px;background:#f6faf8;border:1px solid var(--line);border-radius:12px;padding:12px">
       <b style="font-size:13px">Set the final price</b>
       <div class="price-row"><span>Items</span><strong>${money(subtotal)}</strong></div>
-      <div class="field" style="margin:8px 0"><label style="font-size:12px">Delivery fee (EGP)</label><input type="number" min="0" step="0.5" data-fee="${escapeAttr(o.id)}" value="${o.deliveryFee!=null?o.deliveryFee:0}" style="max-width:170px"></div>
+      ${o.deliveryType==='Pickup'
+        ?`<div class="notice" style="margin:8px 0;background:#eef7ff;border:1px solid #cfe3f5;color:#0b4a72">${tt('Pickup order, no delivery fee')}</div>`
+        :`<div class="field" style="margin:8px 0"><label style="font-size:12px">${tt('Delivery fee (EGP)')}</label><input type="number" min="0" step="0.5" data-fee="${escapeAttr(o.id)}" value="${o.deliveryFee!=null?o.deliveryFee:0}" style="max-width:170px"></div>`}
       <button class="btn btn-primary btn-small" data-action="order-price" data-order-id="${escapeAttr(o.id)}" data-subtotal="${subtotal}">Send price to customer</button></div>`;
   }else if(orderPriced(o)){
     const feeItem=(o.items||[]).find(i=>i.name==='Delivery fee');
@@ -2491,8 +2493,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
   if(!o)return toast('Order not found.');
   (async function(){try{
     if(a==='order-accept'){await updateOrderStatus(o,'Accepted');toast('Order accepted. Set the price next.');}
-    else if(a==='order-reject'){const sel=document.querySelector('[data-reject-reason="'+oid+'"]');const reason=((sel&&sel.value)||'').trim()||'Not available';await updateOrderStatus(o,'Rejected',CONNECTED?{}:{rejectReason:reason});if(CONNECTED){try{await sb.from('order_notifications').insert({order_id:o.uuid,message:'Order rejected: '+reason})}catch(e){}}else{o.rejectReason=reason;save()}toast('Order rejected.');}
-    else if(a==='order-price'){const feeEl=document.querySelector('[data-fee="'+oid+'"]');const fee=Number((feeEl&&feeEl.value)||0)||0;const sub=Number(b.dataset.subtotal)||0;const total=sub+fee;
+    else if(a==='order-reject'){const sel=document.querySelector('[data-reject-reason="'+oid+'"]');const reason=((sel&&sel.value)||'').trim()||'Not available';await updateOrderStatus(o,'Rejected',CONNECTED?{reject_reason:reason}:{rejectReason:reason});if(!CONNECTED){o.rejectReason=reason;save()}toast('Order rejected.');}
+    else if(a==='order-price'){const feeEl=document.querySelector('[data-fee="'+oid+'"]');const isPickup=o.deliveryType==='Pickup';const fee=isPickup?0:(Number((feeEl&&feeEl.value)||0)||0);const sub=Number(b.dataset.subtotal)||0;const total=sub+fee;
       if(CONNECTED){const r=await sb.rpc('set_order_price',{p_order_id:o.uuid,p_delivery_fee:fee});if(r.error)throw r.error;toast('Price sent: '+money((r.data&&r.data.total!=null)?r.data.total:total)+'.');}
       else{o.deliveryFee=fee;o.finalTotal=total;o.total=total;save();toast('Price sent: '+money(total)+'.');}}
     else if(a==='order-next'){const nx=b.dataset.next;await updateOrderStatus(o,nx);toast('Order moved to '+nx+'.');}
@@ -3487,7 +3489,9 @@ Object.assign(AR_TEXT,{
   "Stock changed for":"المخزون اتغير في",
   "listing(s), so those were left alone. Re-import them to set a new quantity.":"دواء، فسبتهم زي ما هم. استوردهم تاني لو عايز تحط كمية جديدة.",
   "Inventory changed. Your form was left as it is.":"المخزون اتغير. الفورم اللي بتكتبه زي ما هو.",
-  "Enter the quantity you actually have.":"اكتب الكمية اللي عندك فعلاً."
+  "Enter the quantity you actually have.":"اكتب الكمية اللي عندك فعلاً.",
+  "Pickup order, no delivery fee":"طلب استلام من الصيدلية، مفيش تكلفة توصيل.",
+  "Delivery fee (EGP)":"تكلفة التوصيل (جنيه)"
 });
 AR_RULES.push(
   [new RegExp("^(\\d+) rows read from (.+)$"),"$1 صف اتقرأ من $2"],
