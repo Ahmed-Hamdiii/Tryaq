@@ -36,12 +36,25 @@
       client.auth.signInWithPassword({ email, password }),
     signOut: () => client.auth.signOut(),
     getSession: () => client.auth.getSession(),
-    getProfile: async (userId) =>
-      client
+    getProfile: async (userId) => {
+      if (!userId) return { data: null, error: null };
+      const columns = "id, full_name, role, phone, address, has_chronic_condition";
+      const result = await client
         .from("profiles")
-        .select("id, full_name, role")
+        .select(columns)
         .eq("id", userId)
-        .maybeSingle(),
+        .maybeSingle();
+      // Older projects may not have every column yet: fall back to the core set
+      // so a missing column can never stop a sign-in.
+      if (result.error && /42703|does not exist/i.test(result.error.message || "")) {
+        return client
+          .from("profiles")
+          .select("id, full_name, role")
+          .eq("id", userId)
+          .maybeSingle();
+      }
+      return result;
+    },
     updateCustomerProfile: (userId, values) =>
       client.from("profiles").update(values).eq("id", userId).select().single(),
     onChange: (callback) => client.auth.onAuthStateChange(callback),
