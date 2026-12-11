@@ -510,7 +510,7 @@ function arNode(node){
 }
 function applyArabic(root){
   if(language!=='ar'||!root)return;
-  if(root.nodeType===3){arNode(root);return;}
+  if(root.nodeType===3){const p0=root.parentElement;const t0=p0?(p0.tagName||'').toUpperCase():'';if(t0==='SCRIPT'||t0==='STYLE')return;arNode(root);return;}
   if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
   const tag=(root.tagName||'').toUpperCase();
   if(tag==='SCRIPT'||tag==='STYLE')return;
@@ -1197,7 +1197,7 @@ function orderRow(o){
     <div style="text-align:right">
       <b>${money(o.total)}</b>
       <div style="margin-top:7px"><span class="status ${['Rejected','Cancelled'].includes(o.status)?'gray':o.status==='Pending'?'warn':''}">${escapeHtml(o.status)}</span></div>
-      ${isCustomerOrder?`<div class="inline-actions" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-soft btn-small" data-action="reorder" data-order-id="${escapeAttr(o.id)}">${language==='ar'?'اطلب تاني':'Order again'}</button></div>`:''}
+      ${isCustomerOrder?`<div class="inline-actions" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-soft btn-small" data-action="reorder" data-order-id="${escapeAttr(o.id)}">${language==='ar'?'اطلب تاني':'Order again'}</button><a class="btn btn-outline btn-small" href="#receipt?${encodeURIComponent(o.id)}">${escapeHtml(tt('Receipt'))}</a></div>`:''}
       ${cancellable?`<div class="inline-actions" style="justify-content:flex-end;margin-top:10px">
         ${modifiable?`<button type="button" class="btn btn-soft btn-small" data-action="edit-order" data-order-id="${escapeAttr(o.id)}">Edit order</button>`:''}
         <button type="button" class="btn btn-outline btn-small" data-action="cancel-order" data-order-id="${escapeAttr(o.id)}">Cancel order</button>
@@ -1721,7 +1721,7 @@ function orderCard(o){
       <button class="btn btn-soft btn-small" data-action="order-sub" data-order-id="${escapeAttr(o.id)}">Send offer</button>
     </div></details>`:'';
   return `<div class="panel" style="margin-bottom:14px">
-    <div class="panel-head" style="flex-wrap:wrap;gap:10px"><h2 style="margin:0;font-size:17px">#${escapeHtml(o.id)} · ${escapeHtml(o.customer||'Customer')}</h2><span class="status ${o.status==='Pending'?'warn':['Rejected','Cancelled'].includes(o.status)?'gray':''}">${escapeHtml(o.status)}</span></div>
+    <div class="panel-head" style="flex-wrap:wrap;gap:10px"><h2 style="margin:0;font-size:17px">#${escapeHtml(o.id)} · ${escapeHtml(o.customer||'Customer')}</h2><span class="status ${o.status==='Pending'?'warn':['Rejected','Cancelled'].includes(o.status)?'gray':''}">${escapeHtml(o.status)}</span><a class="btn btn-soft btn-small" href="#receipt?${encodeURIComponent(o.id)}">${escapeHtml(tt('Receipt'))}</a></div>
     <p style="font-size:13px;color:var(--muted);margin:4px 0 10px">${escapeHtml(o.phone||'—')}${o.phone?` · <a href="tel:${escapeAttr(o.phone)}">call</a>`:''} · ${escapeHtml(o.deliveryType||'Delivery')}</p>
     <p style="font-size:13px;margin:0 0 10px"><b>Address:</b> ${escapeHtml(o.address||'Pickup at the pharmacy')}</p>
     ${items}
@@ -2231,7 +2231,7 @@ function bindPharmacyAvailability(){
     }catch(err){console.error(err);toast(explain(err))}
   });
 }
-function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='set-location')setLocationPage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else home();if(language==='ar'){ensureArabicCSS();applyArabic(document.body)}startArabicObserver();window.scrollTo(0,0)}
+function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='set-location')setLocationPage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else if(page==='receipt')receiptPage(param);else if(page==='about')aboutPage();else home();if(language==='ar'){ensureArabicCSS();applyArabic(document.body)}startArabicObserver();window.scrollTo(0,0)}
 window.addEventListener('hashchange',render);
 /* ===================================================================
  * TIRYAQ SUPABASE LAYER
@@ -2626,6 +2626,426 @@ if(CONNECTED){
   new MutationObserver(()=>{document.querySelectorAll('[data-action="edit-order"]').forEach(x=>x.remove())})
     .observe(document.getElementById('app'),{childList:true,subtree:true});
 }
+
+/* ===================================================================
+ * RECEIPT, EXCEL IMPORT / CSV EXPORT, ABOUT PAGE, AND THE
+ * SAME-INGREDIENT WARNING AT CHECKOUT
+ * Added 11 December 2026. Everything here builds on the functions above.
+ * The order flow, the stock checks, the pharmacy verification, the PDF
+ * import and the existing pages are left as they were.
+ * =================================================================== */
+
+/* ---- Arabic for the new screens, in the same dictionary the app uses ---- */
+Object.assign(AR_TEXT,{
+  "About Tiryaq":"عن ترياق",
+  "What Tiryaq is":"إيه هو ترياق",
+  "For customers":"للعملاء",
+  "Safety first":"السلامة أولًا",
+  "Search for your medicine":"ابحث عن دوائك",
+  "Compare nearby pharmacies":"قارن بين الصيدليات القريبة",
+  "Place the order":"اطلب الدوا",
+  "Follow the order":"تابع الطلب",
+  "Register your pharmacy":"سجّل صيدليتك",
+  "Get verified":"خد التوثيق",
+  "Upload your inventory":"ارفع مخزونك",
+  "Accept and price orders":"اقبل الطلبات وحدد السعر",
+  "Find a medicine in the pharmacies near you, compare the price, and order it from the pharmacy you pick.":"لاقي الدوا في الصيدليات اللي جنبك، قارن السعر، واطلبه من الصيدلية اللي تختارها.",
+  "Tiryaq is a website that helps you find a medicine in the pharmacies near you and compare its price before you order it.":"ترياق موقع بيساعدك تلاقي الدوا في الصيدليات اللي حواليك وتقارن سعره قبل ما تطلبه.",
+  "You search, you see which pharmacy has the medicine in stock and what it costs, and you order from the pharmacy you pick. The pharmacy confirms the final price with the delivery fee, then sends the order to you or keeps it ready for you to pick up.":"بتدور، وبتشوف أنهي صيدلية عندها الدوا وسعره كام، وبعدها بتطلب من الصيدلية اللي تختارها. الصيدلية بتأكد السعر النهائي مع تكلفة التوصيل، وبعدين تبعتهولك أو تجهزه تستلمه.",
+  "Tiryaq does not sell medicine and does not keep any stock. The pharmacy you choose prepares and hands over the order, and payment is made in cash when the order arrives or at the pharmacy when you pick it up.":"ترياق مش بيبيع دوا ومش بيخزن دوا. الصيدلية اللي تختارها هي اللي بتجهز الطلب وتسلمه، والدفع كاش لما الطلب يوصل أو في الصيدلية لما تستلم.",
+  "Search by medicine name, active ingredient, or the symptom you have.":"دور باسم الدوا أو المادة الفعالة أو العرض اللي عندك.",
+  "See which nearby pharmacy has it, its price, and how far it is.":"شوف أنهي صيدلية قريبة عندها الدوا، وسعره، وتبعد قد إيه.",
+  "Add it to your cart, choose delivery or pickup, and place the order. You can also send a photo of your prescription and the pharmacy replies with a price.":"ضيفه للسلة، اختار توصيل أو استلام، وأكد الطلب. وكمان تقدر تبعت صورة الروشتة والصيدلية ترد عليك بالسعر.",
+  "The pharmacy accepts and sets the final price. You follow the order until it arrives.":"الصيدلية بتقبل الطلب وتحدد السعر النهائي. وتقدر تتابع الطلب لحد ما يوصل.",
+  "Create a pharmacy account with your pharmacy name, address, license number and the responsible pharmacist.":"اعمل حساب صيدلية باسم الصيدلية والعنوان ورقم الترخيص والصيدلي المسؤول.",
+  "An administrator checks the license before your pharmacy appears to customers.":"المسؤول بيراجع الترخيص قبل ما صيدليتك تظهر للعملاء.",
+  "Upload your medicine list from a CSV, Excel or PDF price list, or add medicines one by one. Set the quantity and the expiry date for each one.":"ارفع قايمة أدويتك من ملف CSV أو إكسل أو PDF، أو ضيف الأدوية واحد واحد. وحدد الكمية وتاريخ الصلاحية لكل دوا.",
+  "Accept the order, set the delivery fee, and move it through preparing, ready and completed.":"اقبل الطلب، حدد تكلفة التوصيل، وحرّكه من جاري التحضير لجاهز للتسليم لتم التسليم.",
+  "Do not take any medicine without asking a doctor or a pharmacist first.":"ماتاخدش أي دوا من غير ما تسأل دكتور أو صيدلي الأول.",
+  "Tiryaq shows what pharmacies list: whether a medicine is available and what it costs. It does not give medical advice, diagnosis or dose instructions.":"ترياق بيعرض اللي الصيدليات كتبته: الدوا متوفر ولا لأ وسعره كام. وهو مش بيدي نصيحة طبية ولا تشخيص ولا جرعات.",
+  "Medicines that need a prescription are only supplied with a valid prescription.":"الأدوية اللي محتاجة روشتة مش بتتصرف غير بروشتة سارية.",
+  "In an emergency, call your local emergency number or go to the nearest hospital.":"في حالة الطوارئ اتصل برقم الطوارئ في بلدك أو روح أقرب مستشفى.",
+  "Prices and availability are entered by pharmacies and can change. The price the pharmacy confirms when it accepts your order is the final one.":"الأسعار والتوفر بتكتبهم الصيدليات وبيتغيروا. السعر اللي الصيدلية تأكده لما تقبل الطلب هو السعر النهائي.",
+  "Order receipt":"فاتورة الطلب",
+  "Receipt":"الفاتورة",
+  "Print receipt":"اطبع الفاتورة",
+  "Print it or keep it for your records.":"اطبعها أو احتفظ بيها عندك.",
+  "Back to orders":"رجوع للطلبات",
+  "Customer":"العميل",
+  "Delivery address":"عنوان التوصيل",
+  "Item":"الصنف",
+  "Qty":"الكمية",
+  "Unit price":"سعر الوحدة",
+  "Line total":"إجمالي الصنف",
+  "Delivery fee":"تكلفة التوصيل",
+  "Total":"الإجمالي",
+  "Payment method":"طريقة الدفع",
+  "No items on this order.":"مفيش أصناف في الطلب ده.",
+  "Payment is made on delivery or at the pharmacy.":"الدفع بيتم عند الاستلام أو في الصيدلية.",
+  "Deliver to my address":"توصيل على عنواني",
+  "Pick up from the pharmacy":"استلام من الصيدلية",
+  "That order is not available for your account.":"الطلب ده مش متاح لحسابك.",
+  "Export inventory CSV":"نزّل المخزون CSV",
+  "You can also pick an Excel file (.xlsx or .xls) from the same button. Tiryaq reads the first sheet and fills the table below so you can check it before adding.":"وكمان تقدر تختار ملف إكسل (.xlsx أو .xls) من نفس الزرار. ترياق بيقرا أول شيت وبيحط الصفوف في الجدول تحت عشان تراجعها قبل ما تضيفها.",
+  "There are no medicines in your inventory to export yet.":"لسه مفيش أدوية في مخزونك تتنزّل.",
+  "Inventory exported as a CSV file.":"تم تنزيل المخزون كملف CSV.",
+  "Could not read that Excel file.":"مش قادر أقرا ملف الإكسل ده.",
+  "That workbook has no sheets.":"الملف ده مفيهوش شيتات.",
+  "No medicine rows were found in that sheet. Check that it has name, price and quantity columns.":"مفيش صفوف أدوية في الشيت ده. اتأكد إن فيه أعمدة الاسم والسعر والكمية.",
+  "rows read":"صف اتقرأ",
+  "Could not load the Excel reader. Check your internet connection and try again.":"مش قادر أحمّل قارئ الإكسل. اتأكد من الإنترنت وجرب تاني.",
+  "Same active ingredient in your cart":"نفس المادة الفعالة في سلتك",
+  "Two or more items in your cart have the same active ingredient. Taking them together can give you more of the same medicine than you expect.":"فيه أكتر من صنف في سلتك بنفس المادة الفعالة. لو خدتهم مع بعض ممكن تاخد كمية أكبر من نفس الدوا من اللي متوقع.",
+  "This is a warning only. Ask a doctor or pharmacist before you take medicines together.":"ده تحذير بس. اسأل دكتور أو صيدلي قبل ما تاخد أدوية مع بعض.",
+  "I have read this warning and want to continue":"قريت التحذير ده وعايز أكمل",
+  "Please tick the box to confirm you have read the same-ingredient warning.":"علّم على المربع عشان تأكد إنك قريت تحذير نفس المادة الفعالة.",
+  "Cash on Delivery":"الدفع عند الاستلام",
+  "Pay at Pharmacy":"الدفع في الصيدلية"
+});
+AR_RULES.push(
+  [new RegExp("^(\\d+) rows read from (.+)$"),"$1 صف اتقرأ من $2"],
+  [new RegExp("^Order #(.+)$"),"طلب #$1"]
+);
+
+function tt(en){if(language!=='ar')return en;const out=arLookup(en);return out!=null?out:en}
+function csvCell(v){const s=String(v==null?'':v);return /[\",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function downloadTextFile(filename,text,type){
+  const blob=new Blob([text],{type:type||'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ---------------------------------------------------------------
+ * 1. PRINTABLE ORDER RECEIPT
+ * --------------------------------------------------------------- */
+function orderDeliveryFee(o){
+  const feeItem=(o.items||[]).find(function(i){return i.name==='Delivery fee'});
+  const fee=o.deliveryFee!=null?Number(o.deliveryFee):(feeItem?(Number(feeItem.price)||0)*(Number(feeItem.qty)||1):0);
+  return Number.isFinite(fee)?fee:0;
+}
+function orderForCurrentUser(id){
+  const u=currentUser();
+  if(!u)return null;
+  const o=(db.orders||[]).find(function(x){return String(x.id)===String(id)||String(x.uuid)===String(id)});
+  if(!o)return null;
+  if(u.type==='admin')return o;
+  if(u.type==='pharmacy')return normText(o.pharmacy)===normText(u.pharmacyName)?o:null;
+  if(!u.email)return null;
+  return normText(o.email)===normText(u.email)?o:null;
+}
+function pharmacyDetailsFor(name){
+  const p=(db.pharmacies||[]).find(function(x){return normText(x.name)===normText(name)});
+  const acc=(db.users||[]).find(function(u){return u&&u.type==='pharmacy'&&normText(u.pharmacyName)===normText(name)});
+  return {name:name||'Pharmacy',address:(p&&p.address)||(acc&&acc.address)||'',phone:(acc&&acc.phone)||''};
+}
+let printCssDone=false;
+function ensurePrintCSS(){
+  if(printCssDone||document.getElementById('tiryaqPrintCSS')){printCssDone=true;return}
+  printCssDone=true;
+  const st=document.createElement('style');
+  st.id='tiryaqPrintCSS';
+  st.textContent='.receipt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}'+
+    '.receipt-brand{display:flex;align-items:center;gap:10px}'+
+    '.receipt-brand b{display:block;font-size:18px;color:var(--navy)}'+
+    '.receipt-brand span{font-size:12px;font-weight:700;color:var(--muted)}'+
+    '.receipt-meta{text-align:end;font-size:12px;color:var(--muted)}'+
+    '.receipt-meta b{display:block;font-size:15px;color:var(--navy)}'+
+    '.receipt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:4px 0 18px}'+
+    '.receipt-grid h4{margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8194a0}'+
+    '.receipt-grid p{margin:0;font-size:13px;line-height:1.7;color:#476174;word-break:break-word}'+
+    '.receipt-table{min-width:0}'+
+    '.receipt-totals{margin-top:14px;max-width:340px;margin-inline-start:auto}'+
+    '.receipt-totals .price-row{padding:6px 0;font-size:13px}'+
+    '.receipt-totals .price-row.total{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-size:15px}'+
+    '.receipt-foot{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}'+
+    '.receipt-note{margin:10px 0 0;font-size:11px;color:var(--muted)}'+
+    '@media(max-width:700px){.receipt-grid{grid-template-columns:1fr;gap:12px}}'+
+    '@media print{'+
+    'body{background:#fff!important;padding-bottom:0!important}'+
+    '.navbar,.footer2,.mtabs,.toast,.no-print{display:none!important}'+
+    '.page-head{background:none!important;padding:0!important}'+
+    '.content{padding:0!important}'+
+    '.container{width:100%!important;max-width:none!important;margin:0!important}'+
+    '.receipt-card{box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important}'+
+    '.table-wrap{overflow:visible!important;border:0!important}'+
+    '.data-table{min-width:0!important}'+
+    '.data-table th{background:#f4f7f8!important;color:#5c7180!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '.receipt-totals .price-row.total{border-color:#bbb!important}'+
+    'a[href]:after{content:none!important}'+
+    '@page{margin:14mm}'+
+    '}';
+  document.head.appendChild(st);
+}
+function receiptPage(param){
+  const u=currentUser();
+  if(!u){go('login');return}
+  const o=orderForCurrentUser(decodeURIComponent(param||''));
+  if(!o){toast(tt('That order is not available for your account.'));go(u.type==='pharmacy'?'pharmacy-orders':'orders');return}
+  ensurePrintCSS();
+  const ph=pharmacyDetailsFor(o.pharmacy);
+  const fee=orderDeliveryFee(o);
+  const subtotal=orderSubtotal(o);
+  const total=Number(o.total)||0;
+  const method=o.deliveryType==='Pickup'?tt('Pick up from the pharmacy'):tt('Deliver to my address');
+  const lines=(o.items||[]).filter(function(i){return i.name!=='Delivery fee'}).map(function(i){
+    const qty=Number(i.qty)||0,unit=Number(i.price)||0;
+    return `<tr><td>${escapeHtml(i.name)}</td><td>${qty}</td><td>${money(unit)}</td><td>${money(unit*qty)}</td></tr>`;
+  }).join('');
+  shell(`<div class="page-head no-print"><div class="container"><h1>${escapeHtml(tt('Order receipt'))}</h1><p>${escapeHtml(tt('Print it or keep it for your records.'))}</p></div></div>
+  <main class="content"><div class="container">
+    <div class="inline-actions no-print" style="margin-bottom:16px">
+      <button type="button" class="btn btn-primary btn-small" id="printReceiptBtn">🖨 ${escapeHtml(tt('Print receipt'))}</button>
+      <a class="btn btn-outline btn-small" href="${u.type==='pharmacy'?'#pharmacy-orders':'#orders'}">${escapeHtml(tt('Back to orders'))}</a>
+    </div>
+    <section class="panel receipt-card">
+      <div class="receipt-head">
+        <div class="receipt-brand">${logoMark()}<span>${escapeHtml(tt('Order receipt'))}</span></div>
+        <div class="receipt-meta"><b>#${escapeHtml(o.id)}</b><span>${escapeHtml(o.date||'')}</span></div>
+      </div>
+      <hr class="divider">
+      <div class="receipt-grid">
+        <div><h4>${escapeHtml(tt('Pharmacy'))}</h4><p><b>${escapeHtml(ph.name)}</b>${ph.address?`<br>${escapeHtml(ph.address)}`:''}${ph.phone?`<br><span dir="ltr" style="unicode-bidi:isolate">${escapeHtml(ph.phone)}</span>`:''}</p></div>
+        <div><h4>${escapeHtml(tt('Customer'))}</h4><p><b>${escapeHtml(o.customer||'')}</b>${o.phone?`<br><span dir="ltr" style="unicode-bidi:isolate">${escapeHtml(o.phone)}</span>`:''}<br>${escapeHtml(method)}</p></div>
+        <div><h4>${escapeHtml(tt('Delivery address'))}</h4><p>${escapeHtml(o.address||tt('Pick up from the pharmacy'))}</p></div>
+      </div>
+      <div class="table-wrap" style="border:0">
+        <table class="data-table receipt-table"><thead><tr><th>${escapeHtml(tt('Item'))}</th><th>${escapeHtml(tt('Qty'))}</th><th>${escapeHtml(tt('Unit price'))}</th><th>${escapeHtml(tt('Line total'))}</th></tr></thead>
+        <tbody>${lines||`<tr><td colspan="4">${escapeHtml(tt('No items on this order.'))}</td></tr>`}</tbody></table>
+      </div>
+      <div class="receipt-totals">
+        <div class="price-row"><span>${escapeHtml(tt('Items total'))}</span><strong>${money(subtotal)}</strong></div>
+        ${fee?`<div class="price-row"><span>${escapeHtml(tt('Delivery fee'))}</span><strong>${money(fee)}</strong></div>`:''}
+        <div class="price-row total"><span>${escapeHtml(tt('Total'))}</span><strong>${money(total)}</strong></div>
+      </div>
+      <div class="receipt-foot">
+        <span class="status ${['Rejected','Cancelled'].includes(o.status)?'gray':o.status==='Pending'?'warn':''}">${escapeHtml(o.status)}</span>
+        <span>${escapeHtml(tt('Payment method'))}: <b>${escapeHtml(tt(o.payment||'Cash on Delivery'))}</b></span>
+      </div>
+      <p class="receipt-note">${escapeHtml(tt('Payment is made on delivery or at the pharmacy.'))}</p>
+    </section>
+  </div></main>`);
+  const printBtn=document.getElementById('printReceiptBtn');
+  if(printBtn)printBtn.addEventListener('click',function(){window.print()});
+}
+
+/* ---------------------------------------------------------------
+ * 2. ABOUT PAGE
+ * --------------------------------------------------------------- */
+function aboutPage(){
+  const customerSteps=[
+    [tt('Search for your medicine'),tt('Search by medicine name, active ingredient, or the symptom you have.')],
+    [tt('Compare nearby pharmacies'),tt('See which nearby pharmacy has it, its price, and how far it is.')],
+    [tt('Place the order'),tt('Add it to your cart, choose delivery or pickup, and place the order. You can also send a photo of your prescription and the pharmacy replies with a price.')],
+    [tt('Follow the order'),tt('The pharmacy accepts and sets the final price. You follow the order until it arrives.')]
+  ];
+  const pharmacySteps=[
+    [tt('Register your pharmacy'),tt('Create a pharmacy account with your pharmacy name, address, license number and the responsible pharmacist.')],
+    [tt('Get verified'),tt('An administrator checks the license before your pharmacy appears to customers.')],
+    [tt('Upload your inventory'),tt('Upload your medicine list from a CSV, Excel or PDF price list, or add medicines one by one. Set the quantity and the expiry date for each one.')],
+    [tt('Accept and price orders'),tt('Accept the order, set the delivery fee, and move it through preparing, ready and completed.')]
+  ];
+  const safety=[
+    tt('Do not take any medicine without asking a doctor or a pharmacist first.'),
+    tt('Tiryaq shows what pharmacies list: whether a medicine is available and what it costs. It does not give medical advice, diagnosis or dose instructions.'),
+    tt('Medicines that need a prescription are only supplied with a valid prescription.'),
+    tt('In an emergency, call your local emergency number or go to the nearest hospital.'),
+    tt('Prices and availability are entered by pharmacies and can change. The price the pharmacy confirms when it accepts your order is the final one.')
+  ];
+  const cards=function(list){
+    return `<div class="steps" style="margin-top:6px">${list.map(function(s,i){
+      return `<article class="step-card"><div class="step-number">${i+1}</div><h3>${escapeHtml(s[0])}</h3><p>${escapeHtml(s[1])}</p></article>`;
+    }).join('')}</div>`;
+  };
+  shell(`<div class="page-head"><div class="container"><span class="eyebrow"><i></i> ${escapeHtml(tt('About Tiryaq'))}</span><h1>${escapeHtml(tt('What Tiryaq is'))}</h1><p>${escapeHtml(tt('Find a medicine in the pharmacies near you, compare the price, and order it from the pharmacy you pick.'))}</p></div></div>
+  <main class="content"><div class="container">
+    <section class="panel" style="margin-bottom:18px">
+      <h2>${escapeHtml(tt('What Tiryaq is'))}</h2>
+      <p style="font-size:14px;line-height:1.85;color:#476174">${escapeHtml(tt('Tiryaq is a website that helps you find a medicine in the pharmacies near you and compare its price before you order it.'))}</p>
+      <p style="font-size:14px;line-height:1.85;color:#476174">${escapeHtml(tt('You search, you see which pharmacy has the medicine in stock and what it costs, and you order from the pharmacy you pick. The pharmacy confirms the final price with the delivery fee, then sends the order to you or keeps it ready for you to pick up.'))}</p>
+      <p style="font-size:14px;line-height:1.85;color:#476174;margin-bottom:0">${escapeHtml(tt('Tiryaq does not sell medicine and does not keep any stock. The pharmacy you choose prepares and hands over the order, and payment is made in cash when the order arrives or at the pharmacy when you pick it up.'))}</p>
+    </section>
+    <section class="panel" style="margin-bottom:18px">
+      <h2>${escapeHtml(tt('For customers'))}</h2>
+      ${cards(customerSteps)}
+    </section>
+    <section class="panel" style="margin-bottom:18px">
+      <h2>${escapeHtml(tt('For pharmacies'))}</h2>
+      ${cards(pharmacySteps)}
+    </section>
+    <section class="panel">
+      <h2>${escapeHtml(tt('Safety first'))}</h2>
+      <ul style="margin:0;padding-inline-start:20px;font-size:14px;line-height:1.9;color:#476174">${safety.map(function(s){return `<li style="margin-bottom:8px">${escapeHtml(s)}</li>`}).join('')}</ul>
+    </section>
+  </div></main>`);
+}
+
+/* ---------------------------------------------------------------
+ * 3. EXCEL IMPORT AND CSV EXPORT FOR THE PHARMACY INVENTORY
+ * --------------------------------------------------------------- */
+let xlsxPromise=null;
+function loadXlsx(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  if(xlsxPromise)return xlsxPromise;
+  const urls=['https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
+  xlsxPromise=new Promise(function(resolve,reject){
+    let i=0;
+    const next=function(){
+      if(i>=urls.length){reject(new Error(tt('Could not load the Excel reader. Check your internet connection and try again.')));return}
+      const s=document.createElement('script');
+      s.src=urls[i++];
+      s.onload=function(){if(window.XLSX)resolve(window.XLSX);else next()};
+      s.onerror=function(){next()};
+      document.head.appendChild(s);
+    };
+    next();
+  });
+  return xlsxPromise;
+}
+function exportPharmacyInventoryCsv(u){
+  const mine=(db.medicines||[]).filter(function(m){return normText(m.pharmacy)===normText(u.pharmacyName)});
+  if(!mine.length){toast(tt('There are no medicines in your inventory to export yet.'));return}
+  const head='name,ingredient,strength,form,price,qty,expiry,description';
+  const rows=mine.map(function(m){
+    return [m.name,m.ingredient||'',m.strength||'',m.form||'',Number(m.price),Number(m.qty),m.expiry||'',m.description||''].map(csvCell).join(',');
+  });
+  downloadTextFile('tiryaq-inventory-'+new Date().toISOString().slice(0,10)+'.csv',[head].concat(rows).join('\r\n'));
+  toast(tt('Inventory exported as a CSV file.'));
+}
+const _inventoryBase=inventory;
+inventory=function(){
+  _inventoryBase();
+  const u=requireVerifiedPharmacy();
+  if(!u)return;
+  const fileInput=document.getElementById('bulkInventoryFileInput');
+  const textArea=document.getElementById('bulkInventoryText');
+  if(!fileInput||!textArea)return;
+  const fileLabel=document.getElementById('bulkFileName');
+
+  /* the same button now takes Excel files too, and one handler reads them all */
+  fileInput.setAttribute('accept','.csv,.txt,.json,.xlsx,.xls,text/csv,text/plain,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel');
+  const input=fileInput.cloneNode(true);
+  fileInput.replaceWith(input);
+  const controls=input.closest('.bulk-upload-controls');
+  if(controls&&!document.getElementById('excelImportHint')){
+    const hint=document.createElement('p');
+    hint.id='excelImportHint';
+    hint.style.cssText='font-size:12px;color:var(--muted);margin:8px 0 0';
+    hint.textContent=tt('You can also pick an Excel file (.xlsx or .xls) from the same button. Tiryaq reads the first sheet and fills the table below so you can check it before adding.');
+    controls.insertAdjacentElement('afterend',hint);
+  }
+  input.addEventListener('change',async function(e){
+    const file=e.target.files&&e.target.files[0];
+    if(!file)return;
+    if(fileLabel)fileLabel.textContent=file.name;
+    if(!/\.(xlsx|xls)$/i.test(file.name)){
+      const reader=new FileReader();
+      reader.onload=function(){
+        textArea.value=String(reader.result||'');
+        textArea.dispatchEvent(new Event('input'));
+      };
+      reader.readAsText(file);
+      return;
+    }
+    input.disabled=true;
+    try{
+      const XLSX=await loadXlsx();
+      const buffer=await file.arrayBuffer();
+      const wb=XLSX.read(new Uint8Array(buffer),{type:'array'});
+      let csv='',rows=[],sheetName='';
+      for(const name of (wb.SheetNames||[])){
+        const sheetCsv=XLSX.utils.sheet_to_csv(wb.Sheets[name],{blankrows:false});
+        const parsed=parseBulkMedicinesText(sheetCsv);
+        if(parsed.length){csv=sheetCsv;rows=parsed;sheetName=name;break}
+      }
+      if(!rows.length)throw new Error(tt('No medicine rows were found in that sheet. Check that it has name, price and quantity columns.'));
+      textArea.value=csv;
+      textArea.dispatchEvent(new Event('input'));
+      if(fileLabel)fileLabel.textContent=file.name+' · '+rows.length+' '+tt('rows read');
+      toast(rows.length+' '+tt('rows read')+' — '+file.name+(sheetName?` (${sheetName})`:''));
+    }catch(err){
+      xlsxPromise=null;
+      console.warn('[Tiryaq] Excel import:',err);
+      toast((err&&err.message)||tt('Could not read that Excel file.'),{duration:8000});
+      if(fileLabel)fileLabel.textContent=file.name;
+    }
+    input.disabled=false;
+  });
+
+  /* export the current inventory with the same columns the import reads */
+  const dlBtn=document.getElementById('downloadSampleCsvBtn');
+  if(dlBtn&&!document.getElementById('exportInventoryCsvBtn')){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='btn btn-outline btn-small';
+    btn.id='exportInventoryCsvBtn';
+    btn.textContent='⬇ '+tt('Export inventory CSV');
+    btn.addEventListener('click',function(){exportPharmacyInventoryCsv(u)});
+    dlBtn.insertAdjacentElement('afterend',btn);
+  }
+};
+
+/* ---------------------------------------------------------------
+ * 4. SAME-ACTIVE-INGREDIENT WARNING AT CHECKOUT
+ * --------------------------------------------------------------- */
+function cartIngredientGroups(){
+  const map=new Map();
+  (db.cart||[]).forEach(function(it){
+    const med=(db.medicines||[]).find(function(m){return Number(m.id)===Number(it.id)});
+    const raw=med&&med.ingredient?String(med.ingredient).trim():'';
+    const key=normText(raw);
+    if(!key||key==='general')return;
+    if(!map.has(key))map.set(key,{ingredient:raw,items:[]});
+    map.get(key).items.push({name:it.name,qty:Number(it.qty)||1});
+  });
+  return [...map.values()].filter(function(g){return g.items.length>1});
+}
+const _cartPageBase=cartPage;
+cartPage=function(){
+  _cartPageBase();
+  const form=document.getElementById('checkoutForm');
+  if(!form||!(db.cart||[]).length)return;
+  const groups=cartIngredientGroups();
+  if(!groups.length)return;
+  const joiner=language==='ar'?'، ':', ';
+  const box=document.createElement('div');
+  box.className='notice';
+  box.id='ingredientWarning';
+  box.style.cssText='margin:0 0 16px;background:#fff8e7;border:1px solid #f2dfaa;color:#745b22';
+  box.innerHTML='<strong style="display:block;margin-bottom:6px">⚠️ '+escapeHtml(tt('Same active ingredient in your cart'))+'</strong>'+
+    '<p style="margin:0 0 8px">'+escapeHtml(tt('Two or more items in your cart have the same active ingredient. Taking them together can give you more of the same medicine than you expect.'))+'</p>'+
+    '<ul style="margin:0 0 10px;padding-inline-start:18px">'+groups.map(function(g){
+      return '<li style="margin-bottom:4px"><b>'+escapeHtml(g.ingredient)+'</b>: '+g.items.map(function(it){return escapeHtml(it.name)+' × '+it.qty}).join(joiner)+'</li>';
+    }).join('')+'</ul>'+
+    '<p style="margin:0 0 10px">'+escapeHtml(tt('This is a warning only. Ask a doctor or pharmacist before you take medicines together.'))+'</p>'+
+    '<label class="checkline" style="margin:0;color:#745b22"><input type="checkbox" id="ingredientAck"> '+escapeHtml(tt('I have read this warning and want to continue'))+'</label>';
+  form.parentElement.insertBefore(box,form);
+  const ack=box.querySelector('#ingredientAck');
+  const submitBtn=form.querySelector('button.btn-primary');
+  const lockBtn=function(locked){if(!submitBtn)return;submitBtn.disabled=locked;submitBtn.style.opacity=locked?'.5':'';submitBtn.style.cursor=locked?'not-allowed':''};
+  lockBtn(true);
+  ack.addEventListener('change',function(){lockBtn(!ack.checked)});
+};
+document.addEventListener('submit',function(e){
+  const f=e.target;
+  if(!f||f.id!=='checkoutForm')return;
+  if(!document.getElementById('ingredientWarning'))return;
+  const ack=document.getElementById('ingredientAck');
+  if(ack&&ack.checked)return;
+  e.preventDefault();
+  e.stopPropagation();
+  toast(tt('Please tick the box to confirm you have read the same-ingredient warning.'));
+},true);
+
+/* ---- the About page in the footer, and the two new routes ---- */
+const _footerBase=footer;
+footer=function(){
+  const html=_footerBase();
+  const link='<a href="#about">'+escapeHtml(tt('About Tiryaq'))+'</a>';
+  return html.replace('<div class="footer-links">','<div class="footer-links">'+link);
+};
 
 (async function startTiryaq(){
   if(CONNECTED){
