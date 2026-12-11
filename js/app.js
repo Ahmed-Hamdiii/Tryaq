@@ -644,13 +644,13 @@ function bindAdminAddPharmacy(){
     const lng=v.lng===''||v.lng==null?null:Number(v.lng);
     const area=(v.area||'').trim();
     const address=[(v.address||'').trim(),area].filter(Boolean).join(', ');
+    if(window.tiryaqBackendStatus==='connected'&&sb){
+      toast('Pharmacies register from the pharmacy signup page so the account and the license stay linked. Review them in the list below.');
+      return;
+    }
     db.pharmacies=db.pharmacies||[];
     db.pharmacies.push({uuid:null,name:name,address:address,area:area,lat:lat,lng:lng,rating:null,delivery:'30–45 min',distance:null});
     save();
-    if(window.tiryaqBackendStatus==='connected'&&sb){
-      const {error}=await sb.from('pharmacies').insert({name:name,address:address,phone:(v.phone||'').trim()||null,latitude:lat,longitude:lng});
-      if(error){console.warn('[Tiryaq] add pharmacy:',error.message);toast('Added in this browser, but the database refused it: '+error.message);adminPage();return;}
-    }
     toast('Pharmacy added.');
     adminPage();
   });
@@ -2043,21 +2043,18 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
     if(a==='order-accept'){await updateOrderStatus(o,'Accepted');toast('Order accepted. Set the price next.');}
     else if(a==='order-reject'){const sel=document.querySelector('[data-reject-reason="'+oid+'"]');const reason=((sel&&sel.value)||'').trim()||'Not available';await updateOrderStatus(o,'Rejected',CONNECTED?{}:{rejectReason:reason});if(CONNECTED){try{await sb.from('order_notifications').insert({order_id:o.uuid,message:'Order rejected: '+reason})}catch(e){}}else{o.rejectReason=reason;save()}toast('Order rejected.');}
     else if(a==='order-price'){const feeEl=document.querySelector('[data-fee="'+oid+'"]');const fee=Number((feeEl&&feeEl.value)||0)||0;const sub=Number(b.dataset.subtotal)||0;const total=sub+fee;
-      if(CONNECTED){const cur=await sb.from('orders').select('items').eq('id',o.uuid).single();if(cur.error)throw cur.error;const items=(cur.data.items||[]).filter(function(it){return it.name!=='Delivery fee'}).concat([{medicine_id:null,name:'Delivery fee',unit_price:fee,quantity:1}]);const sum=items.reduce(function(t,i){return t+Number(i.unit_price)*Number(i.quantity)},0);const r=await sb.from('orders').update({items:items,total:sum}).eq('id',o.uuid);if(r.error)throw r.error;}
-      else{o.deliveryFee=fee;o.finalTotal=total;o.total=total;save();}
-      toast('Price sent: '+money(total)+'.');}
+      if(CONNECTED){const r=await sb.rpc('set_order_price',{p_order_id:o.uuid,p_delivery_fee:fee});if(r.error)throw r.error;toast('Price sent: '+money((r.data&&r.data.total!=null)?r.data.total:total)+'.');}
+      else{o.deliveryFee=fee;o.finalTotal=total;o.total=total;save();toast('Price sent: '+money(total)+'.');}}
     else if(a==='order-next'){const nx=b.dataset.next;await updateOrderStatus(o,nx);toast('Order moved to '+nx+'.');}
     else if(a==='order-sub'){const sel=document.querySelector('[data-sub-item="'+oid+'"]');const nameEl=document.querySelector('[data-sub-name="'+oid+'"]');const priceEl=document.querySelector('[data-sub-price="'+oid+'"]');const item=((sel&&sel.value)||'').trim();const subName=((nameEl&&nameEl.value)||'').trim();const subPrice=Number((priceEl&&priceEl.value)||'');if(!item||!subName||!(subPrice>0))return toast('Pick the item, the substitute and its price.');if(item===subName)return toast('Pick a different medicine as the substitute.');
-      if(CONNECTED){const cur=await sb.from('orders').select('items').eq('id',o.uuid).single();if(cur.error)throw cur.error;const items=(cur.data.items||[]).map(function(it){return it.name===item?Object.assign({},it,{sub:{name:subName,price:subPrice,status:'offered'}}):it});const r=await sb.from('orders').update({items:items}).eq('id',o.uuid);if(r.error)throw r.error;}
-      else{const it=(o.items||[]).find(x=>x.name===item);if(it){it.sub={name:subName,price:subPrice,status:'offered'};save();}}
-      toast('Substitute offer sent to the customer.');}
+      if(CONNECTED){const r=await sb.rpc('offer_substitute',{p_order_id:o.uuid,p_medicine_name:item,p_sub_name:subName,p_sub_price:subPrice});if(r.error)throw r.error;toast('Substitute offer sent to the customer.');}
+      else{const it=(o.items||[]).find(x=>x.name===item);if(it){it.sub={name:subName,price:subPrice,status:'offered'};save();}toast('Substitute offer sent to the customer.');}}
     else if(a==='sub-answer'){const item=b.dataset.item,answer=b.dataset.answer,accept=answer==='accept';
-      if(CONNECTED){const cur=await sb.from('orders').select('items').eq('id',o.uuid).single();if(cur.error)throw cur.error;const items=(cur.data.items||[]).map(function(it){if(it.name!==item||!it.sub)return it;const nx=Object.assign({},it,{sub:Object.assign({},it.sub,{status:accept?'accepted':'declined'})});if(accept)nx.unit_price=it.sub.price;return nx});const total=items.reduce(function(t,i){return t+Number(i.unit_price)*Number(i.quantity)},0);const r=await sb.from('orders').update({items:items,total:total}).eq('id',o.uuid);if(r.error)throw r.error;}
-      else{const it=(o.items||[]).find(x=>x.name===item);if(it&&it.sub){it.sub.status=accept?'accepted':'declined';if(accept){it.price=Number(it.sub.price);o.total=(o.items||[]).reduce((t,i)=>t+Number(i.price)*Number(i.qty),0);}save();}}
-      toast(accept?'Substitute accepted.':'Substitute declined.');}
+      if(CONNECTED){const r=await sb.rpc('respond_substitute',{p_order_id:o.uuid,p_medicine_name:item,p_accept:accept});if(r.error)throw r.error;toast(accept?'Substitute accepted.':'Substitute declined.');}
+      else{const it=(o.items||[]).find(x=>x.name===item);if(it&&it.sub){it.sub.status=accept?'accepted':'declined';if(accept){it.price=Number(it.sub.price);o.total=(o.items||[]).reduce((t,i)=>t+Number(i.price)*Number(i.qty),0);}save();}toast(accept?'Substitute accepted.':'Substitute declined.');}}
     if(CONNECTED)await refreshData();
     if(currentUser()&&currentUser().type==='pharmacy')pharmacyOrders();else render();
-  }catch(err){console.error(err);toast(sbMsg(err))}})();
+  }catch(err){console.error(err);toast(rpcMsg(err))}})();
   return}
 if(a==='toggle-stock'){const u=requireVerifiedPharmacy();if(!u)return;const m=db.medicines.find(x=>x.id===Number(id));if(!m||normText(m.pharmacy)!==normText(u.pharmacyName))return toast('You can only change your own listings.');const isOut=m.qty<=0;const nextQty=isOut?(Number(m._prevQty)||20):0;(async function(){try{if(CONNECTED){const r=await sb.from('medicines').update({stock:nextQty}).eq('id',m.uuid);if(r.error)throw r.error;}else{if(!isOut)m._prevQty=m.qty;m.qty=nextQty;save();}toast(isOut?'Back in stock.':'Marked out of stock.');if(CONNECTED)await refreshData();inventory();}catch(err){toast(sbMsg(err))}})();return}
 if(a==='edit-medicine')go('add-medicine?'+id);if(a==='edit-order'){const oid=b.dataset.orderId;go('edit-order?'+encodeURIComponent(oid));render();return}if(a==='rx-reply'){const u=pharmacyAccount();if(!u)return;const rid=b.dataset.id;const ta=document.querySelector('[data-rx-reply="'+rid+'"]');const text=((ta&&ta.value)||'').trim();if(!text)return toast('Write a reply first.');(async function(){try{if(CONNECTED){const res=await sb.from('prescriptions').update({reply:text,replied_at:new Date().toISOString()}).eq('id',rid);if(res.error)throw res.error}else{const row=(db.prescriptions||[]).find(x=>String(x.id)===String(rid));if(row){row.reply=text;row.replied_at=new Date().toISOString()}save()}toast('Reply sent to the customer.');loadPharmacyPrescriptions(u)}catch(err){console.error(err);toast(sbMsg(err))}})();return}if(a==='rx-quote'){const u=pharmacyAccount();if(!u)return;const rid=b.dataset.id;const priceEl=document.querySelector('[data-rx-price="'+rid+'"]'),readyEl=document.querySelector('[data-rx-ready="'+rid+'"]');const price=Number((priceEl&&priceEl.value)||'');const ready=Number((readyEl&&readyEl.value)||'')||null;if(!(price>0))return toast('Enter the price first.');(async function(){try{if(CONNECTED){const line='Quote: '+money(price)+(ready?' · ready in '+ready+' min':'');const cur=await sb.from('prescriptions').select('reply').eq('id',rid).maybeSingle();const prev=((cur&&cur.data&&cur.data.reply)||'').split('\n').filter(function(l){return l.indexOf('Quote:')!==0}).join('\n').trim();const res=await sb.from('prescriptions').update({reply:(prev?prev+'\n':'')+line}).eq('id',rid);if(res.error)throw res.error;}else{const row=(db.prescriptions||[]).find(x=>String(x.id)===String(rid));if(row){row.quote_price=price;row.quote_ready_minutes=ready;row.quoted_at=new Date().toISOString();}save();}toast('Quote sent to the customer.');loadPharmacyPrescriptions(u);}catch(err){console.error(err);toast(sbMsg(err))}})();return}
@@ -2303,6 +2300,7 @@ const NEXT_STATUS={Pending:['Accepted','Rejected'],Accepted:['Preparing','Reject
 function uuidToNum(u){return parseInt(String(u).replace(/-/g,'').slice(0,12),16)}
 function shortOrderId(u){return 'TYQ-'+String(u).replace(/-/g,'').slice(0,8).toUpperCase()}
 function sbMsg(error){return (error&&error.message)||'Something went wrong. Please try again.'}
+function rpcMsg(error){const m=sbMsg(error);if(/PGRST202|could not find the function|does not exist/i.test(m))return 'This needs the batch-3 SQL run in Supabase first.';return m;}
 function pharmacyRowToAccount(ph,email){
   const status=(ph.verification_status==='verified'&&!ph.phone_verified_at)?'pending':ph.verification_status;
   return {type:'pharmacy',id:ph.id,pharmacyId:ph.id,ownerId:ph.owner_id,email:email,name:ph.responsible_pharmacist,pharmacyName:ph.name,
