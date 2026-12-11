@@ -124,7 +124,7 @@ async function adminInventoryPage(){
     const [m1,p1,e1,s1]=await Promise.all([
       sb.from('public_medicine_availability').select('*'),
       sb.from('public_pharmacies').select('id,name'),
-      sb.from('inventory_events').select('id,medicine_id,pharmacy_id,event_type,qty_delta,qty_after,note,created_at').order('created_at',{ascending:false}).limit(25),
+      sb.from('inventory_events').select('id,medicine_id,pharmacy_id,event_type,qty_delta,qty_after,note,created_at').order('created_at',{ascending:false}).limit(300),
       sb.from('app_settings').select('key,value').eq('key','inventory_freshness_minutes').maybeSingle()
     ]);
     if(m1.error)err=sbMsg(m1.error);
@@ -152,10 +152,43 @@ async function adminInventoryPage(){
     '<div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">'+tt('Inventory freshness threshold')+'</h2></div>'+
       '<p style="color:var(--muted);font-size:13px;margin-top:0">'+tt('A listing counts as recently confirmed when the pharmacy confirmed it within this many minutes.')+'</p>'+
       '<div class="inline-actions" style="align-items:center;gap:10px"><input id="invFreshness" type="number" min="5" max="1440" step="5" value="'+fresh+'" style="max-width:140px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button type="button" class="btn btn-primary btn-small" id="invFreshnessSave">'+tt('Save threshold')+'</button><span id="invFreshnessNote" style="font-size:12px;color:var(--muted)"></span></div></div>'+
-    '<div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">'+tt('Recent inventory history')+'</h2></div>'+
-      (events.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>'+tt('When')+'</th><th>'+tt('Medicine')+'</th><th>'+tt('Change')+'</th><th>'+tt('Quantity after')+'</th><th>'+tt('Note')+'</th></tr></thead><tbody>'+
-        events.map(e=>'<tr><td>'+escapeHtml(String(e.created_at||'').replace('T',' ').slice(0,16))+'</td><td>'+escapeHtml(nameById.get(e.medicine_id)||'—')+'</td><td>'+escapeHtml(String(e.event_type||''))+(e.qty_delta==null?'':' ('+(e.qty_delta>0?'+':'')+e.qty_delta+')')+'</td><td>'+escapeHtml(e.qty_after==null?'—':String(e.qty_after))+'</td><td>'+escapeHtml(e.note||'—')+'</td></tr>').join('')+
-        '</tbody></table></div>':'<p style="color:var(--muted);font-size:13px;margin:0">'+tt('No inventory changes recorded yet.')+'</p>')+'</div>';
+    '<div class="panel" style="margin-top:18px"><div class="panel-head" style="flex-wrap:wrap;gap:10px"><h2 style="margin:0">'+tt('Inventory history')+'</h2><div class="inline-actions" style="align-items:center;gap:8px"><select id="invHistType" style="padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff"><option value="all">'+tt('All changes')+'</option><option value="stock_changed">'+tt('Stock')+'</option><option value="price_changed">'+tt('Price')+'</option><option value="listing_status">'+tt('Listing status')+'</option><option value="listing_created">'+tt('New listing')+'</option></select><input id="invHistSearch" type="search" autocomplete="off" placeholder="'+escapeAttr(tt('Search medicine'))+'" style="max-width:200px;padding:9px 11px;border:1px solid var(--line);border-radius:9px"></div></div><div id="invHistory"></div></div>';
+  const HIST_PAGE_SIZE=25;
+  let histPage=0,histType='all',histQuery='';
+  const histBox=document.getElementById('invHistory');
+  const histTypeEl=document.getElementById('invHistType');
+  const histSearchEl=document.getElementById('invHistSearch');
+  function renderHistory(){
+    if(!histBox)return;
+    const q=normText(histQuery||'');
+    const rows=events.filter(e=>{
+      if(histType!=='all'&&String(e.event_type||'')!==histType)return false;
+      if(!q)return true;
+      const nm=normText(nameById.get(e.medicine_id)||'');
+      return nm.indexOf(q)>-1||normText(String(e.note||'')).indexOf(q)>-1;
+    });
+    const pages=Math.max(1,Math.ceil(rows.length/HIST_PAGE_SIZE));
+    if(histPage>pages-1)histPage=pages-1;
+    if(histPage<0)histPage=0;
+    const slice=rows.slice(histPage*HIST_PAGE_SIZE,histPage*HIST_PAGE_SIZE+HIST_PAGE_SIZE);
+    histBox.innerHTML=(rows.length?
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>'+tt('When')+'</th><th>'+tt('Medicine')+'</th><th>'+tt('Change')+'</th><th>'+tt('Quantity after')+'</th><th>'+tt('Note')+'</th></tr></thead><tbody>'+
+      slice.map(e=>'<tr><td>'+escapeHtml(String(e.created_at||'').replace('T',' ').slice(0,16))+'</td><td>'+escapeHtml(nameById.get(e.medicine_id)||'—')+'</td><td>'+escapeHtml(String(e.event_type||''))+(e.qty_delta==null?'':' ('+(e.qty_delta>0?'+':'')+e.qty_delta+')')+'</td><td>'+escapeHtml(e.qty_after==null?'—':String(e.qty_after))+'</td><td>'+escapeHtml(e.note||'—')+'</td></tr>').join('')+
+      '</tbody></table></div>'
+      :'<p style="color:var(--muted);font-size:13px;margin:0">'+escapeHtml(tt('No inventory changes match this filter.'))+'</p>')+
+      '<div class="inline-actions" style="align-items:center;justify-content:space-between;margin-top:12px;gap:10px">'+
+      '<span style="font-size:12px;color:var(--muted)">'+escapeHtml((rows.length?('#'+(histPage*HIST_PAGE_SIZE+1)+'–'+(histPage*HIST_PAGE_SIZE+slice.length)+' / '+rows.length):'0 / 0'))+'</span>'+
+      '<span class="inline-actions" style="gap:8px">'+
+      '<button type="button" class="btn btn-outline btn-small" id="invHistPrev"'+(histPage<=0?' disabled':'')+'>'+escapeHtml(tt('Previous'))+'</button>'+
+      '<button type="button" class="btn btn-outline btn-small" id="invHistNext"'+(histPage>=pages-1?' disabled':'')+'>'+escapeHtml(tt('Next'))+'</button>'+
+      '</span></div>';
+    const prev=document.getElementById('invHistPrev'),next=document.getElementById('invHistNext');
+    if(prev)prev.addEventListener('click',()=>{histPage--;renderHistory();});
+    if(next)next.addEventListener('click',()=>{histPage++;renderHistory();});
+  }
+  if(histTypeEl)histTypeEl.addEventListener('change',()=>{histType=histTypeEl.value;histPage=0;renderHistory();});
+  if(histSearchEl)histSearchEl.addEventListener('input',()=>{histQuery=histSearchEl.value;histPage=0;renderHistory();});
+  renderHistory();
   const save=document.getElementById('invFreshnessSave');
   if(save)save.addEventListener('click',async()=>{
     const inp=document.getElementById('invFreshness');
@@ -1355,7 +1388,7 @@ function medicineNotFound(m){
   const heading=m&&m.name?escapeHtml(m.name):'';
   shell(`<div class="page-head"><div class="container"><h1>${language==='ar'?'تفاصيل الدواء':'Medicine details'}</h1><p>${language==='ar'?'مش قادرين نعرض الدواء ده.':'We could not show this medicine.'}</p></div></div><main class="content"><div class="container"><div class="panel"><div class="empty"><div class="emoji">🔎</div><b>${title}</b>${heading?`<p style="margin:6px 0 0">${heading}</p>`:''}<p>${reason}</p><p style="margin-top:12px"><a class="btn btn-primary btn-small" href="#search">${language==='ar'?'ابحث عن دواء تاني':'Search for another medicine'}</a></p></div></div></div></main>`);
 }
-function detailsPage(id){const rawM=db.medicines.find(x=>String(x.id)===String(id)&&isMedicineFromApprovedPharmacy(x));if(!rawM){medicineNotFound(null);return}if(!isSellableMedicine(rawM)){medicineNotFound(rawM);return}const m=enrichMedicineWithLocation(rawM);activeMedicine=m;const matchedPharm=getPharmaciesWithDistance().find(p=>normText(p.name)===normText(m.pharmacy));shell(`<div class="page-head"><div class="container"><h1>Medicine details</h1><p>Review the listing and pharmacy information.</p></div></div><main class="content"><div class="container"><div class="two-col"><div class="panel"><div class="medicine-cover" style="height:220px;border-radius:15px;font-size:75px;overflow:hidden">${medVisual(m)}</div><h2 style="margin-top:20px">${escapeHtml(m.name)}</h2><p style="color:var(--muted)">${escapeHtml(m.description||'Ask the pharmacist if you need advice.')}</p><div class="meta"><span>Ingredient: ${escapeHtml(m.ingredient)}</span><span>Strength: ${escapeHtml(m.strength)}</span><span>Form: ${escapeHtml(m.form)}</span></div><hr class="divider"><div class="price-row"><span>Price</span><strong>${money(m.price)}</strong></div><p class="meta" style="margin-top:10px">Expiry: ${escapeHtml(m.expiry)} · In stock: ${m.qty} · ${isExpired(m)?'Expired':'Not expired'}</p><button class="btn btn-primary" style="width:100%;margin-top:15px" data-action="add-cart" data-id="${m.id}" ${m.qty>0&&!isExpired(m)&&!pharmacyIsClosed(m.pharmacy)?'':'disabled'}>${isExpired(m)?'Expired':pharmacyIsClosed(m.pharmacy)?'Pharmacy closed':m.qty>0?'＋ Add to cart':'Out of stock'}</button></div><div class="panel"><h2>Pharmacy information</h2><h3 style="color:var(--navy)">${escapeHtml(m.pharmacy)}</h3><p style="color:var(--muted);font-size:13px">${escapeHtml(matchedPharm?.address||'Damanhur, Beheira')}</p><div class="meta"><span>📍 ${fmtKmAway(m.distance)}</span>${availabilityBadgeInline(m)}${m.rating?`<span>★ ${m.rating}</span>`:''}<span>🚚 ${escapeHtml(m.delivery)}</span></div>${pharmacyIsClosed(m.pharmacy)?'<div class="notice" style="margin-top:20px;background:#fee2e2;color:#991b1b"><b>This pharmacy is closed right now.</b> You can browse its prices, but ordering is paused until it opens.</div>':''}<div class="notice" style="margin-top:20px">Prices, availability and delivery times are set by the pharmacy.</div></div></div>${otherPharmaciesPanel(m)}<div class="panel" style="margin-top:20px"><h2>Lower-priced listings with the same ingredient</h2><div class="notice">A matching active ingredient, strength and dosage form does not prove that products are interchangeable. Ask a pharmacist or doctor before changing a medicine.</div>${db.medicines.filter(x=>x.id!==m.id&&isMedicineFromApprovedPharmacy(x)&&isSellableMedicine(x)&&Number(x.qty)>0&&!pharmacyIsClosed(x.pharmacy)&&normText(x.ingredient)===normText(m.ingredient)&&normText(x.strength)===normText(m.strength)&&normText(x.form)===normText(m.form)&&x.price<m.price).map(x=>`<div class="alt-card"><h4>${escapeHtml(x.name)} · ${money(x.price)}</h4><p style="font-size:12px;color:var(--muted);margin:0 0 7px">${escapeHtml(x.ingredient)} · ${escapeHtml(x.strength)} · ${escapeHtml(x.form)} · ${escapeHtml(x.pharmacy)}</p><span class="savings">You save: ${money(m.price-x.price)}</span><button class="btn btn-soft btn-small" style="float:right" data-action="details" data-id="${x.id}">View listing</button></div>`).join('')||'<p style="color:var(--muted);font-size:13px;margin-top:15px">No lower-priced match found.</p>'}</div></div></main>`)}
+function detailsPage(id){const rawM=db.medicines.find(x=>String(x.id)===String(id)&&isMedicineFromApprovedPharmacy(x));if(!rawM){medicineNotFound(null);return}if(!isSellableMedicine(rawM)){medicineNotFound(rawM);return}const m=enrichMedicineWithLocation(rawM);activeMedicine=m;const matchedPharm=getPharmaciesWithDistance().find(p=>normText(p.name)===normText(m.pharmacy));shell(`<div class="page-head"><div class="container"><h1>Medicine details</h1><p>Review the listing and pharmacy information.</p></div></div><main class="content"><div class="container"><div class="two-col"><div class="panel"><div class="medicine-cover" style="height:220px;border-radius:15px;font-size:75px;overflow:hidden">${medVisual(m)}</div><h2 style="margin-top:20px">${escapeHtml(m.name)}</h2><p style="color:var(--muted)">${escapeHtml(m.description||'Ask the pharmacist if you need advice.')}</p><div class="meta"><span>Ingredient: ${escapeHtml(m.ingredient)}</span><span>Strength: ${escapeHtml(m.strength)}</span><span>Form: ${escapeHtml(m.form)}</span></div><hr class="divider"><div class="price-row"><span>Price</span><strong>${money(m.price)}</strong></div><p class="meta" style="margin-top:10px">Expiry: ${escapeHtml(m.expiry)} · In stock: ${m.qty} · ${isExpired(m)?'Expired':'Not expired'}</p><button class="btn btn-primary" style="width:100%;margin-top:15px" data-action="add-cart" data-id="${m.id}" ${m.qty>0&&!isExpired(m)&&!pharmacyIsClosed(m.pharmacy)?'':'disabled'}>${isExpired(m)?'Expired':pharmacyIsClosed(m.pharmacy)?'Pharmacy closed':m.qty>0?'＋ Add to cart':'Out of stock'}</button></div><div class="panel"><h2>Pharmacy information</h2><h3 style="color:var(--navy)">${escapeHtml(m.pharmacy)}</h3><p style="color:var(--muted);font-size:13px">${escapeHtml(matchedPharm?.address||'Damanhur, Beheira')}</p><div class="meta"><span>📍 ${fmtKmAway(m.distance)}</span>${availabilityBadgeInline(m)}${m.rating?`<span>★ ${m.rating}</span>`:''}<span>🚚 ${escapeHtml(m.delivery)}</span></div>${pharmacyIsClosed(m.pharmacy)?'<div class="notice" style="margin-top:20px;background:#fee2e2;color:#991b1b"><b>This pharmacy is closed right now.</b> You can browse its prices, but ordering is paused until it opens.</div>':''}<div class="notice" style="margin-top:20px">Prices, availability and delivery times are set by the pharmacy.</div></div></div>${(Number(m.qty)<=0||isExpired(m)||pharmacyIsClosed(m.pharmacy)||m.listingStatus==='disabled')?otherPharmaciesPanel(m):''}<div class="panel" style="margin-top:20px"><h2>Lower-priced listings with the same ingredient</h2><div class="notice">A matching active ingredient, strength and dosage form does not prove that products are interchangeable. Ask a pharmacist or doctor before changing a medicine.</div>${db.medicines.filter(x=>x.id!==m.id&&isMedicineFromApprovedPharmacy(x)&&isSellableMedicine(x)&&Number(x.qty)>0&&!pharmacyIsClosed(x.pharmacy)&&normText(x.ingredient)===normText(m.ingredient)&&normText(x.strength)===normText(m.strength)&&normText(x.form)===normText(m.form)&&x.price<m.price).map(x=>`<div class="alt-card"><h4>${escapeHtml(x.name)} · ${money(x.price)}</h4><p style="font-size:12px;color:var(--muted);margin:0 0 7px">${escapeHtml(x.ingredient)} · ${escapeHtml(x.strength)} · ${escapeHtml(x.form)} · ${escapeHtml(x.pharmacy)}</p><span class="savings">You save: ${money(m.price-x.price)}</span><button class="btn btn-soft btn-small" style="float:right" data-action="details" data-id="${x.id}">View listing</button></div>`).join('')||'<p style="color:var(--muted);font-size:13px;margin-top:15px">No lower-priced match found.</p>'}</div></div></main>`)}
 function authPage(kind){
   const pharmacy=kind.startsWith('pharmacy'),signup=kind.endsWith('signup');
   if(false){
@@ -3405,7 +3438,17 @@ Object.assign(AR_TEXT,{
   "Save":"احفظ",
   "Cleared.":"اتمسح.",
   "Enter a number between 1 and 1440.":"اكتب رقم بين 1 و1440.",
-  "Preparation time saved.":"وقت التجهيز اتحفظ."
+  "Preparation time saved.":"وقت التجهيز اتحفظ.",
+  "Inventory history":"سجل المخزون",
+  "All changes":"كل التغييرات",
+  "Stock":"المخزون",
+  "Price":"السعر",
+  "Listing status":"حالة الإدراج",
+  "New listing":"دواء جديد",
+  "Search medicine":"ابحث عن دواء",
+  "Previous":"السابق",
+  "Next":"التالي",
+  "No inventory changes match this filter.":"مفيش تغييرات مخزون مطابقة للفلتر ده."
 });
 AR_RULES.push(
   [new RegExp("^(\\d+) rows read from (.+)$"),"$1 صف اتقرأ من $2"],
