@@ -239,11 +239,33 @@ let tiryaqRealtimeChannel=null;
 let tiryaqRealtimeTimer=null;
 let tiryaqRealtimeLastToast=0;
 
+function hasOpenForm(){
+  const page=(location.hash.slice(1)||'home').split('?')[0];
+  if(page==='add-medicine'||page==='edit-order'||page==='pharmacy-signup')return true;
+  const ta=document.getElementById('bulkInventoryText');
+  if(ta&&String(ta.value||'').trim())return true;
+  const form=document.querySelector('#app form');
+  if(form){
+    const els=Array.from(form.querySelectorAll('input,textarea,select'));
+    for(const el of els){
+      if(el.type==='hidden'||el.disabled)continue;
+      if(el.type==='checkbox'||el.type==='radio'){if(el.checked!==el.defaultChecked)return true;continue;}
+      if(el.tagName==='SELECT'){if(el.selectedIndex!==el.defaultSelected)return true;continue;}
+      if(String(el.value||'')!==String(el.defaultValue||''))return true;
+    }
+  }
+  return false;
+}
+
 function handleInventoryRealtime(payload){
   try{clearTimeout(tiryaqRealtimeTimer);}catch(e){}
   tiryaqRealtimeTimer=setTimeout(async function(){
     try{
       await refreshData();
+      if(hasOpenForm()){
+        toast(tt('Inventory changed. Your form was left as it is.'),{duration:3500});
+        return;
+      }
       render();
       const now=Date.now();
       if(now-tiryaqRealtimeLastToast>10000){
@@ -1549,7 +1571,7 @@ function dashboard(){
     const hasLoc=!!pharmacyCoords(account);
     const orders=db.orders.filter(o=>normText(o.pharmacy)===normText(account.pharmacyName));
     const ownMedicines=db.medicines.filter(m=>normText(m.pharmacy)===normText(account.pharmacyName));
-    const low=ownMedicines.filter(m=>m.qty<=5);
+    const low=ownMedicines.filter(m=>Number(m.qty)<=(m.lowStock==null?5:Number(m.lowStock)));
     const pending=orders.filter(o=>o.status==='Pending').length;
     const preparing=orders.filter(o=>['Accepted','Preparing'].includes(o.status)).length;
     const ready=orders.filter(o=>o.status==='Ready').length;
@@ -2484,7 +2506,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
     if(currentUser()&&currentUser().type==='pharmacy')pharmacyOrders();else render();
   }catch(err){console.error(err);toast(rpcMsg(err))}})();
   return}
-if(a==='toggle-stock'){const u=requireVerifiedPharmacy();if(!u)return;const m=db.medicines.find(x=>x.id===Number(id));if(!m||normText(m.pharmacy)!==normText(u.pharmacyName))return toast('You can only change your own listings.');const isOut=m.qty<=0;const nextQty=isOut?(Number(m._prevQty)||20):0;(async function(){try{if(CONNECTED){const r=await sb.from('medicines').update({stock:nextQty}).eq('id',m.uuid);if(r.error)throw r.error;}else{if(!isOut)m._prevQty=m.qty;m.qty=nextQty;save();}toast(isOut?'Back in stock.':'Marked out of stock.');if(CONNECTED)await refreshData();inventory();}catch(err){toast(sbMsg(err))}})();return}
+if(a==='toggle-stock'){const u=requireVerifiedPharmacy();if(!u)return;const m=db.medicines.find(x=>x.id===Number(id));if(!m||normText(m.pharmacy)!==normText(u.pharmacyName))return toast('You can only change your own listings.');const isOut=m.qty<=0;if(isOut){toast(tt('Enter the quantity you actually have.'));go('add-medicine?'+m.id);return;}const nextQty=0;(async function(){try{if(CONNECTED){const r=await sb.from('medicines').update({stock:nextQty}).eq('id',m.uuid);if(r.error)throw r.error;}else{if(!isOut)m._prevQty=m.qty;m.qty=nextQty;save();}toast(isOut?'Back in stock.':'Marked out of stock.');if(CONNECTED)await refreshData();inventory();}catch(err){toast(sbMsg(err))}})();return}
 if(a==='confirm-stock'){confirmMedicineAvailability(b.dataset.uuid);return}if(a==='toggle-listing'){toggleMedicineListing(b.dataset.uuid,b.dataset.next);return}if(a==='edit-medicine')go('add-medicine?'+id);if(a==='edit-order'){const oid=b.dataset.orderId;go('edit-order?'+encodeURIComponent(oid));render();return}if(a==='rx-reply'){const u=pharmacyAccount();if(!u)return;const rid=b.dataset.id;const ta=document.querySelector('[data-rx-reply="'+rid+'"]');const text=((ta&&ta.value)||'').trim();if(!text)return toast('Write a reply first.');(async function(){try{if(CONNECTED){const res=await sb.from('prescriptions').update({reply:text,replied_at:new Date().toISOString()}).eq('id',rid);if(res.error)throw res.error}else{const row=(db.prescriptions||[]).find(x=>String(x.id)===String(rid));if(row){row.reply=text;row.replied_at=new Date().toISOString()}save()}toast('Reply sent to the customer.');loadPharmacyPrescriptions(u)}catch(err){console.error(err);toast(sbMsg(err))}})();return}if(a==='rx-quote'){const u=pharmacyAccount();if(!u)return;const rid=b.dataset.id;const priceEl=document.querySelector('[data-rx-price="'+rid+'"]'),readyEl=document.querySelector('[data-rx-ready="'+rid+'"]');const price=Number((priceEl&&priceEl.value)||'');const ready=Number((readyEl&&readyEl.value)||'')||null;if(!(price>0))return toast('Enter the price first.');(async function(){try{if(CONNECTED){const line='Quote: '+money(price)+(ready?' · ready in '+ready+' min':'');const cur=await sb.from('prescriptions').select('reply').eq('id',rid).maybeSingle();const prev=((cur&&cur.data&&cur.data.reply)||'').split('\n').filter(function(l){return l.indexOf('Quote:')!==0}).join('\n').trim();const res=await sb.from('prescriptions').update({reply:(prev?prev+'\n':'')+line}).eq('id',rid);if(res.error)throw res.error;}else{const row=(db.prescriptions||[]).find(x=>String(x.id)===String(rid));if(row){row.quote_price=price;row.quote_ready_minutes=ready;row.quoted_at=new Date().toISOString();}save();}toast('Quote sent to the customer.');loadPharmacyPrescriptions(u);}catch(err){console.error(err);toast(sbMsg(err))}})();return}
 if(a==='rx-open'){const img=b.closest('.cart-row')?.querySelector('img');if(img)window.open(img.src,'_blank');return}if(a==='rx-status'){const u=pharmacyAccount();if(!u)return;const rid=b.dataset.id;const next=b.dataset.status;(async function(){try{if(CONNECTED){const res=await sb.from('prescriptions').update({status:next}).eq('id',rid);if(res.error)throw res.error}else{const row=(db.prescriptions||[]).find(x=>String(x.id)===String(rid));if(row)row.status=next;save()}toast('Updated.');loadPharmacyPrescriptions(u)}catch(err){toast(sbMsg(err))}})();return}if(a==='reorder'){const cu=currentUser();if(!cu||cu.type!=='customer')return go('login');const ord=db.orders.find(x=>String(x.id)===String(b.dataset.orderId)&&normText(x.email)===normText(cu.email));if(!ord)return toast('Order not found.');let added=0,missing=0;ord.items.forEach(function(it){const m=db.medicines.find(x=>normText(x.name)===normText(it.name)&&normText(x.pharmacy)===normText(ord.pharmacy)&&isMedicineFromApprovedPharmacy(x)&&isSellableMedicine(x)&&Number(x.qty)>0);if(!m){missing++;return}const qty=Math.min(Number(it.qty)||1,Number(m.qty));const found=db.cart.find(c=>Number(c.id)===Number(m.id));if(found)found.qty=Math.min(Number(found.qty)+qty,Number(m.qty));else db.cart.push({id:m.id,name:m.name,pharmacy:m.pharmacy,price:Number(m.price),qty:qty,qtyAvailable:Number(m.qty)});added++});save();if(!added)return toast(missing?'Those items are not available right now.':'Nothing to add to the cart.');toast(missing?('Added '+added+' item'+(added===1?'':'s')+'. '+missing+' no longer available.'):('Added '+added+' item'+(added===1?'':'s')+' to your cart.'));go('cart');render();return}if(a==='cancel-order'){const oid=b.dataset.orderId;const u=currentUser();const ord=u&&u.type==='customer'?db.orders.find(x=>x.id===oid&&normText(x.email)===normText(u.email)):null;if(!ord)return toast('Order not found.');if(!canCustomerCancelOrder(ord))return toast('This order can no longer be cancelled.');ord.status='Cancelled';ord.cancelledBy='customer';ord.cancelledAt=new Date().toISOString();ord.pharmacyNoticeSeen=false;restoreOrderStock(ord);save();toast('Order cancelled and stock restored.');render();return}if(a==='admin-approve'||a==='admin-reject'||a==='admin-suspend'||a==='admin-reactivate'){
   const session=currentUser();if(!session||session.type!=='admin'||normText(session.email)!=='admin@tiryaq.demo')return toast('Administrator authorization required.');
@@ -3075,8 +3097,14 @@ addMedicine=function(id){
       const med=db.medicines.find(x=>x.id===Number(v.id));
       if(!med||med.pharmacyId!==u.pharmacyId){btn.disabled=false;return toast('You can only edit your own pharmacy listings.');}
       const row=medicineRow(v,u.pharmacyId);delete row.pharmacy_id;
-      res=await sb.from('medicines').update(row).eq('id',med.uuid).select('id');
-      if(!res.error&&(!res.data||!res.data.length))res={error:{message:'The update was not allowed.'}};
+      const expected=Number(med.qty);
+      res=await sb.from('medicines').update(row).eq('id',med.uuid).eq('stock',expected).select('id');
+      if(!res.error&&(!res.data||!res.data.length)){
+        btn.disabled=false;
+        await refreshData();
+        toast(tt('The stock changed while you were editing, so nothing was saved. Reload and check the quantity.'),{duration:9000});
+        return;
+      }
       if(res.error&&/photo_url/i.test(res.error.message||'')){delete row.photo_url;res=await sb.from('medicines').update(row).eq('id',med.uuid).select('id');if(!res.error)toast('Saved, but the photo needs the SQL step first.');}
     }else{
       res=await sb.from('medicines').insert({...medicineRow(v,u.pharmacyId),emoji:'💊'});
@@ -3104,11 +3132,16 @@ inventory=function(){
     const mine=new Map(db.medicines.filter(m=>m.pharmacyId===u.pharmacyId).map(m=>[key(m.name,m.strength),m]));
     let imported=0,updated=0;
     const failures=[];
+    const conflicts=[];
     for(const en of items){
       const row=medicineRow({name:en.name,ingredient:en.ingredient,form:en.form,strength:en.strength,price:en.price,qty:en.qty,expiry:en.expiry,description:en.description},u.pharmacyId);
       const ex=mine.get(key(en.name,en.strength));
       let res;
-      if(ex){const r={...row};delete r.pharmacy_id;res=await sb.from('medicines').update(r).eq('id',ex.uuid);}
+      if(ex){
+        const r={...row};delete r.pharmacy_id;
+        res=await sb.from('medicines').update(r).eq('id',ex.uuid).eq('stock',Number(ex.qty)).select('id');
+        if(!res.error&&(!res.data||!res.data.length)){conflicts.push(en.name||'(no name)');continue;}
+      }
       else res=await sb.from('medicines').insert({...row,emoji:'💊'});
       if(res.error)failures.push({name:en.name||'(no name)',reason:sbMsg(res.error)});
       else if(ex)updated++;else imported++;
@@ -3116,6 +3149,7 @@ inventory=function(){
     await refreshData();
     const skippedInvalid=(items.skippedRows||[]).slice();
     const invalidCount=items.skippedCount||0;
+    if(conflicts.length)toast(tt('Stock changed for')+' '+conflicts.length+' '+tt('listing(s), so those were left alone. Re-import them to set a new quantity.'),{duration:9000});
     const summary=imported+updated;
     if(summary)toast(`${summary} medicine${summary===1?'':'s'} saved (${imported} new, ${updated} updated).`);
     else toast('Nothing could be imported. See the report below.');
@@ -3155,7 +3189,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-action]');if(!b)return;
   const a=b.dataset.action;
   if(a==='retry-data'){e.stopImmediatePropagation();e.preventDefault();dataState.error='';const btn=b;if(btn){btn.disabled=true;btn.textContent='...'}refreshData().then(function(){render()},function(){render()});return;}
-  if(a==='logout'){dropCurrentCart();db.orders=[];db.users=[];return;}
+  if(a==='logout'){stopInventoryRealtime();dropCurrentCart();db.orders=[];db.users=[];return;}
   if(a==='cancel-order'){
     e.stopImmediatePropagation();e.preventDefault();
     (async()=>{
@@ -3448,7 +3482,12 @@ Object.assign(AR_TEXT,{
   "Search medicine":"ابحث عن دواء",
   "Previous":"السابق",
   "Next":"التالي",
-  "No inventory changes match this filter.":"مفيش تغييرات مخزون مطابقة للفلتر ده."
+  "No inventory changes match this filter.":"مفيش تغييرات مخزون مطابقة للفلتر ده.",
+  "The stock changed while you were editing, so nothing was saved. Reload and check the quantity.":"المخزون اتغير وانت بتعدّل، فمحفظتش حاجة. حمّل الصفحة تاني وراجع الكمية.",
+  "Stock changed for":"المخزون اتغير في",
+  "listing(s), so those were left alone. Re-import them to set a new quantity.":"دواء، فسبتهم زي ما هم. استوردهم تاني لو عايز تحط كمية جديدة.",
+  "Inventory changed. Your form was left as it is.":"المخزون اتغير. الفورم اللي بتكتبه زي ما هو.",
+  "Enter the quantity you actually have.":"اكتب الكمية اللي عندك فعلاً."
 });
 AR_RULES.push(
   [new RegExp("^(\\d+) rows read from (.+)$"),"$1 صف اتقرأ من $2"],
