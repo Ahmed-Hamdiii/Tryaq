@@ -113,6 +113,95 @@ function relativeTimeText(iso){
   return language==='ar'?('من '+days+' يوم'):(days+' d ago');
 }
 
+async function adminInventoryPage(){
+  const session=currentUser();
+  if(!session||session.type!=='admin'){go('admin-login');return;}
+  shell('<div class="page-head"><div class="container"><h1>'+tt('Inventory monitoring')+'</h1><p>'+tt('Stock health across every pharmacy.')+'</p><div class="inline-actions" style="margin-top:14px"><a class="btn btn-outline btn-small" href="#admin-dashboard">'+tt('Back to pharmacy requests')+'</a></div></div></div><main class="content"><div class="container" id="invMonitor"><div class="panel">'+tt('Loading…')+'</div></div></main>');
+  const box=document.getElementById('invMonitor');
+  if(!box)return;
+  let meds=[],pharms=[],events=[],fresh=30,err='';
+  try{
+    const [m1,p1,e1,s1]=await Promise.all([
+      sb.from('public_medicine_availability').select('*'),
+      sb.from('public_pharmacies').select('id,name'),
+      sb.from('inventory_events').select('id,medicine_id,pharmacy_id,event_type,qty_delta,qty_after,note,created_at').order('created_at',{ascending:false}).limit(25),
+      sb.from('app_settings').select('key,value').eq('key','inventory_freshness_minutes').maybeSingle()
+    ]);
+    if(m1.error)err=sbMsg(m1.error);
+    meds=m1.data||[];pharms=p1.data||[];events=e1.data||[];
+    if(s1&&s1.data){const v=s1.data.value;fresh=Number(typeof v==='object'&&v!==null?v.value:v)||30;}
+  }catch(e){err=(e&&e.message)||'Could not load inventory data.';}
+  if(err){
+    box.innerHTML='<div class="panel"><p style="margin:0;color:#991b1b">'+escapeHtml(err)+'</p></div>';
+    return;
+  }
+  const isExpiredRow=m=>m.expiry_date&&new Date(m.expiry_date)<new Date();
+  const lowRow=m=>Number(m.stock)>0&&Number(m.stock)<=Number(m.low_stock_threshold==null?5:m.low_stock_threshold);
+  const known=new Set(pharms.map(p=>p.id));
+  const stats=[
+    [tt('Active listings'),meds.filter(m=>m.listing_status==='active').length],
+    [tt('Participating pharmacies'),pharms.length],
+    [tt('Stale inventory'),meds.filter(m=>m.availability_state==='needs_confirmation').length],
+    [tt('Low stock'),meds.filter(lowRow).length],
+    [tt('Expired listings'),meds.filter(isExpiredRow).length],
+    [tt('Listings from unverified pharmacies'),meds.filter(m=>!known.has(m.pharmacy_id)).length]
+  ];
+  const nameById=new Map(meds.map(m=>[m.id,m.name]));
+  box.innerHTML=
+    '<div class="stats">'+stats.map(x=>'<div class="stat"><span>'+escapeHtml(x[0])+'</span><strong>'+x[1]+'</strong></div>').join('')+'</div>'+
+    '<div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">'+tt('Inventory freshness threshold')+'</h2></div>'+
+      '<p style="color:var(--muted);font-size:13px;margin-top:0">'+tt('A listing counts as recently confirmed when the pharmacy confirmed it within this many minutes.')+'</p>'+
+      '<div class="inline-actions" style="align-items:center;gap:10px"><input id="invFreshness" type="number" min="5" max="1440" step="5" value="'+fresh+'" style="max-width:140px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button type="button" class="btn btn-primary btn-small" id="invFreshnessSave">'+tt('Save threshold')+'</button><span id="invFreshnessNote" style="font-size:12px;color:var(--muted)"></span></div></div>'+
+    '<div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">'+tt('Recent inventory history')+'</h2></div>'+
+      (events.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>'+tt('When')+'</th><th>'+tt('Medicine')+'</th><th>'+tt('Change')+'</th><th>'+tt('Quantity after')+'</th><th>'+tt('Note')+'</th></tr></thead><tbody>'+
+        events.map(e=>'<tr><td>'+escapeHtml(String(e.created_at||'').replace('T',' ').slice(0,16))+'</td><td>'+escapeHtml(nameById.get(e.medicine_id)||'—')+'</td><td>'+escapeHtml(String(e.event_type||''))+(e.qty_delta==null?'':' ('+(e.qty_delta>0?'+':'')+e.qty_delta+')')+'</td><td>'+escapeHtml(e.qty_after==null?'—':String(e.qty_after))+'</td><td>'+escapeHtml(e.note||'—')+'</td></tr>').join('')+
+        '</tbody></table></div>':'<p style="color:var(--muted);font-size:13px;margin:0">'+tt('No inventory changes recorded yet.')+'</p>')+'</div>';
+  const save=document.getElementById('invFreshnessSave');
+  if(save)save.addEventListener('click',async()=>{
+    const inp=document.getElementById('invFreshness');
+    const note=document.getElementById('invFreshnessNote');
+    const n=parseInt(inp.value,10);
+    if(!Number.isFinite(n)||n<5||n>1440){if(note)note.textContent=tt('Enter a number between 5 and 1440.');return;}
+    save.disabled=true;
+    const res=await sb.from('app_settings').update({value:n}).eq('key','inventory_freshness_minutes');
+    save.disabled=false;
+    if(res.error){toast(sbMsg(res.error));return;}
+    if(note)note.textContent=tt('Saved.');
+    toast(tt('Threshold updated.'));
+  });
+}
+
+async function injectInventoryAlerts(){
+  const u=currentUser();
+  if(!u||u.type!=='pharmacy')return;
+  const column=document.querySelector('#app main.content .container.dashboard-layout > section');
+  const host=column||document.querySelector('#app main.content .container');
+  if(!host||document.getElementById('invAlertsCard'))return;
+  let items=[];
+  try{
+    await sb.rpc('tiryaq_inventory_alerts');
+    const res=await sb.from('notifications').select('id,type,title,body,read_at,created_at').order('created_at',{ascending:false}).limit(20);
+    items=(res&&res.data)||[];
+  }catch(e){return;}
+  const unread=items.filter(n=>!n.read_at).length;
+  const card=document.createElement('div');
+  card.className='panel';
+  card.id='invAlertsCard';
+  card.style.cssText='margin-bottom:18px';
+  card.innerHTML='<div class="panel-head" style="flex-wrap:wrap;gap:10px;align-items:center"><h2 style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+escapeHtml(tt('Inventory alerts'))+(unread?'<span style="display:inline-block;padding:3px 9px;border-radius:20px;background:#fff4dc;color:#9a6c12;font-size:11px;font-weight:800;white-space:nowrap">'+unread+' '+escapeHtml(tt('unread'))+'</span>':'')+'</h2>'+(unread?'<button type="button" class="btn btn-outline btn-small" id="invAlertsRead">'+escapeHtml(tt('Mark all read'))+'</button>':'')+'</div>'+
+    (items.length?'<ul style="margin:0;padding-inline-start:18px;font-size:13px;color:var(--muted)">'+items.slice(0,8).map(n=>'<li style="margin-bottom:6px'+(n.read_at?';opacity:.6':'')+'">'+escapeHtml(tt(n.title||''))+'</li>').join('')+'</ul>':'<p style="margin:0;color:var(--muted);font-size:13px">'+escapeHtml(tt('No inventory alerts right now.'))+'</p>');
+  host.insertBefore(card,host.firstChild);
+  const mark=document.getElementById('invAlertsRead');
+  if(mark)mark.addEventListener('click',async()=>{
+    mark.disabled=true;
+    const res=await sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null);
+    mark.disabled=false;
+    if(res.error)return toast(sbMsg(res.error));
+    card.remove();
+    render();
+  });
+}
+
 function autoRequestGpsOnce(){
   try{
     if(!navigator.geolocation)return;
@@ -745,7 +834,7 @@ function isMedicineFromApprovedPharmacy(m){
 }
 function requireVerifiedPharmacy(){const u=pharmacyAccount();if(!u){go('pharmacy-login');return null;}const status=pharmacyStatus(u);if(status!=='verified'){toast(status==='pending'?'Your pharmacy is pending independent verification. Pharmacy tools are locked.':`Your pharmacy account is ${status}. Contact support for assistance.`);go('pharmacy-dashboard');return null;}return u}
 function auditPharmacyChange(u,status,by,note=''){u.verificationStatus=status;u.verified=status==='verified';u.updatedAt=new Date().toISOString();u.verificationHistory=u.verificationHistory||[];u.verificationHistory.push({status,at:u.updatedAt,by,note});save();}
-function adminPage(){const session=currentUser();if(!session||session.type!=='admin'){go('admin-login');return;}const requests=db.users.filter(u=>u.type==='pharmacy').sort((a,b)=>(pharmacyStatus(a)==='pending'?0:1)-(pharmacyStatus(b)==='pending'?0:1));const counts=['pending','verified','rejected','suspended'].map(st=>({st,n:requests.filter(u=>pharmacyStatus(u)===st).length}));shell(`<div class="page-head"><div class="container"><h1>Pharmacy requests</h1><p>Accept or reject the pharmacies that registered on Tryaq. Pending requests are first.</p></div></div><main class="content"><div class="container"><div class="stats">${counts.map(x=>`<div class="stat"><span>${x.st[0].toUpperCase()+x.st.slice(1)}</span><strong>${x.n}</strong></div>`).join('')}</div><details class="panel" id="addPharmacyPanel" open style="margin-bottom:18px"><summary>Add a pharmacy</summary>
+function adminPage(){const session=currentUser();if(!session||session.type!=='admin'){go('admin-login');return;}const requests=db.users.filter(u=>u.type==='pharmacy').sort((a,b)=>(pharmacyStatus(a)==='pending'?0:1)-(pharmacyStatus(b)==='pending'?0:1));const counts=['pending','verified','rejected','suspended'].map(st=>({st,n:requests.filter(u=>pharmacyStatus(u)===st).length}));shell(`<div class="page-head"><div class="container"><h1>Pharmacy requests</h1><p>Accept or reject the pharmacies that registered on Tryaq. Pending requests are first.</p><div class="inline-actions" style="margin-top:14px"><a class="btn btn-outline btn-small" href="#admin-inventory">${tt('Inventory monitoring')}</a></div></div></div><main class="content"><div class="container"><div class="stats">${counts.map(x=>`<div class="stat"><span>${x.st[0].toUpperCase()+x.st.slice(1)}</span><strong>${x.n}</strong></div>`).join('')}</div><details class="panel" id="addPharmacyPanel" open style="margin-bottom:18px"><summary>Add a pharmacy</summary>
 <form id="addPharmacyForm">
 <div class="two-col">
 <div class="field"><label>Pharmacy name</label><input name="name" required maxlength="120" placeholder="e.g. Cure Pharmacy"></div>
@@ -2464,7 +2553,7 @@ function bindPharmacyAvailability(){
     }catch(err){console.error(err);toast(explain(err))}
   });
 }
-function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='set-location')setLocationPage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else if(page==='receipt')receiptPage(param);else if(page==='about')aboutPage();else home();if(language==='ar'){ensureArabicCSS();applyArabic(document.body)}startArabicObserver();if(CONNECTED)injectDataBanner();if(page==='search')setTimeout(autoRequestGpsOnce,350);const _sectionId=['how'].indexOf(page)>-1?document.getElementById(page):null;if(_sectionId){const _nav=document.querySelector('.navbar');const _off=(_nav?_nav.offsetHeight:0)+8;window.scrollTo({top:Math.max(0,_sectionId.getBoundingClientRect().top+window.scrollY-_off),behavior:'smooth'});}else{window.scrollTo(0,0)}}
+function render(){document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';route=location.hash.slice(1)||'login';const [page,param]=route.split('?');if(page==='home'){const _cu=currentUser();if(_cu&&_cu.type==='admin')adminPage();else if(_cu&&_cu.type==='pharmacy')pharmacyHome();else home();}else if(page==='search')searchPage();else if(page==='details')detailsPage(param);else if(['login','signup','pharmacy-login','pharmacy-signup'].includes(page))authPage(page);else if(page==='admin-login')adminLogin();else if(page==='admin-dashboard')adminPage();else if(['customer-dashboard','pharmacy-dashboard'].includes(page))dashboard();else if(page==='inventory')inventory();else if(page==='add-medicine')addMedicine(param);else if(page==='pharmacy-orders')pharmacyOrders();else if(page==='pharmacy-profile')profilePage();else if(page==='set-location')setLocationPage();else if(page==='cart')cartPage();else if(page==='orders')ordersPage();else if(page==='prescription')prescriptionPage();else if(page==='pharmacy-prescriptions')pharmacyPrescriptions();else if(page==='edit-order')editOrderPage(decodeURIComponent(param||''));else if(page==='order-confirmation')confirmation();else if(page==='receipt')receiptPage(param);else if(page==='about')aboutPage();else if(page==='admin-inventory')adminInventoryPage();else home();if(language==='ar'){ensureArabicCSS();applyArabic(document.body)}startArabicObserver();if(CONNECTED)injectDataBanner();if(page==='search')setTimeout(autoRequestGpsOnce,350);if(page==='pharmacy-dashboard')setTimeout(injectInventoryAlerts,300);const _sectionId=['how'].indexOf(page)>-1?document.getElementById(page):null;if(_sectionId){const _nav=document.querySelector('.navbar');const _off=(_nav?_nav.offsetHeight:0)+8;window.scrollTo({top:Math.max(0,_sectionId.getBoundingClientRect().top+window.scrollY-_off),behavior:'smooth'});}else{window.scrollTo(0,0)}}
 window.addEventListener('hashchange',render);
 /* ===================================================================
  * TIRYAQ SUPABASE LAYER
@@ -3154,7 +3243,34 @@ Object.assign(AR_TEXT,{
   "Shown to customers again.":"ظهر للعملاء تاني.",
   "Hiding a listing needs the live backend.":"إخفاء الدواء بيحتاج الاتصال بقاعدة البيانات.",
   "Low stock only":"المخزون القليل بس",
-  "Expiring within 90 days":"قرب ينتهي خلال 90 يوم"
+  "Expiring within 90 days":"قرب ينتهي خلال 90 يوم",
+  "Inventory monitoring":"مراقبة المخزون",
+  "Stock health across every pharmacy.":"حالة المخزون في كل الصيدليات.",
+  "Back to pharmacy requests":"رجوع لطلبات الصيدليات",
+  "Loading…":"جاري التحميل…",
+  "Active listings":"أدوية منشورة",
+  "Participating pharmacies":"صيدليات مشاركة",
+  "Stale inventory":"مخزون قديم",
+  "Low stock":"مخزون قليل",
+  "Expired listings":"أدوية منتهية",
+  "Listings from unverified pharmacies":"أدوية من صيدليات غير موثقة",
+  "Inventory freshness threshold":"حد تحديث المخزون",
+  "A listing counts as recently confirmed when the pharmacy confirmed it within this many minutes.":"الدواء بيتحسب مؤكد حديثًا لو الصيدلية أكدته خلال عدد الدقايق ده.",
+  "Save threshold":"احفظ الحد",
+  "Enter a number between 5 and 1440.":"اكتب رقم بين 5 و1440.",
+  "Saved.":"اتحفظ.",
+  "Threshold updated.":"الحد اتحدّث.",
+  "Recent inventory history":"آخر حركات المخزون",
+  "When":"الوقت",
+  "Medicine":"الدواء",
+  "Change":"التغيير",
+  "Quantity after":"الكمية بعد",
+  "Note":"ملاحظة",
+  "No inventory changes recorded yet.":"لسه مفيش حركات مخزون متسجلة.",
+  "Inventory alerts":"تنبيهات المخزون",
+  "unread":"غير مقروء",
+  "Mark all read":"علّم الكل كمقروء",
+  "No inventory alerts right now.":"مفيش تنبيهات مخزون دلوقتي."
 });
 AR_RULES.push(
   [new RegExp("^(\\d+) rows read from (.+)$"),"$1 صف اتقرأ من $2"],
