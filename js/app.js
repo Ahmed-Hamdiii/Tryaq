@@ -746,7 +746,7 @@ function enrichMedicineWithLocation(m){
 function getRecommendedPharmacies(){
   const pharms=getPharmaciesWithDistance();
   return pharms.map(p=>{
-    const meds=db.medicines.filter(m=>normText(m.pharmacy)===normText(p.name));
+    const meds=db.medicines.filter(m=>normText(m.pharmacy)===normText(p.name)&&isSellableMedicine(m));
     const inStockCount=meds.filter(m=>m.qty>0).length;
     return {...p,medCount:meds.length,inStockCount};
   });
@@ -874,7 +874,7 @@ function ensureMobileCSS(){
 function shellBare(content){app.innerHTML=content;bindCommon()}
 function home(){
   const pharms=homePharmacyList();
-  const stockOf=function(n){return db.medicines.filter(function(m){return normText(m.pharmacy)===normText(n)&&Number(m.qty)>0}).length};
+  const stockOf=function(n){return db.medicines.filter(function(m){return normText(m.pharmacy)===normText(n)&&Number(m.qty)>0&&isSellableMedicine(m)}).length};
   const rows=pharms.map(function(p){
     const km=Number.isFinite(Number(p.distance))?Number(p.distance).toFixed(1)+' km':(language==='ar'?'مسافة غير معروفة':'distance unknown');
     const open=stockOf(p.name)>0;
@@ -913,8 +913,8 @@ function home(){
   <div class="nearby-grid"><div class="nearby-list">${rows}</div><div class="nearby-map"><div id="homePharmacyMap" class="leaflet-map"></div></div></div>
 </div></section>
 <section class="section cta-section"><div class="container"><div class="cta-band2"><div><h2>${language==='ar'?'محتاج دواء؟':'Do you need medicine?'}</h2><p>${language==='ar'?'اطلب الآن واستلمه على بابك.':'Order now and get it delivered to your door.'}</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="#search">${language==='ar'?'ابدأ الطلب':'Start Order'}</a><a class="btn btn-soft" href="#prescription">${language==='ar'?'ارفع روشتة':'Upload a prescription'}</a></div></div></div></section>
-<section class="section section-white" id="how"><div class="container"><div class="section-head"><span class="eyebrow">HOW IT WORKS</span><h2>Three simple steps</h2><p>From search to a clearer choice, all in one convenient experience.</p></div><div class="steps"><div class="step-card"><div class="step-number">01</div><h3>Search your medicine</h3><p>Enter a medicine name, an ingredient, or a symptom like headache.</p></div><div class="step-card"><div class="step-number">02</div><h3>Compare nearby options</h3><p>Review illustrative prices, pharmacy distance, availability and delivery estimates.</p></div><div class="step-card"><div class="step-number">03</div><h3>Place your order</h3><p>${CONNECTED?"Add items to your cart, send the order to the pharmacy, and follow its real status as the pharmacy accepts, prepares and hands it over.":"Add items to your cart and follow the simulated checkout and order status."}</p></div></div></div></section>
-<section class="section"><div class="container"><div class="section-head"><span class="eyebrow">POPULAR NEAR YOU</span><h2>Featured medicine listings</h2><p>Popular medicines from pharmacies near you.</p></div>${db.medicines.length?`<div class="medicine-grid">${db.medicines.slice(0,3).map(m=>medicineCard(m)).join('')}</div>`:''}<div style="text-align:center;margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="#search" class="btn btn-dark">Explore all listings →</a><a href="#cart" class="btn btn-soft">${language==='ar'?'السلة':'Go to Cart'}</a></div></div></section>
+<section class="section section-white" id="how"><div class="container"><div class="section-head"><span class="eyebrow">HOW IT WORKS</span><h2>Three simple steps</h2><p>From search to a clearer choice, all in one convenient experience.</p></div><div class="steps"><div class="step-card"><div class="step-number">01</div><h3>Search your medicine</h3><p>Enter a medicine name, an ingredient, or a symptom like headache.</p></div><div class="step-card"><div class="step-number">02</div><h3>Compare nearby options</h3><p>${CONNECTED?(language==='ar'?'قارن الأسعار اللي الصيدليات نفسها ناشرتها، والمسافة، والتوفر، ووقت التوصيل.':'Compare the prices the pharmacies publish, the distance, availability and delivery estimates.'):'Review illustrative prices, pharmacy distance, availability and delivery estimates.'}</p></div><div class="step-card"><div class="step-number">03</div><h3>Place your order</h3><p>${CONNECTED?"Add items to your cart, send the order to the pharmacy, and follow its real status as the pharmacy accepts, prepares and hands it over.":"Add items to your cart and follow the simulated checkout and order status."}</p></div></div></div></section>
+<section class="section"><div class="container"><div class="section-head"><span class="eyebrow">POPULAR NEAR YOU</span><h2>Featured medicine listings</h2><p>Popular medicines from pharmacies near you.</p></div>${(()=>{const feat=(db.medicines||[]).filter(m=>isMedicineFromApprovedPharmacy(m)&&isSellableMedicine(m)).slice(0,3);return feat.length?`<div class="medicine-grid">${feat.map(m=>medicineCard(m)).join('')}</div>`:''})()}<div style="text-align:center;margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="#search" class="btn btn-dark">Explore all listings →</a><a href="#cart" class="btn btn-soft">${language==='ar'?'السلة':'Go to Cart'}</a></div></div></section>
 ${currentUser()?.type==='pharmacy'?'':'<section class="section section-white"><div class="container"><div class="cta-band"><div><h2>Are you a pharmacy owner?</h2><p>Register your pharmacy and start receiving orders today.</p></div><a class="btn btn-primary" href="#pharmacy-signup">Register your pharmacy →</a></div></div></section>'}
 </main>`);
   initHomeMap();
@@ -958,7 +958,7 @@ function getMedicineSuggestions(rawQuery){
   if(!q)return [];
   const seen=new Set();
   const matches=[];
-  db.medicines.filter(isMedicineFromApprovedPharmacy).map(enrichMedicineWithLocation).forEach(m=>{
+  db.medicines.filter(m=>isMedicineFromApprovedPharmacy(m)&&isSellableMedicine(m)).map(enrichMedicineWithLocation).forEach(m=>{
     const nameN=normalizeSearch(m.name);
     const ingN=normalizeSearch(m.ingredient);
     if(nameN.includes(q)||ingN.includes(q)||matchesSymptom(m,q)){
